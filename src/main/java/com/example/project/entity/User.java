@@ -19,7 +19,7 @@ public class User extends BasicEntity {
   private String email;
 
   // 비밀번호
-  @Column(nullable = false, length = 50)
+  @Column(nullable = false, length = 255)
   private String password;
 
   // 닉네임

@@ -7,6 +7,7 @@ import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
 import java.util.List;
 
@@ -14,9 +15,16 @@ import java.util.List;
 public class RealtimeController {
 
   @GetMapping("/chat")
-  public String chatPage(Model model) {
-    model.addAttribute("userId", System.currentTimeMillis());
-    model.addAttribute("username", "user-" + (int)(Math.random() * 1000));
+  public String chatPage(
+      @SessionAttribute(name = "loginUser", required = false) ResponseUserDTO loginUser,
+      Model model
+  ) {
+    if (loginUser == null) {
+      return "redirect:/user/login";
+    }
+
+    model.addAttribute("userId", loginUser.getUid());
+    model.addAttribute("username", loginUser.getName());
     return "chat";
   }
 

@@ -2,7 +2,8 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>Realtime Collaboration Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realtime Collaboration</title>
 
   <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
@@ -13,6 +14,7 @@
           margin: 0;
           font-family: Arial, sans-serif;
           background: #f5f6fa;
+          color: #111827;
       }
 
       * {
@@ -22,14 +24,19 @@
       .page {
           display: flex;
           gap: 16px;
-          height: 100vh;
+          min-height: 100vh;
           padding: 16px;
+      }
+
+      .board-area,
+      .chat-area {
+          background: #fff;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
       }
 
       .board-area {
           flex: 7;
-          background: #fff;
-          border-radius: 16px;
           padding: 16px;
           overflow: auto;
           position: relative;
@@ -38,43 +45,77 @@
       .chat-area {
           flex: 3;
           min-width: 320px;
-          background: #fff;
-          border-radius: 16px;
           padding: 16px;
           display: flex;
           flex-direction: column;
       }
 
-      .board-title, .chat-title {
-          margin: 0 0 12px 0;
+      .section-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 12px;
+      }
+
+      .board-title,
+      .chat-title {
+          margin: 0;
           font-size: 20px;
+      }
+
+      .user-chip {
+          padding: 6px 10px;
+          border-radius: 999px;
+          background: #eef2ff;
+          color: #3730a3;
+          font-size: 13px;
+          font-weight: 700;
+          word-break: break-word;
+      }
+
+      .logout-button {
+          height: 32px;
+          padding: 0 10px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          background: #fff;
+          color: #374151;
+          cursor: pointer;
+      }
+
+      .logout-button:hover {
+          background: #f3f4f6;
       }
 
       .board-columns {
           display: flex;
           gap: 16px;
-          min-height: calc(100vh - 80px);
+          min-height: calc(100vh - 88px);
       }
 
       .column {
           flex: 1;
-          background: #f8f9fc;
-          border-radius: 12px;
+          min-width: 180px;
+          min-height: 220px;
           padding: 12px;
-          min-height: 200px;
+          border-radius: 8px;
+          background: #f8f9fc;
       }
 
       .column h3 {
-          margin: 0 0 12px 0;
+          margin: 0 0 12px;
+          font-size: 16px;
       }
 
       .task {
-          background: #fff;
-          border-radius: 10px;
-          padding: 12px;
           margin-bottom: 10px;
-          cursor: grab;
+          padding: 12px;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          background: #fff;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          cursor: grab;
           user-select: none;
       }
 
@@ -84,21 +125,24 @@
 
       .chat-messages {
           flex: 1;
-          overflow-y: auto;
-          border: 1px solid #eee;
-          border-radius: 12px;
-          padding: 12px;
+          min-height: 240px;
           margin-bottom: 12px;
+          padding: 12px;
+          overflow-y: auto;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
           background: #fafafa;
       }
 
       .msg {
           margin-bottom: 8px;
+          line-height: 1.45;
           word-break: break-word;
       }
 
       .sender {
-          font-weight: bold;
+          font-weight: 700;
+          color: #1f2937;
       }
 
       .chat-input {
@@ -108,23 +152,32 @@
 
       .chat-input input {
           flex: 1;
-          padding: 10px;
-          border: 1px solid #ddd;
-          border-radius: 10px;
+          min-width: 0;
+          height: 42px;
+          padding: 0 12px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
           outline: none;
       }
 
+      .chat-input input:focus {
+          border-color: #2563eb;
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+      }
+
       .chat-input button {
-          padding: 10px 14px;
+          width: 72px;
+          height: 42px;
           border: none;
-          border-radius: 10px;
-          background: #4f46e5;
+          border-radius: 6px;
+          background: #2563eb;
           color: #fff;
+          font-weight: 700;
           cursor: pointer;
       }
 
       .chat-input button:hover {
-          background: #4338ca;
+          background: #1d4ed8;
       }
 
       #cursorLayer,
@@ -133,6 +186,10 @@
           inset: 0;
           pointer-events: none;
           z-index: 9999;
+      }
+
+      #cursorLayer {
+          z-index: 10001;
       }
 
       .remote-cursor {
@@ -148,12 +205,12 @@
 
       .remote-cursor-label {
           position: absolute;
-          top: 14px;
-          left: 14px;
+          top: -20px;
+          left: 10px;
           white-space: nowrap;
           font-size: 12px;
           padding: 2px 6px;
-          border-radius: 8px;
+          border-radius: 6px;
           background: rgba(0, 0, 0, 0.75);
           color: #fff;
       }
@@ -162,30 +219,34 @@
           position: fixed;
           bottom: 16px;
           left: 16px;
-          background: rgba(17, 24, 39, 0.9);
-          color: #fff;
-          padding: 10px 14px;
-          border-radius: 12px;
-          font-size: 13px;
           z-index: 10000;
           display: none;
+          padding: 10px 14px;
+          border-radius: 8px;
+          background: rgba(17, 24, 39, 0.9);
+          color: #fff;
+          font-size: 13px;
       }
 
-      .ghost-task .ghost-name {
-          font-size: 12px;
-          opacity: 0.8;
-          margin-bottom: 4px;
-      }
+      @media (max-width: 840px) {
+          .page {
+              flex-direction: column;
+          }
 
-      .ghost-task .ghost-title {
-          font-size: 14px;
-          font-weight: 600;
+          .chat-area {
+              min-width: 0;
+          }
+
+          .board-columns {
+              min-height: 360px;
+              overflow-x: auto;
+          }
       }
   </style>
 
   <script th:inline="javascript">
-    const MY_USER_ID = /*[[${userId}]]*/ 0;
-    const MY_NAME = /*[[${username}]]*/ 'guest';
+    const MY_USER_ID = Number(/*[[${userId}]]*/ 0);
+    const MY_NAME = /*[[${username}]]*/ "guest";
   </script>
 </head>
 <body>
@@ -196,7 +257,12 @@
 
 <div class="page">
   <div class="board-area">
-    <h2 class="board-title">작업판</h2>
+    <div class="section-header">
+      <h2 class="board-title">작업 보드</h2>
+      <form th:action="@{/user/logout}" method="post">
+        <button class="logout-button" type="submit">로그아웃</button>
+      </form>
+    </div>
 
     <div class="board-columns">
       <div class="column" data-status="todo">
@@ -206,7 +272,7 @@
       </div>
 
       <div class="column" data-status="doing">
-        <h3>진행중</h3>
+        <h3>진행 중</h3>
       </div>
 
       <div class="column" data-status="done">
@@ -216,12 +282,15 @@
   </div>
 
   <div class="chat-area">
-    <h2 class="chat-title">채팅</h2>
+    <div class="section-header">
+      <h2 class="chat-title">채팅</h2>
+      <span class="user-chip" th:text="${username}">guest</span>
+    </div>
+
     <div class="chat-messages" id="chatMessages"></div>
 
     <div class="chat-input">
-      <input type="text" id="sender" placeholder="이름">
-      <input type="text" id="content" placeholder="메시지 입력">
+      <input type="text" id="content" placeholder="메시지 입력" autocomplete="off">
       <button type="button" onclick="sendMessage()">전송</button>
     </div>
   </div>
@@ -245,16 +314,13 @@
 
     stompClient.connect({}, function () {
       connected = true;
-      console.log('Connected');
 
       stompClient.subscribe('/topic/chatroom', function (message) {
-        const chat = JSON.parse(message.body);
-        showMessage(chat);
+        showMessage(JSON.parse(message.body));
       });
 
       stompClient.subscribe('/topic/task', function (message) {
         const data = JSON.parse(message.body);
-
         const task = document.querySelector(`.task[data-id='${data.taskId}']`);
         const targetColumn = document.querySelector(`.column[data-status='${data.newStatus}']`);
 
@@ -265,20 +331,16 @@
       });
 
       stompClient.subscribe('/topic/cursor.batch', function (message) {
-        const batch = JSON.parse(message.body);
-
-        batch.forEach(data => {
-          renderRemoteCursor(data);
-        });
+        JSON.parse(message.body).forEach(renderRemoteCursor);
       });
 
       stompClient.subscribe('/topic/task.drag', function (message) {
-        const data = JSON.parse(message.body);
-        renderRemoteDragState(data);
+        renderRemoteDragState(JSON.parse(message.body));
       });
 
       stompClient.subscribe('/topic/task.drag.move', function (message) {
         const data = JSON.parse(message.body);
+        renderRemoteCursor(data);
         renderRemoteDraggingTask(data);
       });
 
@@ -287,24 +349,33 @@
   }
 
   function sendMessage() {
-    const sender = document.getElementById('sender').value.trim();
-    const content = document.getElementById('content').value.trim();
+    const contentInput = document.getElementById('content');
+    const content = contentInput.value.trim();
 
-    if (!sender || !content || !stompClient || !connected) return;
+    if (!content || !stompClient || !connected) return;
 
     stompClient.send("/app/chat.send", {}, JSON.stringify({
-      sender: sender,
+      sender: MY_NAME,
       content: content
     }));
 
-    document.getElementById('content').value = '';
+    contentInput.value = '';
+    contentInput.focus();
   }
 
   function showMessage(chat) {
     const chatBox = document.getElementById('chatMessages');
     const div = document.createElement('div');
+    const sender = document.createElement('span');
+    const message = document.createElement('span');
+
     div.className = 'msg';
-    div.innerHTML = `<span class="sender">${chat.sender}</span>: ${chat.content}`;
+    sender.className = 'sender';
+    sender.textContent = chat.sender;
+    message.textContent = `: ${chat.content}`;
+
+    div.appendChild(sender);
+    div.appendChild(message);
     chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
   }
@@ -350,21 +421,13 @@
 
     if (data.type === 'START') {
       dragState.style.display = 'block';
-      dragState.textContent = `${data.username || 'user'}님이 ${data.taskId}번 작업을 드래그 중`;
+      dragState.textContent = `${data.username || 'user'}님이 ${data.taskId}번 작업을 이동 중입니다.`;
       remoteDragState.set(key, true);
     }
 
     if (data.type === 'END') {
-
       remoteDragState.delete(key);
-
-      const ghost = document.getElementById(
-          `ghost-task-${data.userId}`
-      );
-
-      if (ghost) {
-        ghost.remove();
-      }
+      removeRemoteDraggingTask(data.userId);
 
       if (remoteDragState.size === 0) {
         dragState.style.display = 'none';
@@ -376,38 +439,29 @@
   function renderRemoteDraggingTask(data) {
     if (data.userId === MY_USER_ID) return;
 
-    const originalTask = document.querySelector(
-        `.task[data-id='${data.taskId}']`
-    );
-
+    const originalTask = document.querySelector(`.task[data-id='${data.taskId}']`);
     if (!originalTask) return;
 
     let ghost = document.getElementById(`ghost-task-${data.userId}`);
 
     if (!ghost) {
       ghost = originalTask.cloneNode(true);
-
       ghost.id = `ghost-task-${data.userId}`;
-
       ghost.removeAttribute('data-id');
-
       ghost.classList.add('ghost-task');
 
       const rect = originalTask.getBoundingClientRect();
-
       ghost.style.position = 'fixed';
-      ghost.style.left = data.x + 'px';
-      ghost.style.top = data.y + 'px';
       ghost.style.width = rect.width + 'px';
       ghost.style.height = rect.height + 'px';
       ghost.style.pointerEvents = 'none';
       ghost.style.zIndex = '10000';
 
       document.body.appendChild(ghost);
-    } else {
-      ghost.style.left = data.x + 'px';
-      ghost.style.top = data.y + 'px';
     }
+
+    ghost.style.left = data.x + 'px';
+    ghost.style.top = data.y + 'px';
   }
 
   function removeRemoteDraggingTask(userId) {
@@ -430,8 +484,7 @@
     if (cursorBatchTimer) return;
 
     cursorBatchTimer = setInterval(function () {
-      if (!stompClient || !connected) return;
-      if (cursorQueue.length === 0) return;
+      if (!stompClient || !connected || cursorQueue.length === 0) return;
 
       const batch = cursorQueue.slice();
       cursorQueue = [];
@@ -521,6 +574,13 @@
         newStatus: newStatus
       }));
     });
+  });
+
+  document.getElementById('content').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      sendMessage();
+    }
   });
 
   connect();

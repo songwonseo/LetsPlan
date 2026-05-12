@@ -1,22 +1,46 @@
 package com.example.project.service;
 
+import com.example.project.dto.LoginDTO;
 import com.example.project.dto.RegisterUserDTO;
+import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.User;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @Log4j2
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-  private UserRepository userRepository;
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
 
   public Long registerUser(RegisterUserDTO registerUserDTO) {
+    if (userRepository.existsByEmail(registerUserDTO.getEmail())) {
+      throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
+    }
+
+    if (userRepository.existsByName(registerUserDTO.getName())) {
+      throw new IllegalArgumentException("이미 사용 중인 이름입니다.");
+    }
+
+    registerUserDTO.setPassword(passwordEncoder.encode(registerUserDTO.getPassword()));
     User user = userRepository.save(dtoToEntity(registerUserDTO));
 
     return user.getUid();
+  }
+
+  public ResponseUserDTO login(LoginDTO loginDTO) {
+    Optional<User> user = userRepository.findByEmail(loginDTO.getEmail());
+
+    return user
+        .filter(value -> passwordEncoder.matches(loginDTO.getPassword(), value.getPassword()))
+        .map(this::entityToDto)
+        .orElse(null);
   }
 }
