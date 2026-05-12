@@ -1,19 +1,19 @@
 package com.example.project.service;
 
-import com.example.project.dto.RegisterDTO;
+import com.example.project.dto.RegisterUserDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.User;
 import com.example.project.entity.UserRole;
 import com.example.project.entity.UserStatus;
 
 public interface UserService {
-  Long registerUser(RegisterDTO registerDTO);
+  Long registerUser(RegisterUserDTO registerUserDTO);
 
-  default User dtoToEntity(RegisterDTO registerDTO) {
+  default User dtoToEntity(RegisterUserDTO registerUserDTO) {
     return User.builder()
-        .email(registerDTO.getEmail())
-        .password(registerDTO.getPassword())
-        .name(registerDTO.getName())
+        .email(registerUserDTO.getEmail())
+        .password(registerUserDTO.getPassword())
+        .name(registerUserDTO.getName())
         .role(UserRole.USER)
         .status(UserStatus.INACTIVE)
         .build();

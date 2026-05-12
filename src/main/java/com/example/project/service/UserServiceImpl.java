@@ -1,6 +1,6 @@
 package com.example.project.service;
 
-import com.example.project.dto.RegisterDTO;
+import com.example.project.dto.RegisterUserDTO;
 import com.example.project.entity.User;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +14,8 @@ public class UserServiceImpl implements UserService {
 
   private UserRepository userRepository;
 
-  public Long registerUser(RegisterDTO registerDTO) {
-    User user = userRepository.save(dtoToEntity(registerDTO));
+  public Long registerUser(RegisterUserDTO registerUserDTO) {
+    User user = userRepository.save(dtoToEntity(registerUserDTO));
 
     return user.getUid();
   }

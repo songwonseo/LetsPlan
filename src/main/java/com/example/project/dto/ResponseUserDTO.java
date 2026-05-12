@@ -8,7 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResponseUserDTO {
+  private Long uid;
   private String email;
   private String name;
-
 }
