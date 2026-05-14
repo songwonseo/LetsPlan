@@ -1,0 +1,77 @@
+<header th:fragment="header">
+  <div class="header-wrap">
+    <div class="header-left">
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
+
+      <div class="menu-panel" id="menuPanel">
+          <a th:href="@{/user/register}">회원가입</a>
+          <a th:href="@{/user/login}">로그인</a>
+          <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <a th:href="@{/}" class="logo">Let’s Plan</a>
+    </div>
+
+    <div class="header-right">
+      <a th:href="@{/planners/create}" class="create-btn">＋ 플래너즈 생성</a>
+
+      <button type="button" class="icon-btn bell-btn" id="notifBtn" aria-label="알림 열기">
+        <img th:src="@{/img/notif.png}" alt="notif">
+      </button>
+
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-tabs">
+          <button class="tab active" type="button" data-target="activityContent">활동 알림</button>
+          <button class="tab" type="button" data-target="scheduleContent">일정 알림</button>
+          <button class="tab" type="button" data-target="groupContent">그룹 알림</button>
+        </div>
+
+        <div class="notif-content active" id="activityContent">
+          <div class="notif-list" th:if="${activityNotifications != null and !#lists.isEmpty(activityNotifications)}">
+            <div class="notif-item" th:each="notice : ${activityNotifications}">
+              <div class="dot activity"></div>
+              <div class="content">
+                <div class="title" th:text="${notice.title}"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notif-empty" th:if="${activityNotifications == null or #lists.isEmpty(activityNotifications)}">
+            <div class="notif-item empty">활동 알림이 없습니다.</div>
+          </div>
+        </div>
+
+        <div class="notif-content" id="scheduleContent">
+          <div class="notif-list" th:if="${scheduleNotifications != null and !#lists.isEmpty(scheduleNotifications)}">
+            <div class="notif-item" th:each="notice : ${scheduleNotifications}">
+              <div class="dot schedule"></div>
+              <div class="content">
+                <div class="title" th:text="${notice.title}"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notif-empty" th:if="${scheduleNotifications == null or #lists.isEmpty(scheduleNotifications)}">
+            <div class="notif-item empty">일정 알림이 없습니다.</div>
+          </div>
+        </div>
+
+        <div class="notif-content" id="groupContent">
+          <div class="notif-list" th:if="${groupNotifications != null and !#lists.isEmpty(groupNotifications)}">
+            <div class="notif-item" th:each="notice : ${groupNotifications}">
+              <div class="dot group"></div>
+              <div class="content">
+                <div class="title" th:text="${notice.title}"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notif-empty" th:if="${groupNotifications == null or #lists.isEmpty(groupNotifications)}">
+            <div class="notif-item empty">그룹 알림이 없습니다.</div>
+          </div>
+        </div>
+
+        <a th:href="@{/notification/list}" class="notif-more">모든 알림 보기</a>
+      </div>
+    </div>
+  </div>
+</header>

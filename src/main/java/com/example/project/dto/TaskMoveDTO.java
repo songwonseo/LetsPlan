@@ -5,6 +5,7 @@ public class TaskMoveDTO {
   private String username;
   private Long taskId;
   private String newStatus;
+  private String content;
 
   public TaskMoveDTO() {}
 
@@ -19,4 +20,7 @@ public class TaskMoveDTO {
 
   public String getNewStatus() { return newStatus; }
   public void setNewStatus(String newStatus) { this.newStatus = newStatus; }
+
+  public String getContent() { return content; }
+  public void setContent(String content) { this.content = content; }
 }
