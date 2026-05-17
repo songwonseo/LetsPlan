@@ -2,12 +2,222 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>Title</title>
+  <title>회원가입</title>
   <link rel="stylesheet" th:href="@{/css/header.css}">
+  <style>
+      body {
+          margin: 0;
+          min-height: 100vh;
+          background:
+                  linear-gradient(180deg, rgba(245, 251, 255, 0.62), rgba(232, 246, 255, 0.78) 54%, rgba(255, 255, 255, 0.96)),
+                  url("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80") center 38% / cover no-repeat;
+          font-family: Arial, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+          color: #111;
+          background-attachment: fixed;
+      }
+      header {
+          width: 100%;
+      }
+      .page-container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: calc(100vh - 76px);
+          padding: 80px 20px 40px;
+      }
+      .login-box {
+          background: white;
+          padding: 40px;
+          border-radius: 16px;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+          width: 100%;
+          max-width: 400px;
+          text-align: center;
+      }
+      .login-box h1 {
+          margin-bottom: 30px;
+          color: #111827;
+          font-size: 26px;
+      }
+      .form-group {
+          margin-bottom: 20px;
+          text-align: left;
+      }
+      .form-group label {
+          display: block;
+          margin-bottom: 8px;
+          color: #4b5563;
+          font-weight: 700;
+      }
+      .form-group input {
+          width: 100%;
+          padding: 14px 16px;
+          border: 1px solid #d1d5db;
+          border-radius: 12px;
+          font-size: 16px;
+          transition: border-color 0.3s, box-shadow 0.3s;
+      }
+      .form-group input:focus {
+          outline: none;
+          border-color: #6366f1;
+          box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+      }
+      .profile-upload img {
+          width: 30px;
+          height: 30px;
+      }
+      .profile-upload {
+          margin-bottom: 20px;
+          text-align: center;
+      }
+      .profile-upload label {
+          display: inline-block;
+          cursor: pointer;
+          color: #4b5563;
+          font-weight: 700;
+      }
+      .profile-upload input[type="file"] {
+          display: none;
+      }
+      .profile-preview {
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          background: #f3f4f6;
+          margin: 0 auto 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          color: #9ca3af;
+          border: 2px dashed #d1d5db;
+          transition: border-color 0.3s;
+      }
+      .profile-preview:hover {
+          border-color: #6366f1;
+      }
+      .register-btn {
+          width: 100%;
+          padding: 14px;
+          background: #6366f1;
+          color: white;
+          border: none;
+          border-radius: 12px;
+          font-size: 16px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: background 0.3s;
+      }
+      .register-btn:hover {
+          background: #4f46e5;
+      }
+      .register-info {
+          margin-top: 22px;
+          color: #6b7280;
+          font-size: 0.95rem;
+      }
+      .register-link {
+          color: #4f46e5;
+          text-decoration: none;
+          font-weight: 700;
+      }
+      .register-link:hover {
+          text-decoration: underline;
+      }
+  </style>
 </head>
 <body>
 <div th:replace="~{layout/header :: header}"></div>
-
+<div class="page-container">
+  <div class="login-box">
+    <h1>회원가입</h1>
+    <form id="registerForm" th:action="@{/user/register}" method="post" enctype="multipart/form-data" novalidate>
+      <div class="profile-upload">
+        <div class="profile-preview" id="profilePreview"><img th:src="@{/img/profile.png}"></div>
+        <label for="profileImage">프로필 사진 선택</label>
+        <input type="file" id="profileImage" name="profileImage" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label for="email">이메일</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <div class="form-group">
+        <label for="passwordConfirm">비밀번호 확인</label>
+        <input type="password" id="passwordConfirm" name="passwordConfirm" required>
+      </div>
+      <div class="form-group">
+        <label for="name">이름</label>
+        <input type="text" id="name" name="name" required>
+      </div>
+      <button type="submit" class="register-btn">회원가입</button>
+      <div class="register-info">
+        계정이 있으신가요? <a th:href="@{/user/login}" class="register-link">로그인</a>
+      </div>
+    </form>
+  </div>
+</div>
 <script th:src="@{/js/header.js}"></script>
+<script>
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.has('registerError')) {
+      alert(params.get('registerError'));
+      params.delete('registerError');
+
+      const query = params.toString();
+      const cleanUrl = window.location.pathname + (query ? '?' + query : '');
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      const password = document.getElementById('password').value;
+      const passwordConfirm = document.getElementById('passwordConfirm').value;
+
+      if (password !== passwordConfirm) {
+        e.preventDefault();
+        alert('비밀번호를 확인해주세요.');
+        document.getElementById('passwordConfirm').focus();
+        return;
+      }
+
+      const requiredFields = [
+        { id: 'email', message: '이메일을 입력해주세요.' },
+        { id: 'password', message: '비밀번호를 입력해주세요.' },
+        { id: 'name', message: '이름을 입력해주세요.' }
+      ];
+
+      for (const field of requiredFields) {
+        const input = document.getElementById(field.id);
+
+        if (!input.value.trim()) {
+          e.preventDefault();
+          alert(field.message);
+          input.focus();
+          return;
+        }
+      }
+    });
+
+    document.getElementById('profileImage').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('profilePreview').style.backgroundImage = 'url(' + e.target.result + ')';
+          document.getElementById('profilePreview').style.backgroundSize = 'cover';
+          document.getElementById('profilePreview').style.backgroundPosition = 'center';
+          document.getElementById('profilePreview').innerHTML = '';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  })();
+</script>
 </body>
 </html>
+

@@ -6,9 +6,12 @@ import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.User;
 import com.example.project.entity.UserRole;
 import com.example.project.entity.UserStatus;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 public interface UserService {
-  Long registerUser(RegisterUserDTO registerUserDTO);
+  Long registerUser(RegisterUserDTO registerUserDTO, MultipartFile profileImage) throws IOException;
 
   ResponseUserDTO login(LoginDTO loginDTO);
 

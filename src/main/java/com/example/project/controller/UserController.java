@@ -7,6 +7,7 @@ import com.example.project.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Controller;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 @Log4j2
@@ -34,29 +35,35 @@ public class UserController {
   }
 
   @PostMapping("/login")
-  public String login(LoginDTO loginDTO, HttpSession session, RedirectAttributes redirectAttributes,
+  public String login(LoginDTO loginDTO, HttpSession session,
                       @RequestParam(value = "redirect", required = false) String redirect) {
     ResponseUserDTO loginUser = userService.login(loginDTO);
 
     if (loginUser == null) {
-      redirectAttributes.addFlashAttribute("error", "이메일 또는 비밀번호를 확인해주세요.");
-      String redirectQuery = redirect != null ? "?redirect=" + URLEncoder.encode(redirect, StandardCharsets.UTF_8) : "";
-      return "redirect:/user/login" + redirectQuery;
+      return "redirect:/user/login" + buildLoginErrorQuery(redirect);
     }
 
     session.setAttribute("loginUser", loginUser);
     return "redirect:" + determineTargetUrl(redirect);
   }
 
+  private String buildLoginErrorQuery(String redirect) {
+    String query = "?loginError=true";
+    if (redirect != null && !redirect.isBlank()) {
+      query += "&redirect=" + URLEncoder.encode(redirect, StandardCharsets.UTF_8);
+    }
+    return query;
+  }
+
   private String determineTargetUrl(String redirect) {
     if (redirect == null || redirect.isBlank()) {
-      return "/index";
+      return "/";
     }
     if (!redirect.startsWith("/") || redirect.startsWith("//")) {
-      return "/index";
+      return "/";
     }
     if (redirect.startsWith("/user/login") || redirect.startsWith("/user/register") || redirect.startsWith("/user/logout")) {
-      return "/index";
+      return "/";
     }
     return redirect;
   }
@@ -67,18 +74,17 @@ public class UserController {
   }
 
   @PostMapping("/register")
-  public String register(RegisterUserDTO registerUserDTO, RedirectAttributes redirectAttributes) {
+  public String register(RegisterUserDTO registerUserDTO,
+                         @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
     try {
-      userService.registerUser(registerUserDTO);
-      redirectAttributes.addFlashAttribute("message", "회원가입이 완료되었습니다. 로그인해주세요.");
+      userService.registerUser(registerUserDTO, profileImage);
       return "redirect:/user/login";
-    } catch (IllegalArgumentException e) {
-      redirectAttributes.addFlashAttribute("error", e.getMessage());
-      return "redirect:/user/register";
+    } catch (IllegalArgumentException | IOException e) {
+      return "redirect:/user/register?registerError=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
     }
   }
 
-  @PostMapping("/logout")
+  @GetMapping("/logout")
   public String logout(HttpSession session) {
     session.invalidate();
     return "redirect:/user/login";

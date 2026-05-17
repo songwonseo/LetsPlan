@@ -26,6 +26,9 @@ public class User extends BasicEntity {
   @Column(nullable = false, unique = true, length = 30)
   private String name;
 
+  // 프로필 이미지
+  private String profileImg;
+
   // 권한
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
