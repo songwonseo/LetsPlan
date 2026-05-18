@@ -20,6 +20,7 @@ public interface UserService {
         .email(registerUserDTO.getEmail())
         .password(registerUserDTO.getPassword())
         .name(registerUserDTO.getName())
+        .profileImg(registerUserDTO.getProfileImg())
         .role(UserRole.USER)
         .status(UserStatus.ACTIVE)
         .build();
@@ -30,6 +31,7 @@ public interface UserService {
         .uid(user.getUid())
         .email(user.getEmail())
         .name(user.getName())
+        .profileImg(user.getProfileImg())
         .build();
   }
 }

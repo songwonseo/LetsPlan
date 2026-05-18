@@ -84,7 +84,7 @@
     <div class="planner-item" th:each="planners : ${pageResultDTO.dtoList}"
          th:onclick="goRead([[${planners.tid}]], [[${pageResultDTO.page}]], [[${pageRequestDTO.keyword}]], [[${pageRequestDTO.location}]], [[${pageRequestDTO.category}]])">
       <div class="item-image">
-        <img th:src="@{/img/plannersthumbnail/guitar.jpg}" alt="[[${planners.name}]]">
+        <img th:src="${planners.plannersThumbnail != null && planners.plannersThumbnail != '' ? planners.plannersThumbnail : '/img/thumbnail.png'}" alt="[[${planners.name}]]">
       </div>
       <div class="item-content">
         <h3 class="item-title">[[${planners.name}]]</h3>

@@ -11,6 +11,11 @@ import lombok.*;
 public class RegisterPlannersDTO {
   private String name;
   private String description;
+  private int maxPopulation;
   private int population;
+  private String PlannersThumbnail;
+  private String PlannersBanner;
   private PlannersStatus status;
+  private String location;
+  private String category;
 }

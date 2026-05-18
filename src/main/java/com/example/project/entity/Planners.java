@@ -15,6 +15,7 @@ public class Planners extends BasicEntity {
   private Long tid;
 
   // 운영자
+  @Setter
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "owner_id", nullable = false)
   private User owner;
@@ -24,7 +25,6 @@ public class Planners extends BasicEntity {
   private String name;
 
   // 설명
-  @Column(nullable = false, length = 255)
   private String description;
 
   // 인원 제한
@@ -53,4 +53,5 @@ public class Planners extends BasicEntity {
   // 카테고리
   @Column(nullable = false, length = 20)
   private String category;
+
 }

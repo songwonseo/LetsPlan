@@ -5,164 +5,269 @@
   <title>회원가입</title>
   <link rel="stylesheet" th:href="@{/css/header.css}">
   <style>
+      * {
+          box-sizing: border-box;
+      }
+
       body {
           margin: 0;
           min-height: 100vh;
-          background:
-                  linear-gradient(180deg, rgba(245, 251, 255, 0.62), rgba(232, 246, 255, 0.78) 54%, rgba(255, 255, 255, 0.96)),
-                  url("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80") center 38% / cover no-repeat;
-          font-family: Arial, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+          background: linear-gradient(180deg, rgba(245, 251, 255, 0.62), rgba(232, 246, 255, 0.78) 54%, rgba(255, 255, 255, 0.96)),
+          url("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80") center 38% / cover fixed;
           color: #111;
-          background-attachment: fixed;
+          font-family: Arial, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
       }
+
       header {
           width: 100%;
       }
+
       .page-container {
           display: flex;
           justify-content: center;
-          align-items: center;
           min-height: calc(100vh - 76px);
-          padding: 80px 20px 40px;
+          padding: 96px 24px 56px;
       }
-      .login-box {
-          background: white;
-          padding: 40px;
-          border-radius: 16px;
-          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
-          width: 100%;
-          max-width: 400px;
-          text-align: center;
+
+      .register-panel {
+          display: flex;
+          flex-direction: column;
+          gap: 28px;
+          width: min(100%, 430px);
+          padding: 34px;
+          border: 1px solid rgba(255, 255, 255, 0.72);
+          border-radius: 26px;
+          background: rgba(255, 255, 255, 0.9);
+          box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+          backdrop-filter: blur(14px);
       }
-      .login-box h1 {
-          margin-bottom: 30px;
-          color: #111827;
-          font-size: 26px;
-      }
-      .form-group {
-          margin-bottom: 20px;
-          text-align: left;
-      }
-      .form-group label {
-          display: block;
-          margin-bottom: 8px;
-          color: #4b5563;
-          font-weight: 700;
-      }
-      .form-group input {
-          width: 100%;
-          padding: 14px 16px;
-          border: 1px solid #d1d5db;
-          border-radius: 12px;
-          font-size: 16px;
-          transition: border-color 0.3s, box-shadow 0.3s;
-      }
-      .form-group input:focus {
-          outline: none;
-          border-color: #6366f1;
-          box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
-      }
-      .profile-upload img {
-          width: 30px;
-          height: 30px;
-      }
+
       .profile-upload {
-          margin-bottom: 20px;
-          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
       }
-      .profile-upload label {
-          display: inline-block;
-          cursor: pointer;
-          color: #4b5563;
-          font-weight: 700;
+
+      .profile-upload h1 {
+          margin: 0 0 10px;
+          color: #10203f;
+          font-size: 20px;
+          font-weight: 800;
+          line-height: 1.2;
+          align-self: flex-start;
       }
-      .profile-upload input[type="file"] {
-          display: none;
-      }
+
       .profile-preview {
-          width: 80px;
-          height: 80px;
-          border-radius: 50%;
-          background: #f3f4f6;
-          margin: 0 auto 10px;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 24px;
-          color: #9ca3af;
-          border: 2px dashed #d1d5db;
-          transition: border-color 0.3s;
-      }
-      .profile-preview:hover {
-          border-color: #6366f1;
-      }
-      .register-btn {
-          width: 100%;
-          padding: 14px;
-          background: #6366f1;
-          color: white;
-          border: none;
-          border-radius: 12px;
-          font-size: 16px;
-          font-weight: 700;
+          overflow: hidden;
+          width: 140px;
+          aspect-ratio: 1 / 1;
+          border: 1px solid rgba(148, 163, 184, 0.82);
+          border-radius: 20px;
+          background: rgba(248, 250, 252, 0.88);
           cursor: pointer;
-          transition: background 0.3s;
+          transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
       }
-      .register-btn:hover {
-          background: #4f46e5;
+
+      .profile-preview:hover {
+          transform: translateY(-2px);
+          border-color: #2563eb;
+          box-shadow: 0 12px 26px rgba(37, 99, 235, 0.14);
       }
-      .register-info {
-          margin-top: 22px;
-          color: #6b7280;
-          font-size: 0.95rem;
+
+      .profile-preview img {
+          width: 52px;
+          height: 52px;
+          object-fit: contain;
+          opacity: 0.72;
       }
-      .register-link {
-          color: #4f46e5;
+
+      .file-trigger {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 30px;
+          margin: 10px auto 0;
+          border: 1px solid rgba(148, 163, 184, 0.8);
+          border-radius: 999px;
+          background: #ffffff;
+          cursor: pointer;
+          box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+          transition: background 0.2s, border-color 0.2s, transform 0.2s;
+      }
+
+      .file-trigger:hover {
+          transform: translateY(-1px);
+          border-color: #2563eb;
+          background: #eff6ff;
+      }
+
+      .file-trigger svg {
+          width: 17px;
+          height: 17px;
+          stroke: #111;
+          stroke-width: 1.8;
+          fill: none;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+      }
+
+      .profile-upload input[type="file"] {
+          display: none;
+      }
+
+      .form-column h2 {
+          margin: 0 0 24px;
+          color: #10203f;
+          font-size: 30px;
+          font-weight: 900;
+          line-height: 1.2;
+          text-align: center;
+      }
+
+      .form-group {
+          margin-bottom: 18px;
+      }
+
+      .form-group label {
+          display: block;
+          margin: 0 0 10px;
+          color: #10203f;
+          font-size: 18px;
+          font-weight: 800;
+          line-height: 1.2;
+      }
+
+      .form-group input {
+          width: 100%;
+          height: 48px;
+          border: 1px solid rgba(148, 163, 184, 0.92);
+          border-radius: 14px;
+          padding: 11px 14px;
+          background: rgba(255, 255, 255, 0.96);
+          color: #0f172a;
+          font: inherit;
+          font-size: 16px;
+          outline: none;
+          transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+
+      .form-group input:focus {
+          border-color: #2563eb;
+          background: #ffffff;
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
+      }
+
+      .register-btn,
+      .secondary-link {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 48px;
+          border-radius: 14px;
+          font-size: 13px;
+          font-weight: 800;
           text-decoration: none;
-          font-weight: 700;
+          transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
       }
-      .register-link:hover {
-          text-decoration: underline;
+
+      .register-btn {
+          margin-top: 12px;
+          border: none;
+          background: linear-gradient(135deg, #2563eb, #1d4ed8);
+          color: #fff;
+          cursor: pointer;
+          box-shadow: 0 14px 26px rgba(37, 99, 235, 0.28);
+      }
+
+      .register-btn:hover {
+          transform: translateY(-1px);
+          background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      }
+
+      .secondary-link {
+          margin-top: 12px;
+          border: 1px solid rgba(148, 163, 184, 0.9);
+          background: rgba(255, 255, 255, 0.84);
+          color: #10203f;
+      }
+
+      .secondary-link:hover {
+          transform: translateY(-1px);
+          background: #fff;
+          box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      }
+
+      @media (max-width: 660px) {
+          .register-panel {
+              width: min(100%, 430px);
+              padding: 24px;
+          }
+
+          .form-column h2 {
+              font-size: 28px;
+          }
       }
   </style>
 </head>
 <body>
 <div th:replace="~{layout/header :: header}"></div>
-<div class="page-container">
-  <div class="login-box">
-    <h1>회원가입</h1>
-    <form id="registerForm" th:action="@{/user/register}" method="post" enctype="multipart/form-data" novalidate>
-      <div class="profile-upload">
-        <div class="profile-preview" id="profilePreview"><img th:src="@{/img/profile.png}"></div>
-        <label for="profileImage">프로필 사진 선택</label>
+
+<main class="page-container">
+  <form class="register-panel" id="registerForm" th:action="@{/user/register}" method="post"
+        enctype="multipart/form-data" novalidate>
+
+    <section class="form-column">
+      <h2>회원가입</h2>
+
+      <aside class="profile-upload">
+        <h1>프로필</h1>
+        <label class="profile-preview" id="profilePreview" for="profileImage">
+          <img th:src="@{/img/profile.png}" alt="기본 프로필">
+        </label>
+        <label class="file-trigger" for="profileImage" aria-label="프로필 사진 선택">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15V4"></path>
+            <path d="M8 8l4-4 4 4"></path>
+            <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path>
+          </svg>
+        </label>
         <input type="file" id="profileImage" name="profileImage" accept="image/*">
-      </div>
+      </aside>
+
       <div class="form-group">
         <label for="email">이메일</label>
         <input type="email" id="email" name="email" required>
       </div>
+
       <div class="form-group">
         <label for="password">비밀번호</label>
         <input type="password" id="password" name="password" required>
       </div>
+
       <div class="form-group">
         <label for="passwordConfirm">비밀번호 확인</label>
         <input type="password" id="passwordConfirm" name="passwordConfirm" required>
       </div>
+
       <div class="form-group">
         <label for="name">이름</label>
         <input type="text" id="name" name="name" required>
       </div>
+
       <button type="submit" class="register-btn">회원가입</button>
-      <div class="register-info">
-        계정이 있으신가요? <a th:href="@{/user/login}" class="register-link">로그인</a>
-      </div>
-    </form>
-  </div>
-</div>
+      <a th:href="@{/user/login}" class="secondary-link">로그인</a>
+    </section>
+  </form>
+</main>
+
 <script th:src="@{/js/header.js}"></script>
 <script>
-  (function() {
+  (function () {
     const params = new URLSearchParams(window.location.search);
 
     if (params.has('registerError')) {
@@ -174,7 +279,7 @@
       window.history.replaceState({}, '', cleanUrl);
     }
 
-    document.getElementById('registerForm').addEventListener('submit', function(e) {
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
       const password = document.getElementById('password').value;
       const passwordConfirm = document.getElementById('passwordConfirm').value;
 
@@ -186,9 +291,9 @@
       }
 
       const requiredFields = [
-        { id: 'email', message: '이메일을 입력해주세요.' },
-        { id: 'password', message: '비밀번호를 입력해주세요.' },
-        { id: 'name', message: '이름을 입력해주세요.' }
+        {id: 'email', message: '이메일을 입력해주세요.'},
+        {id: 'password', message: '비밀번호를 입력해주세요.'},
+        {id: 'name', message: '이름을 입력해주세요.'}
       ];
 
       for (const field of requiredFields) {
@@ -203,21 +308,24 @@
       }
     });
 
-    document.getElementById('profileImage').addEventListener('change', function(e) {
+    document.getElementById('profileImage').addEventListener('change', function (e) {
       const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          document.getElementById('profilePreview').style.backgroundImage = 'url(' + e.target.result + ')';
-          document.getElementById('profilePreview').style.backgroundSize = 'cover';
-          document.getElementById('profilePreview').style.backgroundPosition = 'center';
-          document.getElementById('profilePreview').innerHTML = '';
-        };
-        reader.readAsDataURL(file);
+
+      if (!file) {
+        return;
       }
+
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        const preview = document.getElementById('profilePreview');
+        preview.style.backgroundImage = 'url(' + event.target.result + ')';
+        preview.style.backgroundSize = 'cover';
+        preview.style.backgroundPosition = 'center';
+        preview.innerHTML = '';
+      };
+      reader.readAsDataURL(file);
     });
   })();
 </script>
 </body>
 </html>
-

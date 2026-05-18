@@ -7,6 +7,8 @@ import com.example.project.entity.User;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,31 +41,46 @@ public class UserServiceImpl implements UserService {
       throw new IllegalArgumentException("이미 사용 중인 이름입니다.");
     }
 
-    // 실제 파일 이름
-    String originalName = profileImage.getOriginalFilename();
-    String fileName = originalName.substring(originalName.lastIndexOf("\\") + 1);
-    log.info("fileName: " + fileName);
+    if (!profileImage.isEmpty() && !profileImage.getContentType().startsWith("image")) {
+      throw new IllegalArgumentException("이미지 형식이 올바르지 않습니다.");
+    }
 
-    String folderPath = makeFolder(uploadPath);
+    registerUserDTO.setProfileImg("/img/profile.png");
 
-    String uuid = UUID.randomUUID().toString();
+    if (!profileImage.isEmpty()) {
+      // 실제 파일 이름
+      String originalName = profileImage.getOriginalFilename();
+      String fileName = originalName.substring(originalName.lastIndexOf("\\") + 1);
 
-    // 실제로 서버에 저장될 경로와 파일명을 가진 변수: c:\\upload\\2026\\05\\18\\uuid_fileName
-    String saveName = uploadPath + File.separator + folderPath + File.separator + uuid + "_" + fileName;
-    Path savePath = Paths.get(saveName);
+      // 저장될 경로 생성: c:\\upload\\2026\\05\\18
+      String folderPath = makeFolder(uploadPath);
 
-    try {
+      String uuid = UUID.randomUUID().toString();
+
+      // 실제로 서버에 저장될 경로와 파일명을 가진 변수: c:\\uploads\\2026\\05\\18\\uuid_fileName
+      String saveName = uploadPath + File.separator + "profile" + File.separator + folderPath + File.separator + uuid + "_" + fileName;
+      Path savePath = Paths.get(saveName);
+
       profileImage.transferTo(savePath);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+
+      String dbPath = "/profile/" + folderPath.replace(File.separator, "/") + "/" + uuid + "_" + fileName;
+      registerUserDTO.setProfileImg(dbPath);
     }
 
     registerUserDTO.setPassword(passwordEncoder.encode(registerUserDTO.getPassword()));
-    registerUserDTO.setProfileImg(savePath.toString());
-    log.info(savePath.toString());
     User user = userRepository.save(dtoToEntity(registerUserDTO));
 
     return user.getUid();
+  }
+
+  private String makeFolder(String uploadPath) {
+    String str = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+    String folderPath = str.replace("/", File.separator);   // '/'를 운영체제에 맞게 파일 구분자로 변경
+    File uploadPathFolder = new File(uploadPath + File.separator + "profile", folderPath);
+    if (!uploadPathFolder.exists()) {
+      uploadPathFolder.mkdirs();
+    }
+    return folderPath;
   }
 
   public ResponseUserDTO login(LoginDTO loginDTO) {
@@ -73,15 +90,5 @@ public class UserServiceImpl implements UserService {
         .filter(value -> passwordEncoder.matches(loginDTO.getPassword(), value.getPassword()))
         .map(this::entityToDto)
         .orElse(null);
-  }
-
-  private String makeFolder(String uploadPath) {
-    String str = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
-    String folderPath = str.replace("/", File.separator);
-    File uploadPathFolder = new File(uploadPath, folderPath);
-    if (!uploadPathFolder.exists()) {
-      uploadPathFolder.mkdirs();
-    }
-    return folderPath;
   }
 }
