@@ -13,6 +13,9 @@ public class ResponsePlannersDTO {
   private String name;
   private String description;
   private int population;
+  private int maxPopulation;
+  private String PlannersThumbnail;
+  private String PlannersBanner;
   private PlannersStatus status;
   private String location;
   private String category;

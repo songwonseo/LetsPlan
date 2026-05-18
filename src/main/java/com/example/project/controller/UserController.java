@@ -7,9 +7,15 @@ import com.example.project.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+
+import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +29,9 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @RequestMapping("/user")
 public class UserController {
+
+  @Value("${com.example.upload.path}")
+  private String uploadPath;
 
   private final UserService userService;
 
@@ -77,7 +86,7 @@ public class UserController {
   public String register(RegisterUserDTO registerUserDTO,
                          @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
     try {
-      userService.registerUser(registerUserDTO, profileImage);
+      userService.registerUser(registerUserDTO, profileImage, uploadPath);
       return "redirect:/user/login";
     } catch (IllegalArgumentException | IOException e) {
       return "redirect:/user/register?registerError=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);

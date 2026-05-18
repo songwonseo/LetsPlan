@@ -16,8 +16,8 @@ public class Planners extends BasicEntity {
 
   // 운영자
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "user_id", nullable = false)
-  private User user;
+  @JoinColumn(name = "owner_id", nullable = false)
+  private User owner;
 
   // 이름
   @Column(nullable = false, length = 50)
@@ -29,7 +29,17 @@ public class Planners extends BasicEntity {
 
   // 인원 제한
   @Column(nullable = false)
+  private int maxPopulation;
+
+  // 현재 인원 수
+  @Column(nullable = false)
   private int population;
+
+  // 썸네일
+  private String PlannersThumbnail;
+
+  // 배너
+  private String PlannersBanner;
 
   // 공개 여부
   @Enumerated(EnumType.STRING)
