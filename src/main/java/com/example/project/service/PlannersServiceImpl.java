@@ -58,12 +58,12 @@ public class PlannersServiceImpl implements PlannersService {
     registerPlannersDTO.setPlannersThumbnail("/img/thumbnail.png");
     registerPlannersDTO.setPlannersBanner("/img/banner.png");
 
-    if (plannersThumbnail != null && !plannersThumbnail.isEmpty()) {
+    if (!plannersThumbnail.isEmpty()) {
       registerPlannersDTO.setPlannersThumbnail(savePlannersImage(
           plannersThumbnail, uploadPath, "thumbnail", "/plannersThumbnail/"));
     }
 
-    if (plannersBanner != null && !plannersBanner.isEmpty()) {
+    if (!plannersBanner.isEmpty()) {
       registerPlannersDTO.setPlannersBanner(savePlannersImage(
           plannersBanner, uploadPath, "banner", "/plannersBanner/"));
     }
@@ -77,8 +77,7 @@ public class PlannersServiceImpl implements PlannersService {
   }
 
   private void validateImage(MultipartFile image) {
-    if (image != null && !image.isEmpty()
-        && (image.getContentType() == null || !image.getContentType().startsWith("image"))) {
+    if (!image.isEmpty() && !image.getContentType().startsWith("image")) {
       throw new IllegalArgumentException("이미지 형식이 올바르지 않습니다.");
     }
   }

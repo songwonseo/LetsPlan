@@ -161,6 +161,11 @@
           box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
       }
 
+      .required {
+          color: #ff2f2f;
+          font-weight: 800;
+      }
+
       .register-btn,
       .secondary-link {
           display: flex;
@@ -240,22 +245,22 @@
       </aside>
 
       <div class="form-group">
-        <label for="email">이메일</label>
+        <label for="email">이메일 <span class="required">*</span></label>
         <input type="email" id="email" name="email" required>
       </div>
 
       <div class="form-group">
-        <label for="password">비밀번호</label>
+        <label for="password">비밀번호 <span class="required">*</span></label>
         <input type="password" id="password" name="password" required>
       </div>
 
       <div class="form-group">
-        <label for="passwordConfirm">비밀번호 확인</label>
+        <label for="passwordConfirm">비밀번호 확인 <span class="required">*</span></label>
         <input type="password" id="passwordConfirm" name="passwordConfirm" required>
       </div>
 
       <div class="form-group">
-        <label for="name">이름</label>
+        <label for="name">이름 <span class="required">*</span></label>
         <input type="text" id="name" name="name" required>
       </div>
 

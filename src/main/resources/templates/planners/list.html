@@ -11,6 +11,10 @@
 <section class="home-hero" aria-label="플래너즈 검색">
   <div class="hero-inner">
 
+    <h1>
+      플래너즈 찾아보기
+    </h1>
+
     <form class="planner-search" th:action="@{/planners/list}" method="get">
       <div class="search-box">
           <span class="search-icon" aria-hidden="true">
@@ -81,28 +85,28 @@
 
 <div class="planners-container">
   <div class="planners-list">
-    <div class="planner-item" th:each="planners : ${pageResultDTO.dtoList}"
+    <article class="planner-card planner-list-card" th:each="planners : ${pageResultDTO.dtoList}" th:if="${planners.status != T(com.example.project.entity.PlannersStatus).PRIVATE}"
          th:onclick="goRead([[${planners.tid}]], [[${pageResultDTO.page}]], [[${pageRequestDTO.keyword}]], [[${pageRequestDTO.location}]], [[${pageRequestDTO.category}]])">
-      <div class="item-image">
-        <img th:src="${planners.plannersThumbnail != null && planners.plannersThumbnail != '' ? planners.plannersThumbnail : '/img/thumbnail.png'}" alt="[[${planners.name}]]">
+      <div class="card-image">
+        <button type="button" class="heart-btn">♡</button>
+        <img th:src="${planners.plannersThumbnail != null && planners.plannersThumbnail != '' ? planners.plannersThumbnail : '/img/thumbnail.png'}"
+             alt="[[${planners.name}]]">
       </div>
-      <div class="item-content">
-        <h3 class="item-title">[[${planners.name}]]</h3>
-        <p class="item-description">[[${planners.description}]]</p>
-        <div class="item-meta">
+
+      <div class="card-body">
+        <h3>[[${planners.name}]]</h3>
+        <p>[[${planners.description}]]</p>
+
+        <div class="card-meta">
           <span class="members">[[${planners.population}]]/[[${planners.maxPopulation}]]</span>
           <span class="place">[[${planners.location}]]</span>
           <span class="category-tag" th:text="${planners.category}">카테고리</span>
         </div>
       </div>
-      <div class="item-arrow">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M9 6l6 6-6 6"></path>
-        </svg>
-      </div>
-    </div>
+    </article>
   </div>
 </div>
+
 <ul class="pagination h-100 justify-content-center align-items-center">
   <li th:if="${pageResultDTO.prev}"><a
       th:href="@{/planners/list(page=${pageResultDTO.start-1}, keyword=${pageRequestDTO.keyword}, location=${pageRequestDTO.location}, category=${pageRequestDTO.category})}"
