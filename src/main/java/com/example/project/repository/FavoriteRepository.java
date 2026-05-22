@@ -1,0 +1,15 @@
+package com.example.project.repository;
+
+import com.example.project.entity.Favorite;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+
+public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
+  @Query("select f.planners.tid from Favorite f where f.user.uid = :uid")
+  List<Long> findFavoritePlannersIdsByUserId(Long uid);
+
+  @Query("delete from Favorite f where f.user.uid = :uid and f.planners.tid = :tid")
+  void deleteFavoriteByUserIdAndPlannersId(Long uid, Long tid);
+}

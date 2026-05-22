@@ -37,7 +37,7 @@ public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport impl
 
     // 4) 조건절 검색을 위한 검색 객체를 생성
     BooleanBuilder builder = new BooleanBuilder();
-    BooleanExpression expression = qPlanners.tid.gt(0l); // 기본 검색 조건
+    BooleanExpression expression = qPlanners.tid.gt(0L); // 기본 검색 조건
     builder.and(expression); // 필수 검색 조건 지정
 
     // 5) 검색 조건 추가

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
 
 :root {
     --header-height: 76px;
@@ -19,7 +19,11 @@ body {
     margin: 0;
     color: var(--text);
     background: #ffffff;
-    font-family: Arial, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
 }
 
 .header-wrap {
