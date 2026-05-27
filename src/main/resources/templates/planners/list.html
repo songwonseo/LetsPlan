@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
   <title>Title</title>
   <link rel="stylesheet" th:href="@{/css/header.css}">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
 </head>
 <body>
 <div th:replace="~{layout/header :: header}"></div>
@@ -23,7 +25,8 @@
               <path d="m16.5 16.5 4 4"></path>
             </svg>
           </span>
-        <input type="search" name="keyword" placeholder="플래너즈 이름, 취미, 키워드로 검색해보세요" th:value="${pageRequestDTO.keyword ?: ''}">
+        <input type="search" name="keyword" placeholder="플래너즈 이름, 취미, 키워드로 검색해보세요"
+               th:value="${pageRequestDTO.keyword ?: ''}">
         <button type="submit">검색</button>
       </div>
 
@@ -85,12 +88,21 @@
 
 <div class="planners-container">
   <div class="planners-list">
-    <article class="planner-card planner-list-card" th:each="planners : ${pageResultDTO.dtoList}" th:if="${planners.status != T(com.example.project.entity.PlannersStatus).PRIVATE}"
-         th:onclick="goRead([[${planners.tid}]], [[${pageResultDTO.page}]], [[${pageRequestDTO.keyword}]], [[${pageRequestDTO.location}]], [[${pageRequestDTO.category}]])">
+    <article class="planner-card planner-list-card" th:each="planners : ${pageResultDTO.dtoList}"
+             th:if="${planners.status != T(com.example.project.entity.PlannersStatus).PRIVATE}"
+             th:onclick="goRead([[${planners.tid}]], [[${pageResultDTO.page}]], [[${pageRequestDTO.keyword}]], [[${pageRequestDTO.location}]], [[${pageRequestDTO.category}]])">
       <div class="card-image">
-        <button type="button" class="heart-btn">♡</button>
-        <img th:src="${planners.plannersThumbnail != null && planners.plannersThumbnail != '' ? planners.plannersThumbnail : '/img/thumbnail.png'}"
-             alt="[[${planners.name}]]">
+        <button type="button" class="heart-btn" sec:authorize="isAuthenticated()"
+                th:onclick="|event.stopPropagation(); favorite([[${planners.tid}]],this)|"
+                th:classappend="${planners.favorite ? ' active' : ''}">
+          <svg viewBox="0 0 24 24" class="heart-icon" aria-hidden="true">
+            <path
+                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.53L12 21.35z"/>
+          </svg>
+        </button>
+        <img
+            th:src="${planners.plannersThumbnail != null && planners.plannersThumbnail != '' ? planners.plannersThumbnail : '/img/thumbnail.png'}"
+            alt="[[${planners.name}]]">
       </div>
 
       <div class="card-body">
@@ -120,9 +132,28 @@
 </ul>
 
 <script th:inline="javascript">
+
   function goRead(tid, page, keyword, locationParam, categoryParam) {
     const url = /*[[@{/planners/list}]]*/'url'
     window.location.href = url + `?tid=${tid}&page=${page}&keyword=${keyword}&location=${locationParam}&category=${categoryParam}`
+  }
+
+  function favorite(tid, ele) {
+    const url = /*[[@{/favorite?tid=}]]*/'url'
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+    fetch(url + tid, {method: 'POST', headers: {[csrfHeader]: csrfToken}})
+        .then(res => {
+          if (!res.status === 201 && !res.status === 200) {
+            throw new Error("에러 발생")
+          }
+          if (res.status === 201) {
+            ele.classList.add('active');
+          }
+          if (res.status === 200) {
+            ele.classList.remove('active');
+          }
+        })
   }
 </script>
 

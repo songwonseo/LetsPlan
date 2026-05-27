@@ -16,14 +16,15 @@ public interface UserService {
   ResponseUserDTO login(LoginDTO loginDTO);
 
   default User dtoToEntity(RegisterUserDTO registerUserDTO) {
-    return User.builder()
+    User user = User.builder()
         .email(registerUserDTO.getEmail())
         .password(registerUserDTO.getPassword())
         .name(registerUserDTO.getName())
         .profileImg(registerUserDTO.getProfileImg())
-        .role(UserRole.USER)
         .status(UserStatus.ACTIVE)
         .build();
+    user.addMemberRole(UserRole.USER);
+    return user;
   }
 
   default ResponseUserDTO entityToDto(User user) {

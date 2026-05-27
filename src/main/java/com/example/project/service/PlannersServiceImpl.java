@@ -3,6 +3,7 @@ package com.example.project.service;
 import com.example.project.dto.*;
 import com.example.project.entity.Planners;
 import com.example.project.entity.User;
+import com.example.project.repository.FavoriteRepository;
 import com.example.project.repository.PlannersRepository;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +30,13 @@ public class PlannersServiceImpl implements PlannersService {
 
   private final PlannersRepository plannersRepository;
   private final UserRepository userRepository;
+  private final FavoriteRepository favoriteRepository;
 
   @Override
-  public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO) {
+  public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
     // 동적 검색이 없을 경우
-    Page<Planners> result = plannersRepository.findAll(
-        pageRequestDTO.getPageable(Sort.by("tid").descending()));
+    // Page<Planners> result = plannersRepository.findAll(
+    //     pageRequestDTO.getPageable(Sort.by("tid").descending()));
 
     // 동적 검색이 있는 경우
     Page<Planners> page = plannersRepository.searchPage(
@@ -42,34 +44,46 @@ public class PlannersServiceImpl implements PlannersService {
         pageRequestDTO.getPageable(Sort.by("tid").descending())
     );
 
-    Function<Planners, ResponsePlannersDTO> fn = this::entityToDto;
+    Function<Planners, ResponsePlannersDTO> fn = planners -> {
+      ResponsePlannersDTO dto = entityToDto(planners);
+
+      if (uid != null) {
+        dto.setFavorite(favoriteRepository.existsByUidAndTid(uid, planners.getTid()));    // 해당 플래너즈의 찜하기 여부 확인
+      }
+
+      return dto;
+    };
 
     //return new PageResultDTO<>(result, fn); // 동적 검색 無
     return new PageResultDTO<>(page, fn);     // 동적 검색 有
   }
 
   @Override
-  public Long createPlanners(RegisterPlannersDTO registerPlannersDTO, ResponseUserDTO owner,
+  public Long createPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
                              MultipartFile plannersThumbnail, MultipartFile plannersBanner,
                              String uploadPath) throws IOException {
+    if (plannersRepository.existsByName(registerPlannersDTO.getName())) {
+      throw new IllegalArgumentException("이미 사용 중인 이름입니다.");
+    }
+
     validateImage(plannersThumbnail);
     validateImage(plannersBanner);
 
     registerPlannersDTO.setPlannersThumbnail("/img/thumbnail.png");
     registerPlannersDTO.setPlannersBanner("/img/banner.png");
 
-    if (!plannersThumbnail.isEmpty()) {
+    if (plannersThumbnail != null && !plannersThumbnail.isEmpty()) {
       registerPlannersDTO.setPlannersThumbnail(savePlannersImage(
           plannersThumbnail, uploadPath, "thumbnail", "/plannersThumbnail/"));
     }
 
-    if (!plannersBanner.isEmpty()) {
+    if (plannersBanner != null && !plannersBanner.isEmpty()) {
       registerPlannersDTO.setPlannersBanner(savePlannersImage(
           plannersBanner, uploadPath, "banner", "/plannersBanner/"));
     }
 
     Planners planners = dtoToEntity(registerPlannersDTO);
-    Optional<User> user = userRepository.findById(owner.getUid());
+    Optional<User> user = userRepository.findById(uid);
     planners.setOwner(user.get());
     plannersRepository.save(planners);
 
@@ -77,7 +91,7 @@ public class PlannersServiceImpl implements PlannersService {
   }
 
   private void validateImage(MultipartFile image) {
-    if (!image.isEmpty() && !image.getContentType().startsWith("image")) {
+    if (image != null && !image.isEmpty() && !image.getContentType().startsWith("image")) {
       throw new IllegalArgumentException("이미지 형식이 올바르지 않습니다.");
     }
   }

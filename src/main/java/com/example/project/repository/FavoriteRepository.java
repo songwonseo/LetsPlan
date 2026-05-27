@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
   @Query("select f.planners.tid from Favorite f where f.user.uid = :uid")
@@ -12,4 +13,10 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
   @Query("delete from Favorite f where f.user.uid = :uid and f.planners.tid = :tid")
   void deleteFavoriteByUserIdAndPlannersId(Long uid, Long tid);
+
+  @Query("select f from Favorite f where f.user.uid = :uid and f.planners.tid = :tid")
+  Optional<Favorite> findByUidAndTid(Long uid, Long tid);
+
+  @Query("select count(f) > 0 from Favorite f where f.user.uid = :uid and f.planners.tid = :tid")
+  boolean existsByUidAndTid(Long uid, Long tid);
 }

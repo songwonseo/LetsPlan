@@ -1,14 +1,12 @@
 package com.example.project.controller;
 
-import com.example.project.dto.LoginDTO;
 import com.example.project.dto.RegisterUserDTO;
-import com.example.project.dto.ResponseUserDTO;
 import com.example.project.service.UserService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,20 +29,11 @@ public class UserController {
   private final UserService userService;
 
   @GetMapping("/login")
-  public String login() {
-    return "user/login";
-  }
-
-  @PostMapping("/login")
-  public String login(LoginDTO loginDTO, HttpSession session) {
-    ResponseUserDTO loginUser = userService.login(loginDTO);
-
-    if (loginUser == null) {
-      return "redirect:/user/login?loginError=true";
+  public String login(@RequestParam(required = false) String error, Model model) {
+    if (error != null) {
+      model.addAttribute("errorMessage", "이메일 또는 비밀번호를 확인해주세요.");
     }
-
-    session.setAttribute("loginUser", loginUser);
-    return "redirect:/";
+    return "user/login";
   }
 
   @GetMapping("/register")
@@ -53,7 +42,7 @@ public class UserController {
   }
 
   @PostMapping("/register")
-  public String register(RegisterUserDTO registerUserDTO,
+  public String register(RegisterUserDTO registerUserDTO, @RequestParam(required = false) String error,
                          @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
     try {
       userService.registerUser(registerUserDTO, profileImage, uploadPath);
@@ -64,9 +53,8 @@ public class UserController {
   }
 
   @GetMapping("/logout")
-  public String logout(HttpSession session) {
-    session.invalidate();
-    return "redirect:/user/login";
+  public String logout() {
+    return "user/logout";
   }
 
   @GetMapping("/test")

@@ -19,4 +19,5 @@ public class ResponsePlannersDTO {
   private PlannersStatus status;
   private String location;
   private String category;
+  private boolean favorite;
 }

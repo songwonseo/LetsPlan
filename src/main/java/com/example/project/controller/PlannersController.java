@@ -3,11 +3,12 @@ package com.example.project.controller;
 import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponseUserDTO;
+import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.PlannersService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,37 +32,29 @@ public class PlannersController {
   private final PlannersService plannersService;
 
   @GetMapping("list")
-  public String getPlannersList(Model model, PageRequestDTO pageRequestDTO) {
-    model.addAttribute("pageResultDTO", plannersService.getPlannersList(pageRequestDTO));
+  public String getPlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
+    Long uid = user != null ? user.getUid() : null;
+
+    model.addAttribute("pageResultDTO", plannersService.getPlannersList(pageRequestDTO, uid));
 
     return "/planners/list";
   }
 
   @GetMapping("create")
-  public String createPlanners(HttpSession session, Model model) {
-    if (session.getAttribute("loginUser") == null) {
-      model.addAttribute("invalidAccess", true);
-    }
+  public String createPlanners(@AuthenticationPrincipal AuthUserDTO user, Model model) {
 
     return "/planners/create";
   }
 
   @PostMapping("create")
-  public String createPlanners(HttpSession session, Model model, RegisterPlannersDTO registerPlannersDTO,
+  public String createPlanners(@AuthenticationPrincipal AuthUserDTO user, Model model, RegisterPlannersDTO registerPlannersDTO,
                                @RequestParam(value = "plannersThumbnailFile", required = false) MultipartFile plannersThumbnail,
                                @RequestParam(value = "plannersBannerFile", required = false) MultipartFile plannersBanner) {
-    ResponseUserDTO loginUser = (ResponseUserDTO) session.getAttribute("loginUser");
-
-    if (loginUser == null) {
-      model.addAttribute("invalidAccess", true);
-      return "/planners/create";
-    }
 
     try {
-      plannersService.createPlanners(registerPlannersDTO, loginUser, plannersThumbnail, plannersBanner, uploadPath);
+      plannersService.createPlanners(registerPlannersDTO, user.getUid(), plannersThumbnail, plannersBanner, uploadPath);
     } catch (IllegalArgumentException | IOException e) {
-      return "redirect:/planners/create?createError="
-          + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+      return "redirect:/planners/create?createError=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
     }
 
     return "redirect:/planners/list";

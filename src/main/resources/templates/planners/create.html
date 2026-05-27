@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
   <title>플래너즈 생성</title>
@@ -386,23 +386,11 @@
   </style>
 </head>
 <body>
-<script th:if="${invalidAccess}" th:inline="javascript">
-  alert('잘못된 접근입니다.');
-
-  if (window.history.length > 1) {
-    window.history.back();
-  } else {
-    window.location.href = /*[[@{/}]]*/ '/';
-  }
-</script>
-<script th:if="${param.createError}" th:inline="javascript">
-  alert([[${param.createError[0]}]]);
-</script>
-
 <div th:replace="~{layout/header :: header}"></div>
 
-<main class="page-container" th:if="${invalidAccess != true}">
+<main class="page-container" sec:authorize="isAuthenticated()">
   <form class="create-panel" id="plannersCreateForm" th:action="@{/planners/create}" method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
     <h1 class="page-title">플래너즈 생성</h1>
 
     <aside class="media-column" aria-label="플래너즈 이미지">

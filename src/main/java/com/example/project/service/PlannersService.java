@@ -7,9 +7,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 
 public interface PlannersService {
-  PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO);
+  PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid);
 
-  Long createPlanners(RegisterPlannersDTO registerPlannersDTO, ResponseUserDTO owner,
+  Long createPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
                       MultipartFile plannersThumbnail, MultipartFile plannersBanner,
                       String uploadPath) throws IOException;
 

@@ -23,6 +23,13 @@ public class FavoriteServiceImpl implements FavoriteService {
 
   @Override
   public Long add(Long uid, Long tid) {
+    Optional<Favorite> existFavorite = favoriteRepository.findByUidAndTid(uid, tid);
+
+    if (existFavorite.isPresent()) {    // 이미 찜한 경우
+      favoriteRepository.delete(existFavorite.get());
+      return 0L;
+    }
+
     Optional<User> user = userRepository.findById(uid);
     Optional<Planners> planners = plannersRepository.findById(tid);
 
@@ -31,9 +38,10 @@ public class FavoriteServiceImpl implements FavoriteService {
           .user(user.get())
           .planners(planners.get())
           .build();
-      return favoriteRepository.save(favorite).getFid();
+      favoriteRepository.save(favorite);
+      return 1L;
     }
-    return 0L;
+    return -1L;
   }
 
   @Override

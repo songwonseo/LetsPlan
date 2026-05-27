@@ -1,10 +1,12 @@
 package com.example.project.controller;
 
+import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.FavoriteService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,11 +18,13 @@ import java.util.List;
 public class FavoriteController {
   private final FavoriteService favoriteService;
 
-  @PostMapping("/")
-  public ResponseEntity<Long> add(Long uid, @RequestParam Long tid) {
-    Long result = favoriteService.add(uid, tid);
-    if (result > 0L) {
-      return new ResponseEntity<>(result, HttpStatus.CREATED);
+  @PostMapping
+  public ResponseEntity<Long> add(@AuthenticationPrincipal AuthUserDTO user, @RequestParam Long tid) {
+    Long result = favoriteService.add(user.getUid(), tid);
+    if (result == 1L) {
+      return new ResponseEntity<>(result, HttpStatus.CREATED);  // 찜하기 등록
+    } else if (result == 0L) {
+      return new ResponseEntity<>(result, HttpStatus.OK);   // 찜하기 삭제
     }
     return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
   }

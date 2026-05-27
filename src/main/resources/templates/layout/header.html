@@ -3,29 +3,32 @@
     <div class="header-left">
       <button type="button" class="icon-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
 
-      <div class="menu-panel" id="menuPanel" th:if="${session.loginUser == null}">
-          <a th:href="@{/user/register}">회원가입</a>
-          <a th:href="@{/user/login}">로그인</a>
-          <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
+      <div class="menu-panel" id="menuPanel" sec:authorize="!isAuthenticated()">
+        <a th:href="@{/user/register}">회원가입</a>
+        <a th:href="@{/user/login}">로그인</a>
+        <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
       </div>
 
-      <div class="menu-panel" id="menuPanel2" th:if="${session.loginUser != null}">
-        <p>[[${session.loginUser.name}]] 님</p>
+      <div class="menu-panel" id="menuPanel2" sec:authorize="isAuthenticated()">
+        <p class="menu-user-name" th:text="${#authentication.principal.name + ' 님'}"></p>
         <a th:href="@{/user/mypage}">마이페이지</a>
-        <a th:href="@{/user/logout}">로그아웃</a>
+        <form class="menu-form" th:action="@{/logout}" method="post">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <button class="menu-link-button" type="submit">로그아웃</button>
+        </form>
         <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
       </div>
     </div>
 
     <div class="header-center">
-      <a th:href="@{/}" class="logo">Let’s Plan</a>
+      <a th:href="@{/}" class="logo">Let's Plan</a>
     </div>
 
     <div class="header-right">
-      <a th:href="@{/planners/create}" class="create-btn" th:if="${session.loginUser != null}">＋ 플래너즈 생성</a>
+      <a th:href="@{/planners/create}" class="create-btn" sec:authorize="isAuthenticated()">＋ 플래너즈 생성</a>
 
-      <button type="button" class="icon-btn bell-btn" id="notifBtn" aria-label="알림 열기" th:if="${session.loginUser != null}">
-        <img th:src="@{/img/notif.png}" alt="notif">
+      <button type="button" class="icon-btn bell-btn" id="notifBtn" aria-label="알림 열기" sec:authorize="isAuthenticated()">
+        <img th:src="@{/img/notif.png}" alt="알림">
       </button>
 
       <div class="notif-panel" id="notifPanel">

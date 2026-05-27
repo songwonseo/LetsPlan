@@ -3,6 +3,9 @@ package com.example.project.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Getter
 @Builder
@@ -30,9 +33,9 @@ public class User extends BasicEntity {
   private String profileImg;
 
   // 권한
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  private UserRole role;
+  @ElementCollection(fetch = FetchType.LAZY)
+  @Builder.Default
+  private Set<UserRole> roleSet = new HashSet<>();
 
   // 계정 상태
   @Enumerated(EnumType.STRING)
@@ -47,8 +50,8 @@ public class User extends BasicEntity {
     this.name = name;
   }
 
-  public void changeRole(UserRole role) {
-    this.role = role;
+  public void addMemberRole(UserRole role) {
+    roleSet.add(role);
   }
 
   public void changeStatus(UserStatus status) {
