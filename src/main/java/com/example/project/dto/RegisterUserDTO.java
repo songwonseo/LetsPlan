@@ -8,4 +8,6 @@ public class RegisterUserDTO {
   private String password;
   private String name;
   private String profileImg;
+  private String location;
+  private String category;
 }

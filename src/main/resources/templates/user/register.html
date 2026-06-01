@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
-  <title>회원가입</title>
+  <title>Let's Plan</title>
   <link rel="stylesheet" th:href="@{/css/header.css}">
   <style>
       * {
@@ -132,6 +132,12 @@
           text-align: center;
       }
 
+      .form-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+      }
+
       .form-group {
           margin-bottom: 18px;
       }
@@ -157,6 +163,21 @@
           font-size: 16px;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+
+      .form-group select {
+          width: 100%;
+          border: 1px solid rgba(148, 163, 184, 0.92);
+          border-radius: 14px;
+          padding: 11px 14px;
+          background: rgba(255, 255, 255, 0.96);
+          color: #0f172a;
+          font: inherit;
+          font-size: 16px;
+          outline: none;
+          transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+          appearance: none;
+          cursor: pointer;
       }
 
       .form-group input:focus {
@@ -268,6 +289,32 @@
         <input type="text" id="name" name="name" required>
       </div>
 
+      <div class="form-row">
+        <div class="form-group">
+          <label for="location">거주 지역 <span class="required">*</span></label>
+          <select id="location" name="location" required>
+            <option value="">지역 선택</option>
+            <option value="서울">서울</option>
+            <option value="부산">부산</option>
+            <option value="제주">제주</option>
+            <option value="인천">인천</option>
+            <option value="대구">대구</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="category">선호 카테고리 <span class="required">*</span></label>
+          <select id="category" name="category" required>
+            <option value="">카테고리 선택</option>
+            <option value="여행">여행</option>
+            <option value="스터디">스터디</option>
+            <option value="취미">취미</option>
+            <option value="스포츠">스포츠</option>
+            <option value="음식">음식</option>
+          </select>
+        </div>
+      </div>
+
       <button type="submit" class="register-btn">회원가입</button>
       <a th:href="@{/user/login}" class="secondary-link">로그인</a>
     </section>
@@ -302,7 +349,9 @@
       const requiredFields = [
         {id: 'email', message: '이메일을 입력해주세요.'},
         {id: 'password', message: '비밀번호를 입력해주세요.'},
-        {id: 'name', message: '이름을 입력해주세요.'}
+        {id: 'name', message: '이름을 입력해주세요.'},
+        {id: 'location', message: '거주 지역을 선택해 주세요.'},
+        {id: 'category', message: '선호 카테고리를 선택해 주세요.'}
       ];
 
       for (const field of requiredFields) {

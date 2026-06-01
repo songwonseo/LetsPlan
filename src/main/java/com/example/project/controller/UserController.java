@@ -56,9 +56,4 @@ public class UserController {
   public String logout() {
     return "user/logout";
   }
-
-  @GetMapping("/test")
-  public String test() {
-    return "/test";
-  }
 }

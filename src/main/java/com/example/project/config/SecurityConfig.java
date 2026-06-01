@@ -1,5 +1,6 @@
 package com.example.project.config;
 
+import com.example.project.security.handler.CustomAccessDeniedHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -7,6 +8,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -19,7 +21,7 @@ public class SecurityConfig {
 
   // 인증이 필요한 주소 목록
   private static final String[] PRIVATE_URLS = {
-      "/user/logout/**", "/mypage/**", "/planners/create/**", "/planners/join/**"
+      "/user/logout/**", "/mypage/**", "/planners/create/**", "/planners/join/**", "/accessDenied", "/chat/**"
   };
 
   @Bean   // SecurityFilterChain 설정시 모든 시큐리티 설정은 직접 지정해줘야 함
@@ -36,18 +38,8 @@ public class SecurityConfig {
       auth.requestMatchers(PUBLIC_URLS).permitAll();   // 개방주소 등록
       auth.requestMatchers(PRIVATE_URLS).authenticated();   // 로그인된 사용자만 사용 가능
       auth.anyRequest().permitAll();   // 모든 주소 허용, anyRequest는 반드시 마지막으로 와야함
-
-      // 계정별 로그인해서 인증과 권한을 취득할 경우에 UserDetailsService가 자동으로 동작
-      // auth.requestMatchers("/sample/all").access(   // 필요한 권한 명시
-      //     new WebExpressionAuthorizationManager(
-      //         "hasRole('USER') or hasRole('MANAGER') or hasRole('ADMIN')"
-      //     )
-      // );
     });
 
-    // security에서 기본으로 제공하는 "/login", "/logout" 사용, 별도의 컨트롤러와 인증권한, html 불필요
-    // httpSecurity.formLogin(Customizer.withDefaults());
-    // httpSecurity.logout(Customizer.withDefaults());
 
     // 사용자가 별도로 만든 "/login", "/logout" 사용, 별도의 컨트롤러와 인증권한, html 필요
     httpSecurity.formLogin(httpSecurityFormLoginConfigurer -> {
@@ -69,7 +61,20 @@ public class SecurityConfig {
           .logoutSuccessUrl("/");
     });
 
+    // 예외 발생시
+    httpSecurity.exceptionHandling(httpExceptionHandlingConfigurer -> {
+      // 권한이 없을때 접근 불가 페이지 지정, AuthController 등록 필요
+      httpExceptionHandlingConfigurer
+          // .accessDeniedPage("/accessDenied")
+          .accessDeniedHandler(getAccessDeniedHandler());
+    });
+
     return httpSecurity.build();
+  }
+
+  @Bean
+  public AccessDeniedHandler getAccessDeniedHandler() {
+    return new CustomAccessDeniedHandler();
   }
 
   @Bean

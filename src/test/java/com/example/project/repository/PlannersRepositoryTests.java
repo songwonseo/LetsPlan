@@ -1,18 +1,19 @@
 package com.example.project.repository;
 
-import com.example.project.entity.Planners;
-import com.example.project.entity.PlannersStatus;
-import com.example.project.entity.User;
+import com.example.project.entity.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.stream.LongStream;
 
 @SpringBootTest
 class PlannersRepositoryTests {
   @Autowired
   private PlannersRepository plannersRepository;
+
+  @Autowired
+  private PlannersUserRepository plannersUserRepository;
 
   @Test
   public void insertPlanners() {
@@ -27,5 +28,17 @@ class PlannersRepositoryTests {
         .status(PlannersStatus.PUBLIC)
         .build();
     plannersRepository.save(planners);
+  }
+
+  @Test
+  public void insertPlannersUser() {
+    LongStream.rangeClosed(20L, 100L).forEach(i -> {
+      PlannersUser plannersUser = PlannersUser.builder()
+          .planners(Planners.builder().tid(5L).build())
+          .user(User.builder().uid(i).build())
+          .role(PlannersRole.USER)
+          .build();
+      plannersUserRepository.save(plannersUser);
+    });
   }
 }

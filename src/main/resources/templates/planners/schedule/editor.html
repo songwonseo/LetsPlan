@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>플래너즈 :: 일정 편집</title>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+<div th:replace="~{layout/header}"></div>
+<th:block>
+  <main>
+    <div th:replace="~{layout/plannersTap}"></div>
+    일정 편집 페이지
+  </main></th:block>
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

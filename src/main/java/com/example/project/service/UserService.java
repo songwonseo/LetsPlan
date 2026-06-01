@@ -21,6 +21,8 @@ public interface UserService {
         .password(registerUserDTO.getPassword())
         .name(registerUserDTO.getName())
         .profileImg(registerUserDTO.getProfileImg())
+        .location(registerUserDTO.getLocation())
+        .category(registerUserDTO.getCategory())
         .status(UserStatus.ACTIVE)
         .build();
     user.addMemberRole(UserRole.USER);

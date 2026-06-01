@@ -22,15 +22,19 @@ public class AuthUserDTO extends User {
   private String password;
   private String name;
   private String profileImg;
+  private String location;
+  private String category;
   private UserStatus status;
 
-  public AuthUserDTO(String username, @Nullable String password, Collection<? extends GrantedAuthority> authorities, Long uid, String email, String name, String profileImg, UserStatus status) {
+  public AuthUserDTO(String username, @Nullable String password, Collection<? extends GrantedAuthority> authorities, Long uid, String email, String name, String profileImg, String location, String category, UserStatus status) {
     super(username, password, authorities);   // 이 정보는 반드시 User로 전송
     this.uid = uid;
     this.email = email;
     this.password = password;
     this.name = name;
     this.profileImg = profileImg;
+    this.location = location;
+    this.category = category;
     this.status = status;
   }
 }

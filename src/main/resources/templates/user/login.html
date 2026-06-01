@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
-  <title>로그인</title>
+  <title>Let's Plan</title>
   <link rel="stylesheet" th:href="@{/css/header.css}">
   <style>
     * {
@@ -35,7 +35,7 @@
       padding: 108px 24px 56px;
     }
 
-    .auth-panel {
+    .login-panel {
       width: min(100%, 420px);
       padding: 34px;
       border: 1px solid rgba(255, 255, 255, 0.72);
@@ -45,7 +45,7 @@
       backdrop-filter: blur(14px);
     }
 
-    .auth-panel h1 {
+    .login-panel h1 {
       margin: 0 0 28px;
       color: #10203f;
       font-size: 30px;
@@ -132,7 +132,7 @@
 <body>
 <div th:replace="~{layout/header :: header}"></div>
 <main class="page-container">
-  <section class="auth-panel">
+  <section class="login-panel">
     <h1>로그인</h1>
     <div th:if="${errorMessage}" style="color:red; margin-bottom:12px; text-align:center">
       [[${errorMessage}]]

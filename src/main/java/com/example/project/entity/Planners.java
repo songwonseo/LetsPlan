@@ -36,10 +36,10 @@ public class Planners extends BasicEntity {
   private int population;
 
   // 썸네일
-  private String PlannersThumbnail;
+  private String plannersThumbnail;
 
   // 배너
-  private String PlannersBanner;
+  private String plannersBanner;
 
   // 공개 여부
   @Enumerated(EnumType.STRING)

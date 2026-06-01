@@ -32,6 +32,12 @@ public class User extends BasicEntity {
   // 프로필 이미지
   private String profileImg;
 
+  // 거주 지역
+  private String location;
+
+  // 선호 카테고리
+  private String category;
+
   // 권한
   @ElementCollection(fetch = FetchType.LAZY)
   @Builder.Default

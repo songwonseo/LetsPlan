@@ -31,7 +31,8 @@ public class CustomUserDetailsService implements UserDetailsService {
         user.getEmail(), user.getPassword(), user.getRoleSet().stream()
             .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
             .collect(Collectors.toSet()),
-        user.getUid(), user.getEmail(), user.getName(), user.getProfileImg(), user.getStatus()
+        user.getUid(), user.getEmail(), user.getName(), user.getProfileImg(),
+        user.getLocation(), user.getCategory(), user.getStatus()
     );
 
     return dto;

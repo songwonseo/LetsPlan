@@ -1,13 +1,16 @@
 package com.example.project.repository.search;
 
 import com.example.project.entity.Planners;
+import com.example.project.entity.PlannersStatus;
 import com.example.project.entity.QPlanners;
+import com.example.project.entity.QPlannersUser;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.PathBuilder;
 import com.querydsl.jpa.JPQLQuery;
+import com.querydsl.jpa.JPAExpressions;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -15,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Log4j2
@@ -28,6 +32,7 @@ public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport impl
   public Page<Planners> searchPage(String keyword, String location, String category, Pageable pageable) {
     // 1) 도메인을 확보
     QPlanners qPlanners = QPlanners.planners;
+    QPlannersUser qPlannersUser = QPlannersUser.plannersUser;
 
     // 2) 도메인을 조인
     JPQLQuery<Planners> jpqlQuery = from(qPlanners);
@@ -39,6 +44,7 @@ public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport impl
     BooleanBuilder builder = new BooleanBuilder();
     BooleanExpression expression = qPlanners.tid.gt(0L); // 기본 검색 조건
     builder.and(expression); // 필수 검색 조건 지정
+    builder.and(qPlanners.status.eq(PlannersStatus.PUBLIC));
 
     // 5) 검색 조건 추가
     if (keyword != null && !keyword.isEmpty()) {
@@ -64,6 +70,17 @@ public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport impl
     sort.stream().forEach(order -> {
       Order direction = order.isAscending() ? Order.ASC : Order.DESC;
       String property = order.getProperty();
+
+      if ("monthlyJoinCount".equals(property)) {
+        LocalDateTime oneMonthAgo = LocalDateTime.now().minusMonths(1);
+        tuple.orderBy(new OrderSpecifier<>(direction,
+            JPAExpressions.select(qPlannersUser.count())
+                .from(qPlannersUser)
+                .where(qPlannersUser.planners.eq(qPlanners)
+                    .and(qPlannersUser.regDate.goe(oneMonthAgo)))));
+        return;
+      }
+
       PathBuilder orderByExpression = new PathBuilder(Planners.class, "planners");
       tuple.orderBy(new OrderSpecifier(direction, orderByExpression.get(property)));
     });

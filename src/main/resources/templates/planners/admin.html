@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>플래너즈 :: 관리자 페이지</title>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body style="display: none;">
+<div th:replace="~{layout/header}"></div>
+<th:block>
+<main>
+<div th:replace="~{layout/plannersTap}"></div>
+관리자 페이지
+</main>
+</th:block>
+<script th:inline="javascript">
+  window.onload = () => {
+    if (loginUser.email !== adminEmail) {
+      alert("잘못된 접근입니다.")
+      window.history.back()
+      return
+    }
+
+    document.body.style.display = "block"
+  }
+</script>
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

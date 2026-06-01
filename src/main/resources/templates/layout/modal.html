@@ -1,0 +1,46 @@
+<style>
+    #modalContainer, #modalContainer *{ margin:0; padding: 0; box-sizing: border-box; }
+    #modalContainer{
+        width: 100vw; height: 100vh;
+        position: fixed; top: 0px;  left: 0px;
+        background: rgba(55, 55, 55, 0.3);
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+    #modal{
+        transform:translateY(.5vh);opacity:0;
+        width: 280px; min-width: 200px; min-height: 150px;
+        padding: 20px; line-height: 250%;
+        background: rgb(255, 255, 255); border-radius: 15px; box-shadow: rgba(100, 100, 200, 0.6) 0px 6px 9px;
+        transition-duration: 0.6s; max-height: 150px;
+        display: flex; flex-wrap: wrap; justify-content: end;
+    }
+    #modal>h3{font-style:italic; width: 100%;}
+    #modal>p{width:100%;}
+    #modal>button{
+        border:none; min-height:20px; min-width:40%;
+        flex:0 0 70px; border-radius: 10px; margin-left: 8px;
+        box-shadow: rgba(55, 55, 55, 0.3) -3px -3px 2px inset;
+        letter-spacing:5px;
+        display:flex; align-items: center; justify-content: center;
+    }
+    #modal>button:hover{opacity:.8;}
+    #modal>button:nth-of-type(1){background:var(--main-color);color:#fff;}
+    #modal>button:nth-of-type(2):hover{filter:invert(1);width:30%;}
+
+    #modalContainer[class] {display: initial;}
+    #modalContainer[class] #modal{transform:translate(0);opacity:1;}
+
+    #modalContainer:not(.confirm) #modal>button:nth-of-type(1){display: none;}
+</style>
+<th:block>
+  <div id="modalContainer">
+    <div id="modal"><h3><span class="material-symbols-outlined">notifications_active</span> Let's Plan</h3>
+      <p id="modal_msg"></p>
+<!--      <button th:formaction="@{/}">[[${confirm}]]</button>-->
+      <button th:formaction="@{/}">확인</button>
+      <button onclick="modalContainer.removeAttribute('class')">닫기</button>
+    </div> <!--modal-->
+  </div> <!--modalContainer-->
+</th:block>

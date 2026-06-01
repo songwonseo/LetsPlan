@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>플래너즈 :: 일정 보기</title>
+  <!-- <link rel="icon" href="/favicon.ico" />-->
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
+
+  <style>
+      main fieldset #typingForm {}
+    main fieldset{width:80vw;margin:20px auto; border: 5px solid rgba(0, 50, 80, 0.3); padding: 15px 20px 40px 25px;
+      filter:drop-shadow(7px 3px 0px #fff) drop-shadow(7px 9px 1px lightgray);}
+    main fieldset legend{font-weight: bold;font-size: 1.5rem;}
+    main fieldset form{}
+    main fieldset form div.formbox{position:relative; min-width: 200px; height: 60px;
+      margin-block: 20px;}
+    main fieldset form div.formbox>*{}
+    main fieldset form div.formbox>input{margin-left: 2.5rem;
+        min-width:200px; height:95%; font-size:1.2rem;position:relative;padding:10px 15px;
+        background:transparent;border:none;border-bottom:2px solid var(--main-color);}
+    main fieldset form div.formbox>label{margin-left: 2.5rem; position:absolute;top:0;left:0;
+        font-size:1.2rem;padding-block:15px 5px;transition-duration:.3s;padding-left:10px;}
+      main fieldset form div.formbox>input[type=date]:not(:valid){color:transparent;}
+    main fieldset form div.formbox>input:focus,fieldset form div.formbox>input:valid{padding-block:15px 5px;}
+    main fieldset form div.formbox>input:focus+label,fieldset form div.formbox>input:valid+label{font-size:0.8rem;padding:0 12px;color:var(--blue);}
+    main fieldset form div.formbox>input~.material-symbols-outlined{position:absolute;top:1rem;left:0;font-size:2rem;color:lightgray;}
+    main fieldset form div.formbox>input:valid~.material-symbols-outlined{color:dodgerblue;}
+
+    /*틀린 문구 입력시 경고문구*/
+      main fieldset form div.formbox>.suggested{color:red;font-size:1rem;}
+
+
+  </style>
+</head>
+<body>
+
+<div th:replace="~{layout/header}"></div>
+<th:block>
+  <main>
+    <div th:replace="~{layout/plannersTap}"></div>
+    <script>
+      // document.body.onload = () => {
+      //페이지 열리면 - 현재 데이트 넘겨주기 : 돌아온 날짜 표기
+      //   fetch('/date.now', {
+      //     method: 'POST', body: JSON.stringify({year : new Date().getUTCFullYear(), month : new Date().getUTCMonth()}),
+      //     headers: {'Content-Type': 'application/json'}
+      //   })
+      //       .then(res => res.json())
+      //       .then(data => {
+      //         console.log(data.startDay+'~'+data.endDay);
+      //   });
+      // }
+      //
+      // <input type="hidden" id="sid"/>
+      // <input type="hidden" id="planners_id"/>
+      // <input type="hidden" id="user_id"/>
+      // <input type="hidden" id="regdate"/>
+      // <input type="hidden" id="moddate"/>
+      // <input type="hidden" id="schedule_status"/>
+    </script>
+    <fieldset>
+      <legend>새 일정 등록</legend>
+      <div id="typingForm">
+        <form th:action="@{/}" method="post">
+          <div><input name="title"><label>일정 이름</label><span class="suggested"></span></div>
+          <div><input name="description"><label>일정 소개</label><span class="suggested"></span></div>
+          <div><input name="start_date" type="date"><label>시작일자</label><span class="suggested"></span></div>
+          <div><input name="end_date" type="date"><label>종료일자</label><span class="suggested"></span></div>
+          <div class="formBtnBox">
+            <button id="submitBtn">일정 생성</button>
+            <button id="backBtn" onclick="window.history.back();">취소하기</button></div>
+        </form>
+      </div>
+    </fieldset>
+    <div th:replace=""></div>
+    <script>
+        [].forEach.call(document.querySelectorAll('fieldset input[name]:not([name*="_csrf"])'), input => {
+          input.parentElement.classList = 'formbox';
+          input.parentElement.querySelector('label').setAttribute("for", input.name);
+          input.id = input.name;
+          console.log(input.name);
+          input.required = true;
+          input.parentElement.innerHTML += '<span class="' +
+              'material-symbols-outlined">done_outline</span>';
+        });
+        for (let input of typingForm.querySelectorAll('input')) {
+          input.onkeyup = (k) => {
+            if (k.key == 'Enter') input.blur();
+          }
+        }
+
+        //종료일자가 시작일자보다 빠르면
+        end_date.oninput = () => {
+          if (end_date.value < start_date.value) {
+            input_warn(end_date,'종료일자는 시작일자보다 빠를 수 없습니다');
+            end_date.value = '';
+          } else input_warn(end_date,'');
+        }
+
+        function input_warn(ele, txt) {
+          ele.parentElement.querySelector('.suggested').textContent = txt;
+          ele.focus();
+      }
+    </script>
+  </main>
+</th:block>
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

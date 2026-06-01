@@ -17,10 +17,13 @@ public class PageRequestDTO {
   private String keyword;
   private String location;
   private String category;
+  @Builder.Default
+  private String sort = "latest";
 
   public PageRequestDTO() {
     page = 1;
     size = 10;
+    sort = "latest";
   }
 
   public Pageable getPageable(Sort sort) {

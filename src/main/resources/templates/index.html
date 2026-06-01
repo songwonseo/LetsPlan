@@ -2,8 +2,10 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
-  <title>Title</title>
+  <title>Let's Plan</title>
   <link rel="stylesheet" th:href="@{/css/header.css}">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
 </head>
 <body>
 <div th:replace="~{layout/header :: header}"></div>
@@ -83,182 +85,34 @@
   <section class="planner-section">
     <div class="section-title-row">
       <h2><span aria-hidden="true">🔥</span>인기 플래너즈</h2>
-      <a href="#" class="section-more">더보기 <span aria-hidden="true"></span></a>
+      <a th:href="@{/planners/list?sort=popular}" class="section-more">더보기 <span aria-hidden="true"></span></a>
     </div>
 
-    <div class="planner-grid popular-grid">
-      <article class="planner-card">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=640&q=80"
-               alt="푸른 바다 여행 풍경">
-          <button type="button" class="heart-btn" aria-label="여행가는 사람들 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>여행가는 사람들</h3>
-          <p>국내외 여행을 함께 즐겨요!</p>
-          <div class="card-meta">
-            <span class="members">86명</span>
-            <span class="place">부산 해운대구</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=640&q=80"
-               alt="라떼 아트가 있는 커피잔">
-          <button type="button" class="heart-btn" aria-label="서울 맛집 탐방 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>서울 맛집 탐방</h3>
-          <p>맛있는 음식 함께 찾아가요!</p>
-          <div class="card-meta">
-            <span class="members">72명</span>
-            <span class="place">서울 강남구</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=640&q=80"
-               alt="산길을 걷는 등산 모임">
-          <button type="button" class="heart-btn" aria-label="주말 등산 모임 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>주말 등산 모임</h3>
-          <p>자연을 사랑하는 사람들의 모임</p>
-          <div class="card-meta">
-            <span class="members">64명</span>
-            <span class="place">경기 성남시 분당구</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=640&q=80"
-               alt="나무 테이블 위의 카메라">
-          <button type="button" class="heart-btn" aria-label="감성 사진 찍기 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>감성 사진 찍기</h3>
-          <p>사진으로 추억을 남겨요!</p>
-          <div class="card-meta">
-            <span class="members">58명</span>
-            <span class="place">서울 마포구</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=640&q=80"
-               alt="붓으로 그림을 그리는 손">
-          <button type="button" class="heart-btn" aria-label="그림 그리기 모임 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>그림 그리기 모임</h3>
-          <p>그림으로 나를 표현해요!</p>
-          <div class="card-meta">
-            <span class="members">42명</span>
-            <span class="place">인천 연수구</span>
-          </div>
-        </div>
-      </article>
+    <div class="planner-grid popular-grid" id="popularPlanners">
+      <!-- 인기 플래너즈 목록 -->
     </div>
   </section>
 
   <section class="planner-section recommended-section">
     <div class="section-title-row">
       <h2><span aria-hidden="true">⭐</span>추천 플래너즈</h2>
-      <a href="#" class="section-more">더보기 <span aria-hidden="true"></span></a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/planners/list?(location=${loginUser.location}, category=${loginUser.category})}" class="section-more">더보기 <span aria-hidden="true"></span></a>
     </div>
 
-    <div class="planner-grid recommend-grid">
-      <article class="planner-card compact">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=640&q=80"
-               alt="밤하늘 아래 캠핑 텐트">
-          <button type="button" class="heart-btn" aria-label="바다 캠핑의 모든 것 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>바다 캠핑의 모든 것</h3>
-          <p>캠핑을 사랑하는 사람들!</p>
-          <div class="card-meta">
-            <span class="members">53명</span>
-            <span class="place">강원 강릉시</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card compact">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=640&q=80"
-               alt="실내에 놓인 여러 식물">
-          <button type="button" class="heart-btn" aria-label="식물 집사 모임 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>식물 집사 모임</h3>
-          <p>식물과 함께하는 힐링 시간</p>
-          <div class="card-meta">
-            <span class="members">38명</span>
-            <span class="place">서울 관악구</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card compact">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=640&q=80"
-               alt="공원에서 러닝하는 사람">
-          <button type="button" class="heart-btn" aria-label="함께 뛰자 러닝크루 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>함께 뛰자 러닝크루</h3>
-          <p>건강한 습관을 함께 만들어요</p>
-          <div class="card-meta">
-            <span class="members">67명</span>
-            <span class="place">서울 송파구</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card compact">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=640&q=80"
-               alt="의자에 기대어 놓인 기타">
-          <button type="button" class="heart-btn" aria-label="기타 연주 모임 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>기타 연주 모임</h3>
-          <p>기타로 소통하고 성장해요</p>
-          <div class="card-meta">
-            <span class="members">29명</span>
-            <span class="place">경기 수원시</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="planner-card compact">
-        <div class="card-image">
-          <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=640&q=80"
-               alt="책과 따뜻한 음료">
-          <button type="button" class="heart-btn" aria-label="책 읽는 사람들 찜하기">♡</button>
-        </div>
-        <div class="card-body">
-          <h3>책 읽는 사람들</h3>
-          <p>좋은 책을 함께 나눠요</p>
-          <div class="card-meta">
-            <span class="members">31명</span>
-            <span class="place">대구 중구</span>
-          </div>
-        </div>
-      </article>
-
+    <div class="planner-grid recommend-grid" id="recommendPlanners">
+      <!-- 추천 플래너즈 목록 -->
     </div>
   </section>
 </main>
+
+<script th:inline="javascript">
+  const isAuthenticated = /*[[${#authorization.expression('isAuthenticated()')}]]*/'isAuthenticated'
+  const loginurl = /*[[@{/user/login}]]*/'loginurl'
+  window.onload = () => {
+    loadPopularPlanners()
+    loadRecommendedPlanners()
+  }
+</script>
 
 <script th:src="@{/js/header.js}"></script>
 </body>
