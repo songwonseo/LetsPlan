@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,6 +28,12 @@ public class UserServiceImpl implements UserService {
 
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
+
+  public List<ResponseUserDTO> searchUsersByEmail(String email) {
+    return userRepository.findByEmailContainingIgnoreCase(email).stream()
+        .map(this::entityToDto)
+        .toList();
+  }
 
   public Long registerUser(RegisterUserDTO registerUserDTO, MultipartFile profileImage, String uploadPath) throws IOException {
     if (userRepository.existsByEmail(registerUserDTO.getEmail())) {

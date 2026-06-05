@@ -19,8 +19,12 @@ public class FavoriteController {
   private final FavoriteService favoriteService;
 
   @PostMapping
-  public ResponseEntity<Long> add(@AuthenticationPrincipal AuthUserDTO user, @RequestParam Long tid) {
-    Long result = favoriteService.add(user.getUid(), tid);
+  public ResponseEntity<Long> add(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
+    Long uid = user != null? user.getUid() : null;
+    if (uid == null) {
+      return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);  // 로그인 필요
+    }
+    Long result = favoriteService.add(uid, tid);
     if (result == 1L) {
       return new ResponseEntity<>(result, HttpStatus.CREATED);  // 찜하기 등록
     } else if (result == 0L) {
@@ -30,7 +34,7 @@ public class FavoriteController {
   }
 
   @GetMapping("/")
-  public ResponseEntity<List<Long>> get(Long uid) {
+  public ResponseEntity<List<Long>> get(@RequestParam("uid") Long uid) {
     List<Long> result = favoriteService.get(uid);
     if (!result.isEmpty()) {
       return new ResponseEntity<>(result, HttpStatus.OK);
@@ -39,7 +43,7 @@ public class FavoriteController {
   }
 
   @DeleteMapping("/")
-  public ResponseEntity<Void> remove(Long uid, @RequestParam Long tid) {
+  public ResponseEntity<Void> remove(@RequestParam("uid") Long uid, @RequestParam("tid") Long tid) {
     try {
       favoriteService.remove(uid, tid);
     } catch (Exception e) {

@@ -1,0 +1,86 @@
+package com.example.project.controller;
+
+import com.example.project.dto.PageRequestDTO;
+import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.security.dto.AuthUserDTO;
+import com.example.project.service.PlannersService;
+import com.example.project.service.ScheduleService;
+import com.example.project.service.FavoriteService;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@Log4j2
+@RequiredArgsConstructor
+@RequestMapping("/planners/schedule")
+public class ScheduleController {
+
+  private final String prefix = "/planners/schedule/";
+
+  private final PlannersService plannersService;
+  private final ScheduleService scheduleService;
+  private final FavoriteService favoriteService;
+
+  private String getPlannersDTO(Long tid, Model model, String suffix, Long uid){
+    ResponsePlannersDTO responsePlannersDTO = plannersService.getPlannersById(tid);
+    if(responsePlannersDTO != null) {
+      if(responsePlannersDTO.getPlannersBanner().equals("/img/banner.png"))
+        responsePlannersDTO.setPlannersBanner("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80");
+      model.addAttribute("plannersDTO", responsePlannersDTO);
+            //좋아요 조회
+      if(uid!=null&&favoriteService.get(uid).contains(tid)) model.addAttribute("active","active");
+
+      return prefix+suffix;
+    }
+    return "/planners/list";
+  }
+
+  @GetMapping({"", "/", "board"})
+  public String list(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    System.out.println(tid);
+
+//    model.addAttribute("scheduleList",scheduleService.getScheduleList(pageRequestDTO));
+Long uid = user != null? user.getUid() : null;
+    return getPlannersDTO(tid, model, "board", uid);
+  }
+
+  //일정 등록 작성
+  @GetMapping("invite")
+  public String createPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+
+Long uid = user != null? user.getUid() : null;
+
+    return "redirect:"+getPlannersDTO(tid, model, "invite", uid);
+  }
+
+
+  //일정 등록 제출
+  @PostMapping("invite")
+  public String submitPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+Long uid = user != null? user.getUid() : null;
+    return "redirect:"+getPlannersDTO(tid, model, "board", null);
+  }
+
+
+  //일정 편집 페이지
+  @GetMapping("editor")
+  public String editPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+    Long uid = user != null? user.getUid() : null;
+    return "redirect:"+getPlannersDTO(tid, model, "editor", null);
+  }
+
+
+//  일정 관리 페이지 : 방장
+//  @GetMapping("admin")
+
+  //  일정 확정 페이지
+//  @GetMapping("print")
+}

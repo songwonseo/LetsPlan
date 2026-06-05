@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -29,7 +30,7 @@ public class UserController {
   private final UserService userService;
 
   @GetMapping("/login")
-  public String login(@RequestParam(required = false) String error, Model model) {
+  public String login(@RequestParam(value = "error", required = false) String error, Model model) {
     if (error != null) {
       model.addAttribute("errorMessage", "이메일 또는 비밀번호를 확인해주세요.");
     }

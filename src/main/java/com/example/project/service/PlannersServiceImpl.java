@@ -4,14 +4,20 @@ import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.entity.InvitationStatus;
+import com.example.project.entity.Notification;
+import com.example.project.entity.NotificationType;
 import com.example.project.entity.Planners;
 import com.example.project.entity.PlannersRole;
 import com.example.project.entity.PlannersUser;
 import com.example.project.entity.User;
+import com.example.project.entity.PlannersInvitation;
 import com.example.project.repository.FavoriteRepository;
+import com.example.project.repository.NotificationRepository;
 import com.example.project.repository.PlannersRepository;
 import com.example.project.repository.PlannersUserRepository;
 import com.example.project.repository.UserRepository;
+import com.example.project.repository.PlannersInvitationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -37,6 +43,8 @@ public class PlannersServiceImpl implements PlannersService {
   private final UserRepository userRepository;
   private final FavoriteRepository favoriteRepository;
   private final PlannersUserRepository plannersUserRepository;
+  private final PlannersInvitationRepository plannersInvitationRepository;
+  private final NotificationRepository notificationRepository;
 
   @Override
   public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
@@ -104,9 +112,58 @@ public class PlannersServiceImpl implements PlannersService {
         .build();
 
     plannersRepository.save(planners);
+    planners.getPlannersUsers().add(plannersUser);
     plannersUserRepository.save(plannersUser);
 
     return planners.getTid();
+  }
+
+  @Override
+  public Long modifyPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid, MultipartFile plannersThumbnail, MultipartFile plannersBanner, String uploadPath) throws IOException {
+    Optional<Planners> result = plannersRepository.findById(registerPlannersDTO.getTid());
+    if (result.isEmpty()) {
+      throw new IllegalArgumentException("존재하지 않는 플래너즈입니다.");
+    }
+
+    Planners planners = result.get();
+
+    if (planners.getPopulation() > registerPlannersDTO.getMaxPopulation()) {
+      throw new IllegalArgumentException("인원 제한은 현재 인원 수보다 작을 수 없습니다.");
+    }
+
+    // 이미지 유효성 검사
+    validateImage(plannersThumbnail);
+    validateImage(plannersBanner);
+
+    // 기존 이미지 경로 유지
+    if (plannersThumbnail == null || plannersThumbnail.isEmpty()) {
+      registerPlannersDTO.setPlannersThumbnail(planners.getPlannersThumbnail());
+    } else {
+      registerPlannersDTO.setPlannersThumbnail(savePlannersImage(
+          plannersThumbnail, uploadPath, "thumbnail", "/plannersThumbnail/"));
+    }
+
+    if (plannersBanner == null || plannersBanner.isEmpty()) {
+      registerPlannersDTO.setPlannersBanner(planners.getPlannersBanner());
+    } else {
+      registerPlannersDTO.setPlannersBanner(savePlannersImage(
+          plannersBanner, uploadPath, "banner", "/plannersBanner/"));
+    }
+
+    // 플래너즈 정보 업데이트
+    planners.changeDescription(registerPlannersDTO.getDescription());
+    planners.changeStatus(registerPlannersDTO.getStatus());
+    planners.changeMaxPopulation(registerPlannersDTO.getMaxPopulation());
+    planners.changeThumbnail(registerPlannersDTO.getPlannersThumbnail());
+    planners.changeBanner(registerPlannersDTO.getPlannersBanner());
+    plannersRepository.save(planners);
+
+    return planners.getTid();
+  }
+
+  @Override
+  public void deletePlanners(Long tid) {
+    plannersRepository.deleteById(tid);
   }
 
   private void validateImage(MultipartFile image) {
@@ -191,5 +248,41 @@ public class PlannersServiceImpl implements PlannersService {
 
     if (!result.isEmpty()) return members;
     return null;
+  }
+
+  @Override
+  public Long inviteUser(Long uid, Long tid, String email) {
+    Optional<Planners> planners = plannersRepository.findById(tid);
+    Optional<User> inviter = userRepository.findById(uid);
+    Optional<User> invitee = userRepository.findByEmail(email);
+
+    if (planners.isEmpty() || inviter.isEmpty() || invitee.isEmpty()) {
+      return -2L;
+    }
+
+    if (plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, invitee.get().getUid())) {
+      return -1L;
+    }
+
+    if (plannersInvitationRepository.existsByPlanners_TidAndInvitee_Uid(tid, invitee.get().getUid())) {
+      return 0L;
+    }
+
+    PlannersInvitation invitation = PlannersInvitation.builder()
+        .planners(planners.get())
+        .inviter(inviter.get())
+        .invitee(invitee.get())
+        .status(InvitationStatus.PENDING)
+        .build();
+    plannersInvitationRepository.save(invitation);
+
+    Notification notification = Notification.builder()
+        .user(invitee.get())
+        .title(planners.get().getName() + " 플래너즈로부터 초대 받았습니다!")
+        .isRead(false)
+        .type(NotificationType.ACTIVITY)
+        .build();
+    notificationRepository.save(notification);
+    return 1L;
   }
 }

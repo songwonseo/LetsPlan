@@ -8,12 +8,15 @@ import com.example.project.entity.UserRole;
 import com.example.project.entity.UserStatus;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.io.IOException;
 
 public interface UserService {
   Long registerUser(RegisterUserDTO registerUserDTO, MultipartFile profileImage, String uploadPath) throws IOException;
 
   ResponseUserDTO login(LoginDTO loginDTO);
+
+  List<ResponseUserDTO> searchUsersByEmail(String email);
 
   default User dtoToEntity(RegisterUserDTO registerUserDTO) {
     User user = User.builder()

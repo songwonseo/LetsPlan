@@ -12,7 +12,6 @@ public class HomeController {
   @GetMapping({"", "/"})
   public String home(Model model, @AuthenticationPrincipal AuthUserDTO user) {
     model.addAttribute("loginUser", user);
-
     return "index";
   }
 

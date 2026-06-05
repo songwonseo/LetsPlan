@@ -3,6 +3,9 @@ package com.example.project.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Getter
 @Builder
@@ -53,5 +56,45 @@ public class Planners extends BasicEntity {
   // 카테고리
   @Column(nullable = false, length = 20)
   private String category;
+
+  @OneToMany(mappedBy = "planners", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<PlannersUser> plannersUsers = new ArrayList<>();
+
+  @OneToMany(mappedBy = "planners", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<Schedule> schedules = new ArrayList<>();
+
+  @OneToMany(mappedBy = "planners", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<PlannersInvitation> plannersInvitations = new ArrayList<>();
+
+  public void increasePopulation() {
+    this.population++;
+  }
+
+  public void decreasePopulation() {
+    this.population--;
+  }
+
+  public void changeDescription(String description) {
+    this.description = description;
+  }
+
+  public void changeMaxPopulation(int change) {
+    this.maxPopulation = change;
+  }
+
+  public void changeStatus(PlannersStatus status) {
+    this.status = status;
+  }
+
+  public void changeThumbnail(String plannersThumbnail) {
+    this.plannersThumbnail = plannersThumbnail;
+  }
+
+  public void changeBanner(String plannersBanner) {
+    this.plannersBanner = plannersBanner;
+  }
 
 }

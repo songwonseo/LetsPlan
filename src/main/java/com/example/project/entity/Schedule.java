@@ -24,6 +24,7 @@ public class Schedule extends BasicEntity {
   // 스케줄을 만든 사람
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", nullable = false)
+  @Setter
   private User creator;
 
   // 스케줄 이름

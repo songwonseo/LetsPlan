@@ -1,6 +1,7 @@
 package com.example.project.config;
 
 import com.example.project.security.handler.CustomAccessDeniedHandler;
+import com.example.project.security.handler.CustomLoginSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -9,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -48,7 +50,7 @@ public class SecurityConfig {
           // 로그인 처리를 할때 ClubUserDetailsService를 가지고 인증처리
           // /login 은 주소를 임의로 지정함. form 태그에서 action에 똑같이 지정해야함
           .loginProcessingUrl("/login")  // login 처리 주소
-          .defaultSuccessUrl("/", true)
+          .successHandler(getLoginSuccessHandler())
           .failureUrl("/user/login?error=true");
     });
 
@@ -75,6 +77,11 @@ public class SecurityConfig {
   @Bean
   public AccessDeniedHandler getAccessDeniedHandler() {
     return new CustomAccessDeniedHandler();
+  }
+
+  @Bean
+  public AuthenticationSuccessHandler getLoginSuccessHandler() {
+    return new CustomLoginSuccessHandler();
   }
 
   @Bean

@@ -9,6 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegisterPlannersDTO {
+  private Long tid;
   private String name;
   private String description;
   private int maxPopulation;

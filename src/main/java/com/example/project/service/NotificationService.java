@@ -1,0 +1,11 @@
+package com.example.project.service;
+
+import com.example.project.entity.Notification;
+
+import java.util.List;
+
+public interface NotificationService {
+  List<Notification> getNotifications(Long uid);
+
+  int getUnreadNotificationsCount(Long uid);
+}

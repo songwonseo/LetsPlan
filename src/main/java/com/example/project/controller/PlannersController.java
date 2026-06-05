@@ -3,15 +3,18 @@ package com.example.project.controller;
 import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.dto.ResponseUserDTO;
 import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.FavoriteService;
 import com.example.project.service.PlannersService;
+import com.example.project.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -28,11 +31,13 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/planners")
 public class PlannersController {
+
   @Value("${com.example.upload.path}")
   private String uploadPath;
 
   private final PlannersService plannersService;
   private final FavoriteService favoriteService;
+  private final UserService userService;
 
   @GetMapping("/list")
   public String getPlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
@@ -93,6 +98,9 @@ public class PlannersController {
     //플래너즈 정보
     ResponsePlannersDTO responsePlannersDTO = plannersService.getPlannersById(tid);
     if (responsePlannersDTO != null) {
+      model.addAttribute("plannersModifyThumbnail", responsePlannersDTO.getPlannersThumbnail());
+      model.addAttribute("plannersModifyBanner", responsePlannersDTO.getPlannersBanner());
+
       if (responsePlannersDTO.getPlannersBanner().equals("/img/banner.png"))
         responsePlannersDTO.setPlannersBanner("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80");
       if (responsePlannersDTO.getPlannersThumbnail().equals("/img/thumbnail.png"))
@@ -107,24 +115,79 @@ public class PlannersController {
     return "redirect:/planners/list";
   }
 
-  @GetMapping("member")
-  public String getMemberAll(@RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+  @GetMapping("/member")
+  public String getMemberAll(@AuthenticationPrincipal AuthUserDTO user,
+                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+    Long uid = user != null? user.getUid() : null;
 
-    return getPlannersDTO(tid, model, "member", null);
+    return getPlannersDTO(tid, model, "member", uid);
   }
 
-  @GetMapping("review")
-  public String getReviewAll(@RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+  @GetMapping("/review")
+  public String getReviewAll(@AuthenticationPrincipal AuthUserDTO user,
+                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
+    Long uid = user != null? user.getUid() : null;
     //해당 tid에 속한 일정과 리뷰를 다 불러와야 함 (tid로 일정 검색->한 결과에서 리뷰 검색 (일정별 그룹핑, 리뷰 modDate내림차순), 일정 modDate 내림차순)
     //일정 테이블에서 tid는 planners_id
     //리뷰 테이블(schedule_comment) 테이블에서 sid는 schedule_id
     // ResponsePlannersDTO responsePlannersDTO = plannersService.getPlansByTid(tid);
-    return getPlannersDTO(tid, model, "review", null);
+    return getPlannersDTO(tid, model, "review", uid);
   }
 
-  @GetMapping("admin")
-  public String getAdminPage(@RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
-    
-    return getPlannersDTO(tid, model, "admin", null);
+  @GetMapping("/admin")
+  public String getAdminPage(@AuthenticationPrincipal AuthUserDTO user,
+                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    Long uid = user != null? user.getUid() : null;
+
+    return getPlannersDTO(tid, model, "admin", uid);
+  }
+
+  @PostMapping("/modify")
+  public String modifyPlanners(@AuthenticationPrincipal AuthUserDTO user, Model model, RegisterPlannersDTO registerPlannersDTO,
+                               @RequestParam(value = "plannersThumbnailFile", required = false) MultipartFile plannersThumbnail,
+                               @RequestParam(value = "plannersBannerFile", required = false) MultipartFile plannersBanner,
+                               RedirectAttributes ra) {
+
+    try {
+      Long newPlanners = plannersService.modifyPlanners(registerPlannersDTO, user.getUid(), plannersThumbnail, plannersBanner, uploadPath);
+      ra.addAttribute("tid", newPlanners);
+    } catch (IllegalArgumentException | IOException e) {
+      return "redirect:/planners/admin/modify?modifyError=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+    }
+
+    return "redirect:/planners";
+  }
+
+  @PostMapping("/delete")
+  @ResponseBody
+  public ResponseEntity<Void> deletePlanners(@RequestParam("tid") Long tid) {
+    try {
+      plannersService.deletePlanners(tid);
+    } catch (Exception e) {
+      System.out.println("플래너즈 삭제 중 오류 발생: " + e.getMessage());
+      return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    return new ResponseEntity<>(HttpStatus.OK);
+  }
+
+  @GetMapping("/search_invitee")
+  @ResponseBody
+  public ResponseEntity<List<ResponseUserDTO>> searchUser(@RequestParam("email") String email) {
+    List<ResponseUserDTO> users = userService.searchUsersByEmail(email);
+    return new ResponseEntity<>(users, HttpStatus.OK);
+  }
+
+  @PostMapping("/invite")
+  @ResponseBody
+  public ResponseEntity<Void> inviteUser(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, @RequestParam("email") String email) {
+    Long uid = user != null? user.getUid() : null;
+
+    Long result = plannersService.inviteUser(uid, tid, email);
+    if (result == -2L) {
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    } else if (result == -1L || result == 0L) {
+      return new ResponseEntity<>(HttpStatus.CONFLICT);
+    }
+    return new ResponseEntity<>(HttpStatus.OK);
   }
 }

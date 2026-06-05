@@ -1,7 +1,14 @@
 <header th:fragment="header">
   <div class="header-wrap">
     <div class="header-left">
-      <button type="button" class="icon-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
+      <button
+        type="button"
+        class="icon-btn"
+        id="menuBtn"
+        aria-label="메뉴 열기"
+      >
+        ☰
+      </button>
 
       <div class="menu-panel" id="menuPanel" sec:authorize="!isAuthenticated()">
         <a th:href="@{/user/register}">회원가입</a>
@@ -10,10 +17,17 @@
       </div>
 
       <div class="menu-panel" id="menuPanel2" sec:authorize="isAuthenticated()">
-        <p class="menu-user-name" th:text="${#authentication.principal.name + ' 님'}"></p>
+        <p
+          class="menu-user-name"
+          th:text="${#authentication.principal.name + ' 님'}"
+        ></p>
         <a th:href="@{/user/mypage}">마이페이지</a>
         <form class="menu-form" th:action="@{/logout}" method="post">
-          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <input
+            type="hidden"
+            th:name="${_csrf.parameterName}"
+            th:value="${_csrf.token}"
+          />
           <button class="menu-link-button" type="submit">로그아웃</button>
         </form>
         <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
@@ -25,57 +39,128 @@
     </div>
 
     <div class="header-right">
-      <a th:href="@{/planners/create}" class="create-btn" sec:authorize="isAuthenticated()">＋ 플래너즈 생성</a>
+      <a
+        th:href="@{/planners/create}"
+        class="create-btn"
+        sec:authorize="isAuthenticated()"
+        >＋ 플래너즈 생성</a
+      >
 
-      <button type="button" class="icon-btn bell-btn" id="notifBtn" aria-label="알림 열기" sec:authorize="isAuthenticated()">
-        <img th:src="@{/img/notif.png}" alt="알림">
+      <button
+        type="button"
+        class="icon-btn bell-btn"
+        id="notifBtn"
+        aria-label="알림 열기"
+        sec:authorize="isAuthenticated()"
+      >
+        <img th:src="@{/img/notif.png}" alt="알림" />
+
+        <span
+          class="notification-badge"
+          th:if="${unreadNotificationsCount > 0}"
+          th:text="${unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}"
+        >
+        </span>
       </button>
 
-      <div class="notif-panel" id="notifPanel">
+      <div
+        class="notif-panel"
+        id="notifPanel"
+        sec:authorize="isAuthenticated()"
+      >
         <div class="notif-tabs">
-          <button class="tab active" type="button" data-target="activityContent">활동 알림</button>
-          <button class="tab" type="button" data-target="scheduleContent">일정 알림</button>
-          <button class="tab" type="button" data-target="groupContent">그룹 알림</button>
+          <button
+            class="tab active"
+            type="button"
+            data-target="activityContent"
+          >
+            활동 알림
+          </button>
+          <button class="tab" type="button" data-target="scheduleContent">
+            일정 알림
+          </button>
+          <button class="tab" type="button" data-target="groupContent">
+            그룹 알림
+          </button>
         </div>
 
-        <div class="notif-content active" id="activityContent">
-          <div class="notif-list" th:if="${activityNotifications != null and !#lists.isEmpty(activityNotifications)}">
-            <div class="notif-item" th:each="notice : ${activityNotifications}">
+        <div
+          class="notif-content active"
+          id="activityContent"
+          th:with="activityNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).ACTIVITY]}"
+        >
+          <div
+            class="notif-list"
+            th:if="${!#lists.isEmpty(activityNotifications)}"
+          >
+            <div
+              class="notif-item"
+              th:each="notification : ${activityNotifications}"
+            >
               <div class="dot activity"></div>
               <div class="content">
-                <div class="title" th:text="${notice.title}"></div>
+                <div class="title" th:text="${notification.title}"></div>
               </div>
             </div>
           </div>
-          <div class="notif-empty" th:if="${activityNotifications == null or #lists.isEmpty(activityNotifications)}">
+          <div
+            class="notif-empty"
+            th:if="${#lists.isEmpty(activityNotifications)}"
+          >
             <div class="notif-item empty">활동 알림이 없습니다.</div>
           </div>
         </div>
 
-        <div class="notif-content" id="scheduleContent">
-          <div class="notif-list" th:if="${scheduleNotifications != null and !#lists.isEmpty(scheduleNotifications)}">
-            <div class="notif-item" th:each="notice : ${scheduleNotifications}">
+        <div
+          class="notif-content"
+          id="scheduleContent"
+          th:with="scheduleNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).SCHEDULE]}"
+        >
+          <div
+            class="notif-list"
+            th:if="${!#lists.isEmpty(scheduleNotifications)}"
+          >
+            <div
+              class="notif-item"
+              th:each="notification : ${scheduleNotifications}"
+            >
               <div class="dot schedule"></div>
               <div class="content">
-                <div class="title" th:text="${notice.title}"></div>
+                <div class="title" th:text="${notification.title}"></div>
               </div>
             </div>
           </div>
-          <div class="notif-empty" th:if="${scheduleNotifications == null or #lists.isEmpty(scheduleNotifications)}">
+          <div
+            class="notif-empty"
+            th:if="${#lists.isEmpty(scheduleNotifications)}"
+          >
             <div class="notif-item empty">일정 알림이 없습니다.</div>
           </div>
         </div>
 
-        <div class="notif-content" id="groupContent">
-          <div class="notif-list" th:if="${groupNotifications != null and !#lists.isEmpty(groupNotifications)}">
-            <div class="notif-item" th:each="notice : ${groupNotifications}">
+        <div
+          class="notif-content"
+          id="groupContent"
+          th:with="groupNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).GROUP]}"
+        >
+          <div
+            class="notif-list"
+            th:if="${!#lists.isEmpty(groupNotifications)}"
+          >
+            <div
+              class="notif-item"
+              th:each="notification : ${groupNotifications}"
+            >
               <div class="dot group"></div>
               <div class="content">
-                <div class="title" th:text="${notice.title}"></div>
+                <div class="title" th:text="${notification.title}"></div>
               </div>
             </div>
           </div>
-          <div class="notif-empty" th:if="${groupNotifications == null or #lists.isEmpty(groupNotifications)}">
+          <div
+            class="notif-empty"
+            th:if="${#lists.isEmpty(groupNotifications)}"
+          >
             <div class="notif-item empty">그룹 알림이 없습니다.</div>
           </div>
         </div>
