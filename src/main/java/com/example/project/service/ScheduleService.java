@@ -1,17 +1,20 @@
 package com.example.project.service;
 
 import com.example.project.dto.*;
+import com.example.project.entity.Planners;
 import com.example.project.entity.Schedule;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 public interface ScheduleService {
 
   /*플래너즈 안에서 일정 목록 조회*/
-  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(PageRequestDTO pageRequestDTO);
+  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, PageRequestDTO pageRequestDTO);
   /*일정 등록*/
   Long createSchedule(RegisterScheduleDTO registerScheduleDTO, Long uid) throws IOException;
+  ResponseScheduleDTO get(Long sid);
 
   default Schedule dtoToEntity(RegisterScheduleDTO registerScheduleDTO) {
     return Schedule.builder()
@@ -32,6 +35,7 @@ public interface ScheduleService {
         .status(schedule.getScheduleStatus())
         .startDate(schedule.getStartDate())
         .endDate(schedule.getEndDate())
+        .regdate(schedule.getRegDate())
         .build();
   }
 }

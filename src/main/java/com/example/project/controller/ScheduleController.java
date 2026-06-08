@@ -1,12 +1,14 @@
 package com.example.project.controller;
 
 import com.example.project.dto.PageRequestDTO;
+import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.dto.ResponseScheduleDTO;
+import com.example.project.entity.Schedule;
 import com.example.project.security.dto.AuthUserDTO;
+import com.example.project.service.FavoriteService;
 import com.example.project.service.PlannersService;
 import com.example.project.service.ScheduleService;
-import com.example.project.service.FavoriteService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 @Controller
 @Log4j2
@@ -29,52 +33,62 @@ public class ScheduleController {
   private final ScheduleService scheduleService;
   private final FavoriteService favoriteService;
 
-  private String getPlannersDTO(Long tid, Model model, String suffix, Long uid){
+  private void getPlannersDTO(Long tid, Model model, @AuthenticationPrincipal AuthUserDTO user) {
+    //플래너즈 정보
     ResponsePlannersDTO responsePlannersDTO = plannersService.getPlannersById(tid);
-    if(responsePlannersDTO != null) {
-      if(responsePlannersDTO.getPlannersBanner().equals("/img/banner.png"))
-        responsePlannersDTO.setPlannersBanner("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80");
-      model.addAttribute("plannersDTO", responsePlannersDTO);
-            //좋아요 조회
-      if(uid!=null&&favoriteService.get(uid).contains(tid)) model.addAttribute("active","active");
+    //로그인 유저 식별
+    Long uid = user != null ? user.getUid() : null;
+    if (responsePlannersDTO != null) {
+      model.addAttribute("plannersModifyThumbnail", responsePlannersDTO.getPlannersThumbnail());
+      model.addAttribute("plannersModifyBanner", responsePlannersDTO.getPlannersBanner());
 
-      return prefix+suffix;
+      if (responsePlannersDTO.getPlannersBanner().equals("/img/banner.png"))
+        responsePlannersDTO.setPlannersBanner("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1800&q=80");
+      if (responsePlannersDTO.getPlannersThumbnail().equals("/img/thumbnail.png"))
+        responsePlannersDTO.setPlannersThumbnail("/img/empty_thumbnail.png");
+      model.addAttribute("plannersDTO", responsePlannersDTO);
+//      model.addAttribute("memberList",plannersService.getPlannersUserByTid(tid));
+      //식별한 유저를 통해 찜하기 여부 제출
+      if (uid != null && favoriteService.get(uid).contains(tid)) model.addAttribute("active", "active");
     }
-    return "/planners/list";
   }
 
   @GetMapping({"", "/", "board"})
-  public String list(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
-    System.out.println(tid);
+  public String list(@AuthenticationPrincipal AuthUserDTO user,
+                     @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    //스케쥴 목록 불러오기
+    PageResultDTO<ResponseScheduleDTO, Schedule> result = scheduleService.getScheduleList(tid, pageRequestDTO);
+    List<ResponseScheduleDTO> responseScheduleList = result.getDtoList();
 
-//    model.addAttribute("scheduleList",scheduleService.getScheduleList(pageRequestDTO));
-Long uid = user != null? user.getUid() : null;
-    return getPlannersDTO(tid, model, "board", uid);
+    //플래너즈 DTO
+    getPlannersDTO(tid, model, user);
+    //스케쥴 목록 담아내기
+    model.addAttribute("scheduleList", responseScheduleList);
+    return prefix + "board";
   }
 
   //일정 등록 작성
   @GetMapping("invite")
-  public String createPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
-
-Long uid = user != null? user.getUid() : null;
-
-    return "redirect:"+getPlannersDTO(tid, model, "invite", uid);
+  public String createPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    //플래너즈 DTO
+    getPlannersDTO(tid, model, user);
+    return prefix + "invite";
   }
 
 
   //일정 등록 제출
   @PostMapping("invite")
-  public String submitPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
-Long uid = user != null? user.getUid() : null;
-    return "redirect:"+getPlannersDTO(tid, model, "board", null);
+  public String submitPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    Long uid = user != null ? user.getUid() : null;
+    return null;
   }
 
 
   //일정 편집 페이지
   @GetMapping("editor")
-  public String editPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
-    Long uid = user != null? user.getUid() : null;
-    return "redirect:"+getPlannersDTO(tid, model, "editor", null);
+  public String editPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    Long uid = user != null ? user.getUid() : null;
+    return null;
   }
 
 

@@ -1,22 +1,33 @@
 package com.example.project.controller;
 
 import com.example.project.dto.RegisterUserDTO;
+import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.dto.ResponseUserDTO;
+import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @Controller
 @Log4j2
@@ -43,7 +54,7 @@ public class UserController {
   }
 
   @PostMapping("/register")
-  public String register(RegisterUserDTO registerUserDTO, @RequestParam(required = false) String error,
+  public String register(RegisterUserDTO registerUserDTO, @RequestParam(value = "error", required = false) String error,
                          @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
     try {
       userService.registerUser(registerUserDTO, profileImage, uploadPath);
@@ -56,5 +67,37 @@ public class UserController {
   @GetMapping("/logout")
   public String logout() {
     return "user/logout";
+  }
+
+  @GetMapping("/mypage")
+  public String myPage(@AuthenticationPrincipal AuthUserDTO user, Model model) {
+    if (user != null) {
+      model.addAttribute("user", user);
+    }
+
+    return "user/mypage";
+  }
+
+  @GetMapping("/modify")
+  public String modifyForm(@AuthenticationPrincipal AuthUserDTO user, Model model) {
+    if (user != null) {
+      model.addAttribute("user", user);
+    }
+
+    return "user/modify";
+  }
+
+  @PostMapping("/modify")
+  public String modify(RegisterUserDTO registerUserDTO, @AuthenticationPrincipal AuthUserDTO user) {
+    if (user != null) {
+      Long result = userService.modifyUser(registerUserDTO);
+    }
+
+    return "redirect:/user/mypage";
+  }
+
+  @GetMapping("/friends")
+  public String friends() {
+    return "user/friends";
   }
 }

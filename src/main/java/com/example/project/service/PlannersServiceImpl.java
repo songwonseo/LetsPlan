@@ -48,7 +48,27 @@ public class PlannersServiceImpl implements PlannersService {
 
   @Override
   public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
-    Page<Planners> page = plannersRepository.searchPage(
+    Page<Planners> page = plannersRepository.searchAllPage(
+        pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(),
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
+    );
+
+    Function<Planners, ResponsePlannersDTO> fn = planners -> {
+      ResponsePlannersDTO dto = entityToDto(planners);
+
+      if (uid != null) {
+        dto.setFavorite(favoriteRepository.existsByUidAndTid(uid, planners.getTid()));    // 해당 플래너즈의 찜하기 여부 확인
+      }
+
+      return dto;
+    };
+
+    return new PageResultDTO<>(page, fn);
+  }
+
+  @Override
+  public PageResultDTO<ResponsePlannersDTO, Planners> getMyPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
+    Page<Planners> page = plannersRepository.searchMyPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(),
         pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
     );
@@ -284,5 +304,15 @@ public class PlannersServiceImpl implements PlannersService {
         .build();
     notificationRepository.save(notification);
     return 1L;
+  }
+
+  @Override
+  public List<ResponsePlannersDTO> getMyPlanners(Long uid) {
+    List<Planners> result = plannersRepository.findMyPlanners(uid);
+    List<ResponsePlannersDTO> dto = result.stream().map(this::entityToDto).toList();
+    dto.forEach(responsePlannersDTO -> {
+      responsePlannersDTO.setFavorite(favoriteRepository.existsByUidAndTid(uid, responsePlannersDTO.getTid()));
+    });
+    return dto;
   }
 }

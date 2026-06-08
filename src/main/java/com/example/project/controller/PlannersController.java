@@ -49,6 +49,16 @@ public class PlannersController {
     return "/planners/list";
   }
 
+  @GetMapping("/mylist")
+  public String getMyPlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
+    Long uid = user != null ? user.getUid() : null;
+
+    model.addAttribute("pageRequestDTO", pageRequestDTO);
+    model.addAttribute("pageResultDTO", plannersService.getmyPlannersList(pageRequestDTO, uid));
+
+    return "/planners/myList";
+  }
+
   @GetMapping("/create")
   public String createPlanners(@AuthenticationPrincipal AuthUserDTO user, Model model) {
 
@@ -189,5 +199,13 @@ public class PlannersController {
       return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
     return new ResponseEntity<>(HttpStatus.OK);
+  }
+
+  @GetMapping("/myPlanners")
+  @ResponseBody
+  public ResponseEntity<List<ResponsePlannersDTO>> getMyPlanners(@AuthenticationPrincipal AuthUserDTO user) {
+    Long uid = user != null? user.getUid() : null;
+    List<ResponsePlannersDTO> result = plannersService.getMyPlanners(uid);
+    return new ResponseEntity<>(result, HttpStatus.OK);
   }
 }

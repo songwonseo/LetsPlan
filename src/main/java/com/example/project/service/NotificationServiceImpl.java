@@ -22,4 +22,9 @@ public class NotificationServiceImpl implements NotificationService {
   public int getUnreadNotificationsCount(Long uid) {
     return notificationRepository.findUnreadNotificationsCount(uid);
   }
+
+  @Override
+  public void removeNotification(Long nid) {
+    notificationRepository.deleteById(nid);
+  }
 }

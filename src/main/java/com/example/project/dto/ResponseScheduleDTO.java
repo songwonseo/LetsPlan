@@ -19,4 +19,5 @@ public class ResponseScheduleDTO {
   private LocalDateTime startDate, endDate;
   private Planners planners;
   private ScheduleStatus status;
+  private LocalDateTime regdate;
 }

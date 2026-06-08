@@ -23,7 +23,7 @@ public class SecurityConfig {
 
   // 인증이 필요한 주소 목록
   private static final String[] PRIVATE_URLS = {
-      "/user/logout/**", "/mypage/**", "/planners/create/**", "/planners/join/**", "/accessDenied", "/chat/**"
+      "/user/logout/**", "/mypage/**", "/planners/create/**", "/planners/join/**", "/accessDenied", "/chat/**", "/user/mypage/**"
   };
 
   @Bean   // SecurityFilterChain 설정시 모든 시큐리티 설정은 직접 지정해줘야 함

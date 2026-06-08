@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>친구 목록</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/mypage.css}" />
+  </head>
+  <body>
+    <div th:replace="~{layout/header :: header}"></div>
+    <div class="friend-page-wrap">
+      <h2 class="friend-page-title">친구 목록</h2>
+
+      <p class="page-path">마이페이지 &gt; 소셜 관리 &gt; 친구 목록</p>
+
+      <div class="friend-summary">
+        <a href="/user/friends" class="friend-summary-card active">
+          <div class="friend-summary-icon">👥</div>
+          <div>
+            <strong>전체</strong>
+            <p>17</p>
+          </div>
+        </a>
+
+        <a href="/user/friends?tab=blocked" class="friend-summary-card">
+          <div class="friend-summary-icon">🚫</div>
+          <div>
+            <strong>차단한 멤버</strong>
+            <p>3</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="friend-search-box">
+        <input type="text" placeholder="친구 이름을 검색하세요" />
+        <button type="button">🔍</button>
+      </div>
+
+      <div class="friend-list">
+        <div class="friend-item">
+          <img src="/img/profile1.png" class="friend-profile" />
+          <div class="friend-info">
+            <strong>신짱구</strong>
+            <p>adsfjaldfsf@naver.com</p>
+          </div>
+          <button class="friend-chat-btn">💬</button>
+        </div>
+
+        <div class="friend-item">
+          <img src="/img/profile2.png" class="friend-profile" />
+          <div class="friend-info">
+            <strong>김철수</strong>
+            <p>hgjkfhg@naver.com</p>
+          </div>
+          <button class="friend-chat-btn">💬</button>
+        </div>
+
+        <div class="friend-item">
+          <img src="/img/profile3.png" class="friend-profile" />
+          <div class="friend-info">
+            <strong>맹구</strong>
+            <p>erud@naver.com</p>
+          </div>
+          <button class="friend-chat-btn">💬</button>
+        </div>
+
+        <div class="friend-item">
+          <img src="/img/profile4.png" class="friend-profile" />
+          <div class="friend-info">
+            <strong>한유리</strong>
+            <p>afdg333@naver.com</p>
+          </div>
+          <button class="friend-chat-btn">💬</button>
+        </div>
+
+        <div class="friend-item">
+          <img src="/img/profile5.png" class="friend-profile" />
+          <div class="friend-info">
+            <strong>훈이</strong>
+            <p>lhg8bd@naver.com</p>
+          </div>
+          <button class="friend-chat-btn">💬</button>
+        </div>
+      </div>
+    </div>
+    <script th:src="@{/js/header.js}"></script>
+  </body>
+</html>

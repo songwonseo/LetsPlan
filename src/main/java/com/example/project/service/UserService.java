@@ -2,6 +2,7 @@ package com.example.project.service;
 
 import com.example.project.dto.LoginDTO;
 import com.example.project.dto.RegisterUserDTO;
+import com.example.project.dto.ResponsePlannersDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.User;
 import com.example.project.entity.UserRole;
@@ -17,6 +18,8 @@ public interface UserService {
   ResponseUserDTO login(LoginDTO loginDTO);
 
   List<ResponseUserDTO> searchUsersByEmail(String email);
+
+  Long modifyUser(RegisterUserDTO registerUserDTO);
 
   default User dtoToEntity(RegisterUserDTO registerUserDTO) {
     User user = User.builder()

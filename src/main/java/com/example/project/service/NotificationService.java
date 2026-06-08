@@ -8,4 +8,6 @@ public interface NotificationService {
   List<Notification> getNotifications(Long uid);
 
   int getUnreadNotificationsCount(Long uid);
+
+  void removeNotification(Long nid);
 }

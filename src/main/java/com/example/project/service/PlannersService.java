@@ -15,6 +15,8 @@ public interface PlannersService {
 
   PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid);
 
+  PageResultDTO<ResponsePlannersDTO, Planners> getMyPlannersList(PageRequestDTO pageRequestDTO, Long uid);
+
   Long createPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
                       MultipartFile plannersThumbnail, MultipartFile plannersBanner,
                       String uploadPath) throws IOException;
@@ -34,6 +36,8 @@ public interface PlannersService {
   Map<String, List<Object>> getPlannersUserByTid(Long tid);
 
   Long inviteUser(Long uid, Long tid, String email);
+
+  List<ResponsePlannersDTO> getMyPlanners(Long uid);
 
   default ResponsePlannersDTO entityToDto(Planners planners) {
     ResponsePlannersDTO responsePlannersDTO = ResponsePlannersDTO.builder()

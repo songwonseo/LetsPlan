@@ -56,6 +56,10 @@ public class User extends BasicEntity {
     this.name = name;
   }
 
+  public void changeProfileImg(String profileImg) {
+    this.profileImg = profileImg;
+  }
+
   public void addMemberRole(UserRole role) {
     roleSet.add(role);
   }

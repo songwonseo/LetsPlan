@@ -1,252 +1,549 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-  <meta charset="UTF-8">
-  <title>플래너즈 :: 일정 등록</title>
-  <!-- <link rel="icon" href="/favicon.ico" />-->
-  <link rel="stylesheet" th:href="@{/css/header.css}">
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
-  <style>
-
+<!doctype html>
+<html
+  lang="ko"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>플래너즈 :: 일정 보기</title>
+    <!-- <link rel="icon" href="/favicon.ico" />-->
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <style>
       .register-btn {
-          margin-top: 12px;
-          border: none;
-          background: linear-gradient(135deg, #2563eb, #1d4ed8);
-          color: #fff;
-          cursor: pointer;
-          box-shadow: 0 14px 26px rgba(37, 99, 235, 0.28);
+        margin-top: 12px;
+        border: none;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        cursor: pointer;
       }
 
       .secondary-link {
-          margin-top: 12px;
-          border: 1px solid rgba(148, 163, 184, 0.9);
-          background: rgba(255, 255, 255, 0.84);
-          color: #10203f;
+        margin-top: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.9);
+        background: rgba(255, 255, 255, 0.84);
+        color: #10203f;
       }
 
-      /*기본 레이아웃 잡기*/
-      main #scheduleForm{position: relative;width: 80vw; height: 100vh;margin: 0 auto;
-          display: flex; justify-content: center;
-          --transition-gap:Calc((80vw - 80vw * .68)); //작성완료 폼 이동 간격
-      }
-      main #scheduleForm #confirm_view{position: absolute; top: 0;right: 5%;
-          width: 50%;height: 80vh; padding: 20px 30px;
-          background: rgba(255, 255, 255, 0.7);
-          visibility:hidden;
+      main * {
+        outline: 1px dotted;
       }
 
-      main fieldset:not(:nth-of-type(4)) {position: absolute; width: 30%; height: 80vh;
-          background: #fff;transition-duration: .5s;
-          transition-timing-function: ease-out;}
-
-      /*동작 애니메이션*/
-      /*챕터 1완료시*/
-      main #scheduleForm.first fieldset:nth-of-type(3){
-          transform: translate(Calc(-1 * var(--transition-gap)));
+      /**/
+      main .scheduleBox {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        height: 100vh; /**/
+        width: 80%;
+        justify-self: center;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 15px;
       }
 
-      /*챕터 2완료시*/
-      main #scheduleForm.second fieldset:nth-of-type(3){
-          transform: translate(Calc(-1 * var(--transition-gap)));
+      main .scheduleView {
+        display: grid;
+        grid-template-areas: "article p" "article ol";
+        width: 100%;
+        height: 80%;
+        grid-template-columns: 35% 60% 60%;
+        grid-template-rows: 0.25fr 2fr;
+        column-gap: 3%;
+        margin-block: 20px;
       }
-      main #scheduleForm.second fieldset:nth-of-type(1){
-          transform: translate(var(--transition-gap));
+
+      /*나의 일정 박스*/
+      main .scheduleBox > h3 {
+        text-align: left;
+        width: 100%;
+        margin-block: 10px;
+        border-radius: 10px;
+        background: var(--sub);
+        color: #fff;
+        padding: 5px 10px;
+      }
+      main .scheduleBox > ul {
+        display: flex;
+        flex-flow: nowrap;
+        overflow-x: scroll;
+        align-items: center;
+        width: 100%;
+        height: 16%;
+      }
+      /*비회원 나의 일정 박스*/
+      main .scheduleBox > ul > a {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.2rem;
+        border-radius: 15px;
+        border: 5px solid lightgray;
+      }
+      main .scheduleBox > ul::-webkit-scrollbar {
+        appearance: none;
+        height: 0;
+      }
+      /*나의 일정 블럭*/
+      main .scheduleBox > ul > li {
+        display: flex;
+        border-radius: 10px;
+        box-shadow: 3px 3px 5px lightslategray;
+        min-width: 240px;
+        height: 80%;
+        position: relative;
+        margin-right: 18px;
+      }
+      main .scheduleBox > ul > li:hover {
+        transform: translate(-5px, -5px);
+      }
+      main .scheduleBox > ul > li > * {
+      }
+      /*일정 썸네일*/
+      main .scheduleBox > ul > li > figure {
+        background: center/cover no-repeat url();
+        flex-basis: 40%;
+        box-shadow: 0 0 5px #fff;
+      }
+      /*일정 내용요약*/
+      main .scheduleBox > ul > li > div {
+        flex-basis: 60%;
+        overflow: hidden;
+      }
+      main .scheduleBox > ul > li > div > * {
+        display: block;
+        text-overflow: ellipsis;
+        overflow-x: hidden;
+        padding: 5px;
+      }
+      main .scheduleBox > ul > li > div > mark {
+      }
+      main .scheduleBox > ul > li > div > b {
+        width: 100%;
+        white-space: nowrap;
+      }
+      main .scheduleBox > ul > li:nth-of-type(n) > div > b {
+        background: salmon;
+      }
+      main .scheduleBox > ul > li:nth-of-type(2n) > div > b {
+        background: palegreen;
+      }
+      main .scheduleBox > ul > li > div > sub {
+        width: 100%;
+        color: gray;
+        letter-spacing: 2px;
+        height: 100%;
+        letter-spacing: 2px;
+        background: #fff;
+      }
+      main .scheduleBox > ul > li > h2 {
+        text-align: center;
+        flex-basis: 30%;
+        position: absolute;
+        color: #fff;
+        mix-blend-mode: difference;
+        padding-inline: 8px;
+        max-width: 35%;
+        overflow-x: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
       }
 
-      /*입력 창*/
-      main fieldset:nth-of-type(n) {border-left: none;border-top: none;}
-      main fieldset #typingForm {border-left: none;border-top: none;}
-      main fieldset{width:80vw;margin:20px auto; border: 5px solid rgba(0, 50, 80, 0.3); padding: 15px 20px 40px 25px;
-          filter:drop-shadow(7px 3px 0px #fff) drop-shadow(7px 9px 1px lightgray);}
-      main fieldset legend{font-weight: bold;font-size: 1.5rem;
-          background: #000; padding-inline: 5%; color: gold;}
-      main fieldset {}
-      main fieldset div.formbox{position:relative; min-width: 200px; height: 60px;
-          margin-block: 20px;}
-      main fieldset div.formbox>*{}
-      main fieldset div.formbox>input{margin-left: 2.5rem;
-          min-width:200px; height:95%; font-size:1.2rem;position:relative;padding:10px 15px;
-          background:transparent;border:none;border-bottom:2px solid var(--main-color);}
-      main fieldset div.formbox>label{margin-left: 2.5rem; position:absolute;top:0;left:0;
-          font-size:1.2rem;padding-block:15px 5px;transition-duration:.3s;padding-left:10px;}
-      main fieldset div.formbox>input[type=date]:not(:valid){color:transparent;}
-      main fieldset div.formbox>input:focus,main fieldset div.formbox>input:valid{padding-block:15px 5px;}
-      main fieldset div.formbox>input:focus+label,main fieldset div.formbox>input:valid+label{font-size:0.8rem;padding:0 12px;color:var(--blue);}
-      main fieldset div.formbox>input~.material-symbols-outlined{position:absolute;top:1rem;left:0;font-size:2rem;color:lightgray;}
-      main fieldset div.formbox>input:valid~.material-symbols-outlined{color:dodgerblue;}
-      main fieldset .formBtnBox>button{min-width: 100%; padding: .5rem 2rem;
-          font-size: 1.2rem;border-radius: 10px;}
+      /*일정 상세보기*/
+      main .scheduleView > article {
+      }
+      main .scheduleView > article {
+        grid-area: article;
+        font-size: 1.1rem;
+        padding-right: 10px;
+        margin-inline: 2%;
+      }
+      main .scheduleView > article > form {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: end;
+      }
+      @keyframes wouldyou {
+        0% {
+          transform: translate(0);
+        }
+        100% {
+          transform: translate(8px);
+        }
+      }
+      main .scheduleView > article > form > a {
+        text-decoration: none;
+        width: fit-content;
+        padding: 5px 20px;
+      }
+      main .scheduleView > article > form > a:hover {
+        filter: brightness(1.2);
+        animation: 0.3s ease-out 0s infinite normal wouldyou;
+      }
 
+      main .scheduleView > article > form > div {
+        width: 100%;
+        height: 90%;
+        padding: 25px 20px 40px 15px;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: space-between;
+        justify-content: center;
+        border-radius: 8px;
+        outline: 5px solid skyblue;
+        background: rgba(250, 250, 250);
+        box-shadow: 0 0 15px gray;
+      }
 
-      /*틀린 문구 입력시 경고문구*/
-      main fieldset div.formbox>.suggested{font-size:1rem; margin-left: 15px;color: salmon;
-          display:block;}
+      main .scheduleView > article > form > div > figure {
+        width: 95%;
+        height: 25%;
+        border: 5px solid #fff;
+        box-shadow: 0 0 9px lightgray;
+        display: flex;
+        justify-content: end;
+        align-items: end;
+      }
+      main .scheduleView > article > form > div > figure > div {
+        width: 60%;
+        background: rgba(0, 0, 0, 0.6);
+        padding-inline: 5px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      main .scheduleView > article > form > div > figure > div > p {
+        width: 20px;
+        border-radius: 50%;
+        height: 20px;
+        margin-right: 2px;
+      }
+      main .scheduleView > article > form > div > figure > div > b {
+        width: 35%;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow-x: hidden;
+      }
+      main
+        .scheduleView
+        > article
+        > form
+        > div
+        > figure
+        > div
+        > .material-symbols-outlined {
+        margin-inline: 8px;
+      }
+      main .scheduleView > article > form > div > figure > div > span {
+      }
+      main
+        .scheduleView
+        > article
+        > form
+        > div
+        > figure
+        > div
+        > span:not([class]):after {
+        content: "명";
+      }
 
-      /*확인 창*/
-      main #scheduleForm #confirm_view.show{visibility: visible;}
-      main #confirm_view>legend{}
-      main #confirm_view>h3{margin-block: 20px 40px;}
-      main #confirm_view>ul{}
-      main #confirm_view>ul>li{width: 100%;margin-block: 20px;}
-      main #confirm_view>ul>li>input{font-size: 2rem;padding: .2rem;
-          border: none; background: transparent;}
-      main #confirm_view>ul>li:nth-of-type(1)>input{font-size: 2rem;}
-      main #confirm_view>ul>li:nth-of-type(2)>input{font-size: 1.3rem;margin-block: 20px;}
-      main #confirm_view>ul>li:nth-of-type(2)~li{width: 50%;}
-      main #confirm_view>ul>li:nth-of-type(2)~li>input{font-size: 1.5rem;width:70%;}
-      main #confirm_view>ul>li:nth-of-type(3):after{content: "부터";}
-      main #confirm_view>ul>li:nth-of-type(4):after{content: "까지";}
-      main #confirm_view>ul>li>button{min-width: 100%; padding: .5rem 2rem;
-          font-size: 1.2rem;border-radius: 10px;}
-      main #confirm_view>ul>li>button.register-btn{}
-      main #confirm_view>ul>li>button.secondary-link{}
+      main .scheduleView > article > form > div > label {
+        width: 20%;
+        font-weight: bold;
+        height: fit-content;
+        flex-basis: 70px;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 5px;
+        background: #b3e5fc;
+        border-radius: 30px;
+      }
+      main .scheduleView > article > form > div > span {
+        width: 80%;
+        height: fit-content;
+        max-height: 80px;
+        overflow-y: auto;
+        overflow-wrap: break-word;
+        line-height: 180%;
+        box-shadow: 5px 5px 0 rgba(100, 175, 234, 0.5);
+        background: #fff;
+        padding: 8px 20px;
+        border-radius: 5px;
+        margin-inline: -10px 5px;
+        margin-top: 1px;
+      }
 
-  </style>
-</head>
-<body>
-
-<div th:replace="~{layout/header}"></div>
-<th:block>
-  <main>
-    <div th:replace="~{layout/plannersTap}"></div>
-    <form th:action="@{/schedule/board}" method="post" id="scheduleForm">
-      <fieldset>
-        <legend>Chapt3: 사진 등록하기</legend>
-        <div class="typingForm">
-        </div>
-        <div class="formBtnBox">
-          <button id="submitBtn" class="register-btn" onclick="check_form()">작성완료</button>
-          <button id="backBtn" class="secondary-link" onclick="window.history.back();">취소하기</button></div>
-      </fieldset>
-      <fieldset>
-        <legend>Chapt2: 날짜 지정하기</legend>
-        <div class="typingForm">
-          <div><input name="start_date" type="date"><label>시작일자</label><span class="suggested"></span></div>
-          <div><input name="end_date" type="date"><label>종료일자</label><span class="suggested"></span></div>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Chapt1: 일정 소개하기</legend>
-        <div class="typingForm">
-          <div><input name="title"><label>일정 이름</label><span class="suggested"></span></div>
-          <div><input name="description"><label>일정 소개</label><span class="suggested"></span></div>
-        </div>
-      </fieldset>
-      <fieldset id="confirm_view">
-        <legend>최종 확인</legend>
-        <h3>다음 내용이 맞습니까?</h3>
-        <ul>
-        </ul>
-      </fieldset>
-    </form>
-    <script th:src="@{/js/header.js}"></script>
+      /*일정 생성하기*/
+      main .scheduleView > p {
+        grid-area: p;
+      }
+      main .scheduleView > p > a {
+        text-decoration: none;
+        padding: 5px 20px;
+        display: flex;
+        justify-self: end;
+      }
+      main .scheduleView > p > a:hover {
+        filter: invert(1) grayscale(1);
+      }
+      main .scheduleView > p > a:hover:before {
+        content: "+";
+      }
+      /*일정 목록*/
+      main .scheduleView > ol {
+        grid-area: ol;
+        height: 100%;
+        overflow-y: scroll;
+        padding: 15px;
+        border-radius: 15px;
+        background: rgba(248, 248, 248);
+      }
+      main .scheduleView > ol::-webkit-scrollbar {
+        appearance: none;
+        width: 5px;
+        background: skyblue;
+      }
+      main .scheduleView > ol > li {
+        padding: 20px;
+        border: 3px solid cornflowerblue;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        box-shadow: 0 0 3px lightgray inset;
+        margin-bottom: 15px;
+        min-height: 150px;
+      }
+      /*개별 일정 이미지*/
+      main .scheduleView > ol > li > div:nth-of-type(1) {
+        width: 15%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      main .scheduleView > ol > li > div:nth-of-type(1) > figure {
+        width: 90px;
+        height: 90px;
+      }
+      /*개별 일정 내용*/
+      main .scheduleView > ol > li > div:nth-of-type(2) {
+        width: 70%;
+        display: flex;
+      }
+      /*개별 일정 creator*/
+      main .scheduleView > ol > li > div:nth-of-type(3) {
+        width: 15%;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+      }
+      main .scheduleView > ol > li > div:nth-of-type(3) > div {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: center/cover no-repeat url();
+      }
+      main .scheduleView > ol > li > div:nth-of-type(3) > span {
+        max-width: 80%;
+        overflow-x: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: bold;
+        text-shadow:
+          0 0 3px #fff,
+          0 0 3px #fff,
+          0 0 3px #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div th:replace="~{layout/header}"></div>
     <script>
-      //리드온리 박스 : 제출 전 내용 확인 양식
-      let form_readonly = confirm_view.querySelector('ul');
-      //submit에 반영되는 입력 양식들
-      let form_inputs = document.querySelectorAll('fieldset input[name]:not([name*="_csrf"])');
-
-      //작성 폼 삽입하기
-      [].forEach.call(form_inputs, input => {
-        input.parentElement.classList = 'formbox';
-        input.parentElement.querySelector('label').setAttribute("for", input.name);
-        input.id = input.name;
-        input.required = true;
-        input.parentElement.innerHTML += '<span class="' +
-            'material-symbols-outlined">done_outline</span>';
-        //리드온리 박스에도 똑같이 삽입
-        form_readonly.innerHTML += '<li><input readonly></li>';
-      });
-      //리드온리 박스에 확정 취소 버튼 삽입
-      form_readonly.innerHTML += `
-        <li><button class="register-btn" onclick="register_plan()">
-        <span class="material-symbols-outlined">check</span>네, 맞아요</button>
-        <button class="secondary-link" onclick="event.preventDefault();form_readonly.classList.remove('show')">
-        <span class="material-symbols-outlined">rotate_left</span>아니예요</button></div></li>
-        `;
-
-      //종료일자가 시작일자보다 빠르면 : 날짜 입력시
-      [].forEach.call(document.querySelectorAll('input[id$=_date]'), d => {
-        d.oninput = () => {
-          if(d.value) input_warn(d,'');
-          if (end_date.value < start_date.value) {
-            input_warn(end_date,'종료일자는 시작일자보다 빠를 수 없습니다');
-            end_date.value = '';
-          } else {
-            input_warn(end_date, '');
-          }
-          form_change();
-        }
-      });
-
-      let key_val = '';
-      //키 입력시마다 경고 문구
-      [].forEach.call(document.querySelectorAll('input[name]:not([id$=_date])'), i => {
-        i.onkeyup= (k) => {
-          i.value.trim() == ''? input_warn(i,i.nextElementSibling.textContent+'란을 입력해주세요') : input_warn(i,'');
-          if(k.key=='Backspace') form_change();
-        }
-        i.onkeydown= (k) => {
-          i.value.trim() == ''? input_warn(i,i.nextElementSibling.textContent+'란을 입력해주세요') : input_warn(i,'');
-          if(k.key=='Enter') form_change();
-        }
-      });
-
-      //입력값들을 계산해서 폼 이동 애니메이션 주기
-      function form_change(){
-        if(![title.value.trim(),description.value.trim()].includes(''))
-          ![start_date.value.trim(),end_date.value.trim()].includes('')? scheduleForm.classList = 'second':scheduleForm.classList = 'first';
-        else scheduleForm.classList='';
-      }
-
-      //입력값이 틀렸을 때 해당 input에 경고 클래스 주입
-      function input_warn(ele, txt) {
-        ele.parentElement.querySelector('.suggested').textContent = txt;
-        ele.focus();
-      }
-
-      //제출버튼 눌렀을 때
-      function check_form() {
-        event.preventDefault();
-        if (!title.value.trim()) {
-          input_warn(title, '일정 이름을 입력해주세요');
-          return false;
-        }
-        if (!description.value.trim()) {
-          input_warn(description, '일정 소개를 입력해주세요');
-          return false;
-        }
-        if (!start_date.value) {
-          input_warn(start_date, '시작일자를 입력해주세요');
-          return false;
-        }
-        if (!end_date.value) {
-          input_warn(end_date, '종료일자를 입력해주세요');
-          return false;
-        }
-
-        //리드온리 박스 : 제출 전 내용 확인 양식
-        form_readonly = confirm_view.querySelector('ul');
-        //submit에 반영되는 입력 양식들
-        form_inputs = document.querySelectorAll('fieldset input[name]:not([name*="_csrf"])');
-        //내용 요약 : 리드온리 박스에 순서대로 채워넣기
-        for(let frminput in form_inputs) {
-          if(form_readonly.querySelectorAll('input')[3 - frminput]!=undefined)
-            form_readonly.querySelectorAll('input')[3 - frminput].value = form_inputs[frminput].value;
-        }
-        confirm_view.classList = 'show';
-      }
-
-      //제출
-      function register_plan(){
-        scheduleForm.submit();
-      }
-
-      //처음 로딩시 포커스
-      document.querySelector('#title').focus();
+      console.log("[[${scheduleList}]]");
     </script>
-  </main>
-</th:block>
-</body>
+    <th:block>
+      <main>
+        <div th:replace="~{layout/plannersTap}"></div>
+        <!--다른 페이지와 선택자 구분을 위한 div-->
+        <div class="scheduleBox">
+          <!-- main>.scheduleBox>li 아무 일정도 없을 때 -->
+          <li th:if="scheduleList==null">
+            <a th:href="@{/planners/schedule/invite}" class="register-btn"
+              >일정 생성하기</a
+            >
+          </li>
+          <th:block th:if="${scheduleList!=null}">
+            <h3>다가오는 나의 일정</h3>
+            <ul sec:authorize="isAnonymous()">
+              <a>로그인한 회원만 확인 가능합니다</a>
+            </ul>
+            <!-- ul 내 참가 일정 박스 : 세션 회원만 -->
+            <ul sec:authorize="isAuthenticated()">
+              <button class="dDayLeft"></button>
+              <!--ul>li 참가 일정 : 블럭 -->
+              <li>
+                <!--li>figure 참가 일정 블럭(1) : 사진 -->
+                <figure></figure>
+                <!--li>figure>div 참가 일정 블럭(2) : 텍스트 -->
+                <div>
+                  <!--li>figure>div>mark 참가 일정 텍스트(1) : 카테고리 -->
+                  <!--          <mark></mark>-->
+                  <!--li>figure>div>mark 참가 일정 텍스트(2) : 제목 -->
+                  <b></b>
+                  <!--li>figure>div>mark 참가 일정 텍스트(3) : 기간 -->
+                  <sub></sub>
+                </div>
+                <!--li>figure>h2 참가 일정 블럭(3) : 디데이 -->
+                <h2></h2>
+              </li>
+              <button class="dDayRight"></button>
+            </ul>
+            <!--article 상세보기 박스-->
+
+            <!--디자인을 위한 임시값입니다. 나중에 함수가 완성되면 삭제하도록 합니다-->
+            <ul>
+              <button></button>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <li>
+                <figure>사진</figure>
+                <div><b>제목</b><sub>기간</sub></div>
+                <h2>D-1</h2>
+              </li>
+              <button></button>
+            </ul>
+
+            <!--flex를 위한 div-->
+            <div class="scheduleView">
+              <!--    <article>선택된 일정이 없습니다</article>-->
+              <!--상세보기 박스 : 썸네일 -->
+              <article>
+                <form action="#" method="post">
+                  <!-- article a 상세보기 박스 참가버튼 : 현재 인원에 따라 비활성화 <button></button>-->
+                  <a th:href="@{/}" class="register-btn">참가하기</a>
+                  <div>
+                    <figure>
+                      <div>
+                        <p></p>
+                        <b>주인장</b> /
+                        <span class="material-symbols-outlined">groups</span
+                        ><span>30</span>
+                      </div>
+                    </figure>
+                    <!--상세보기 박스 (1) -->
+                    <label>제목</label
+                    ><span>[[${scheduleList[0]?.title}]]</span>
+                    <label>시작일</label
+                    ><span
+                      >[[${#temporals.format(scheduleList[0]?.startDate.toLocalDate(),
+                      'yy.MM.dd')}]]</span
+                    >
+                    <label>종료일</label
+                    ><span
+                      >[[${#temporals.format(scheduleList[0]?.endDate.toLocalDate(),
+                      'yy.MM.dd')}]]</span
+                    >
+                    <label>내용</label
+                    ><span>[[${scheduleList[0]?.description}]]</span>
+                  </div>
+                </form>
+              </article>
+
+              <!--p>a 새 일정 만들기 버튼-->
+              <p>
+                <a
+                  th:href="@{/planners/schedule/invite(tid=${plannersDTO.tid})}"
+                  class="register-btn"
+                >
+                  새 일정 만들기</a
+                >
+              </p>
+
+              <!--ol 전체 일정목록 박스-->
+              <ol>
+                <!--ol>li 전체 일정목록 블럭-->
+                <li
+                  th:each="schedule : ${scheduleList}"
+                  th:onclick="|viewSchedule(${schedule.sid})|"
+                >
+                  <!--ol>li>div>figure 일정 목록 블럭(1) : 이미지-->
+                  <div>
+                    <figure></figure>
+                  </div>
+                  <div>
+                    <!--ol>li>div>h4 일정 목록 블럭(2) : 제목 -->
+                    <h4>[[${schedule.title}]]</h4>
+                    <!--ol>li>div>span 일정 목록 블럭(3) : 설명 -->
+                    <span>[[${schedule.description}]]</span>
+                  </div>
+                  <!--ol>li>div>input 일정 목록 블럭(4) : 프로필 -->
+                  <div>
+                    <!--ol>li>div>div 일정 목록 블럭(4)-(1) : 프로필 사진 -->
+                    <div
+                      th:style="|background-image:url(${schedule.creator.profileImg})|"
+                    ></div>
+                    <!--ol>li>div>div 일정 목록 블럭(4)-(2) : 프로필 이름 -->
+                    <span>[[${schedule.creator.name}]]</span>
+                  </div>
+                </li>
+              </ol>
+              <!--페이지 블럭-->
+            </div>
+          </th:block>
+        </div>
+      </main>
+    </th:block>
+    <script th:src="@{/js/header.js}"></script>
+    <script th:inline="javascript">
+      function viewSchedule(sid) {}
+    </script>
+  </body>
 </html>

@@ -17,8 +17,9 @@ public class GlobalModelAttribute {
 
   private final NotificationService notificationService;
 
+  // 페이지 이동마다 알림 목록 조회
   @ModelAttribute
-  public void addGlobalAttributes(Model model, @AuthenticationPrincipal AuthUserDTO user) {
+  public void getNotifications(Model model, @AuthenticationPrincipal AuthUserDTO user) {
     Long uid = user != null? user.getUid() : null;
 
     if (user != null) {

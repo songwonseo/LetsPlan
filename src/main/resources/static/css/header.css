@@ -672,6 +672,10 @@ body {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.myPlanners-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .planner-card {
   min-width: 0;
   overflow: hidden;

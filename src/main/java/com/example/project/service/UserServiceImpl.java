@@ -2,8 +2,11 @@ package com.example.project.service;
 
 import com.example.project.dto.LoginDTO;
 import com.example.project.dto.RegisterUserDTO;
+import com.example.project.dto.ResponsePlannersDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.User;
+import com.example.project.entity.Planners;
+import com.example.project.repository.PlannersRepository;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -26,6 +29,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+  private final PlannersRepository plannersRepository;
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
 
@@ -93,5 +97,32 @@ public class UserServiceImpl implements UserService {
         .filter(value -> passwordEncoder.matches(loginDTO.getPassword(), value.getPassword()))
         .map(this::entityToDto)
         .orElse(null);
+  }
+
+  @Override
+  public Long modifyUser(RegisterUserDTO registerUserDTO) {
+
+    Optional<User> result = userRepository.findById(registerUserDTO.getUid());
+
+    if (result.isPresent()) {
+
+      User user = result.get();
+
+      // 이름 수정
+      if (registerUserDTO.getName() != null && !registerUserDTO.getName().isBlank()) {
+        user.changeName(registerUserDTO.getName());
+      }
+
+      // 비밀번호 수정
+      if (registerUserDTO.getPassword() != null && !registerUserDTO.getPassword().isBlank()) {
+        user.changePassword(passwordEncoder.encode(registerUserDTO.getPassword()));
+      }
+
+      userRepository.save(user);
+
+      return user.getUid();
+    }
+
+    return null;
   }
 }
