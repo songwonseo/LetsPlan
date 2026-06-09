@@ -7,7 +7,7 @@ import java.util.List;
 public interface NotificationService {
   List<Notification> getNotifications(Long uid);
 
-  int getUnreadNotificationsCount(Long uid);
+  int getNotificationsCount(Long uid);
 
   void removeNotification(Long nid);
 }

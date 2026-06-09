@@ -5,6 +5,7 @@
   <title>플래너즈 :: 일정 등록</title>
   <!-- <link rel="icon" href="/favicon.ico" />-->
   <link rel="stylesheet" th:href="@{/css/header.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}" />
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
   <style>
@@ -75,8 +76,9 @@
       main fieldset div.formbox>input:focus+label,main fieldset div.formbox>input:valid+label{font-size:0.8rem;padding:0 12px;color:var(--blue);}
       main fieldset div.formbox>input~.material-symbols-outlined{position:absolute;top:1rem;left:0;font-size:2rem;color:lightgray;}
       main fieldset div.formbox>input:valid~.material-symbols-outlined{color:dodgerblue;}
-      main fieldset .formBtnBox>button{min-width: 100%; padding: .5rem 2rem;
+      main fieldset .formBtnBox>[id$=Btn]{min-width: 100%; padding: .5rem 2rem;
           font-size: 1.2rem;border-radius: 10px;}
+      main fieldset .formBtnBox>#backBtn { display: inline-block;text-align: center;margin-block: 20px;text-decoration: none;}
 
 
       /*틀린 문구 입력시 경고문구*/
@@ -110,14 +112,14 @@
 <th:block>
   <main>
     <div th:replace="~{layout/plannersTap}"></div>
-    <form th:action="@{/schedule/board}" method="post" id="scheduleForm">
+    <form th:action="@{/planners/schedule/invite(tid=${plannersDTO.tid})}" method="post" id="scheduleForm">
       <fieldset>
         <legend>Chapt3: 사진 등록하기</legend>
         <div class="typingForm">
         </div>
         <div class="formBtnBox">
           <button id="submitBtn" class="register-btn" onclick="check_form()">작성완료</button>
-          <button id="backBtn" class="secondary-link" onclick="window.history.back();">취소하기</button></div>
+          <a id="backBtn" class="secondary-link" th:href="@{/planners/schedule(tid=${plannersDTO.tid})}">취소하기</a></div>
       </fieldset>
       <fieldset>
         <legend>Chapt2: 날짜 지정하기</legend>
@@ -141,6 +143,7 @@
       </fieldset>
     </form>
     <script th:src="@{/js/header.js}"></script>
+<div th:replace="~{layout/footer}"></div>
     <script>
       //리드온리 박스 : 제출 전 내용 확인 양식
       let form_readonly = confirm_view.querySelector('ul');
@@ -162,7 +165,7 @@
       form_readonly.innerHTML += `
         <li><button class="register-btn" onclick="register_plan()">
         <span class="material-symbols-outlined">check</span>네, 맞아요</button>
-        <button class="secondary-link" onclick="event.preventDefault();form_readonly.classList.remove('show')">
+        <button class="secondary-link" onclick="event.preventDefault();form_readonly.parentElement.classList.remove('show')">
         <span class="material-symbols-outlined">rotate_left</span>아니예요</button></div></li>
         `;
 
@@ -184,13 +187,13 @@
       //키 입력시마다 경고 문구
       [].forEach.call(document.querySelectorAll('input[name]:not([id$=_date])'), i => {
         i.onkeyup= (k) => {
-          i.value.trim() == ''? input_warn(i,i.nextElementSibling.textContent+'란을 입력해주세요') : input_warn(i,'');
-          if(k.key=='Backspace') form_change();
+          i.value.trim() == ''? (input_warn(i,i.nextElementSibling.textContent+'란을 입력해주세요'),form_change()) : input_warn(i,'');
         }
         i.onkeydown= (k) => {
           i.value.trim() == ''? input_warn(i,i.nextElementSibling.textContent+'란을 입력해주세요') : input_warn(i,'');
           if(k.key=='Enter') form_change();
         }
+        i.onblur= () => form_change();
       });
 
       //입력값들을 계산해서 폼 이동 애니메이션 주기

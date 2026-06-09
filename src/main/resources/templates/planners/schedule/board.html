@@ -30,7 +30,7 @@
       }
 
       main * {
-        outline: 1px dotted;
+        //outline: 1px dotted;
       }
 
       /**/
@@ -42,7 +42,7 @@
         height: 100vh; /**/
         width: 80%;
         justify-self: center;
-        padding: 15px;
+        padding: 40px;
         background: rgba(255, 255, 255, 0.8);
         border-radius: 15px;
       }
@@ -75,6 +75,7 @@
         align-items: center;
         width: 100%;
         height: 16%;
+        padding-inline: 20px;
       }
       /*비회원 나의 일정 박스*/
       main .scheduleBox > ul > a {
@@ -100,6 +101,7 @@
         height: 80%;
         position: relative;
         margin-right: 18px;
+        overflow: hidden;
       }
       main .scheduleBox > ul > li:hover {
         transform: translate(-5px, -5px);
@@ -155,6 +157,9 @@
         white-space: nowrap;
         text-overflow: ellipsis;
       }
+      main .scheduleBox > ul > li > h2:before {
+        content: "D-";
+      }
 
       /*일정 상세보기*/
       main .scheduleView > article {
@@ -197,7 +202,6 @@
         padding: 25px 20px 40px 15px;
         display: flex;
         flex-wrap: wrap;
-        align-content: space-between;
         justify-content: center;
         border-radius: 8px;
         outline: 5px solid skyblue;
@@ -228,6 +232,7 @@
         border-radius: 50%;
         height: 20px;
         margin-right: 2px;
+        background: center/cover no-repeat url();
       }
       main .scheduleView > article > form > div > figure > div > b {
         width: 35%;
@@ -285,6 +290,13 @@
         margin-inline: -10px 5px;
         margin-top: 1px;
       }
+      main .scheduleView > article > form > div > span[title$="날짜"] {
+        overflow: hidden;
+      }
+      main .scheduleView > article > form > div > span[title="상세"] {
+        max-height: 150px;
+        min-height: 80px;
+      }
 
       /*일정 생성하기*/
       main .scheduleView > p {
@@ -297,7 +309,7 @@
         justify-self: end;
       }
       main .scheduleView > p > a:hover {
-        filter: invert(1) grayscale(1);
+        filter: invert(1) grayscale(1) brightness(1.5);
       }
       main .scheduleView > p > a:hover:before {
         content: "+";
@@ -316,17 +328,26 @@
         width: 5px;
         background: skyblue;
       }
+      /*일정 목록 블럭*/
       main .scheduleView > ol > li {
         padding: 20px;
-        border: 3px solid cornflowerblue;
+        border: 3px solid transparent;
         border-radius: 10px;
         margin-bottom: 15px;
         display: flex;
-        flex-direction: column;
         background: #fff;
         box-shadow: 0 0 3px lightgray inset;
         margin-bottom: 15px;
         min-height: 150px;
+      }
+      main .scheduleView > ol > li.sel {
+        border-color: var(--blue);
+        filter: brightness(1.2);
+      }
+      main .scheduleView > ol > li:not(.sel):hover {
+        box-shadow: 0 0 3px gray;
+        border-color: yellow;
+        border-width: 5px;
       }
       /*개별 일정 이미지*/
       main .scheduleView > ol > li > div:nth-of-type(1) {
@@ -338,12 +359,61 @@
       main .scheduleView > ol > li > div:nth-of-type(1) > figure {
         width: 90px;
         height: 90px;
+        border-radius: 50%;
       }
       /*개별 일정 내용*/
       main .scheduleView > ol > li > div:nth-of-type(2) {
         width: 70%;
+        padding: 10px;
         display: flex;
+        flex-wrap: wrap;
+        line-height: 180%;
       }
+      main .scheduleView > ol > li > div:nth-of-type(2) > h4 {
+        width: 100%;
+      }
+      main .scheduleView > ol > li > div:nth-of-type(2) > label {
+        width: 20%;
+        font-weight: bold;
+        color: slategray;
+      }
+      main .scheduleView > ol > li > div:nth-of-type(2) > label:after {
+        content: " |";
+      }
+      main .scheduleView > ol > li > div:nth-of-type(2) > span {
+        width: 25%;
+        margin-right: 5%;
+      }
+
+      /*일정 아무것도 없을 때*/
+      main .scheduleEmpty {
+        height: 70%;
+        width: 95%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        border-radius: 20px;
+        box-shadow: 0 0 9px lightgray;
+        font-size: 1.3rem;
+      }
+      main .scheduleEmpty:hover {
+        background: rgb(250, 250, 250);
+      }
+      main .scheduleEmpty > p {
+        margin-block: 20px;
+      }
+      main .scheduleEmpty > a {
+        text-decoration: none;
+        padding: 10px 20px;
+      }
+      main .scheduleEmpty:not(:hover) > a {
+        background: #4b5563;
+      }
+      main .scheduleEmpty:hover > a {
+        transform: scale(1.1);
+      }
+
       /*개별 일정 creator*/
       main .scheduleView > ol > li > div:nth-of-type(3) {
         width: 15%;
@@ -382,168 +452,176 @@
         <!--다른 페이지와 선택자 구분을 위한 div-->
         <div class="scheduleBox">
           <!-- main>.scheduleBox>li 아무 일정도 없을 때 -->
-          <li th:if="scheduleList==null">
-            <a th:href="@{/planners/schedule/invite}" class="register-btn"
+          <h3>다가오는 나의 일정</h3>
+          <ul sec:authorize="isAnonymous()">
+            <a>로그인한 회원만 확인 가능합니다</a>
+          </ul>
+          <!-- ul 내 참가 일정 박스 : 세션 회원만 -->
+          <ul sec:authorize="isAuthenticated()">
+            <!--        <button class="dDayLeft">◀</button>-->
+            <!--ul>li 참가 일정 : 블럭 -->
+            <li>
+              <!--li>figure 참가 일정 블럭(1) : 사진 -->
+              <figure>사진</figure>
+              <!--li>figure>div 참가 일정 블럭(2) : 텍스트 -->
+              <div>
+                <!--li>div>mark 참가 일정 텍스트(1) : 카테고리 -->
+                <!--          <mark></mark>-->
+                <!--li>div>b 참가 일정 텍스트(2) : 제목 -->
+                <b>참가일정 제목</b>
+                <!--li>div>sub 참가 일정 텍스트(3) : 기간 -->
+                <sub>2026.07.26 ~ 2026.07.30</sub>
+              </div>
+              <!--li>h2 참가 일정 블럭(3) : 디데이 -->
+              <h2>20</h2>
+            </li>
+            <!--        <button class="dDayRight">▶</button>-->
+          </ul>
+          <!--article 상세보기 박스-->
+
+          <!--디자인을 위한 임시값입니다. 나중에 함수가 완성되면 삭제하도록 합니다-->
+          <!--      <ul>-->
+          <!--        <button></button>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <li><figure>사진</figure><div><b>제목</b><sub>기간</sub></div><h2>D-1</h2></li>-->
+          <!--        <button></button>-->
+          <!--      </ul>-->
+
+          <!--flex를 위한 div-->
+          <div class="scheduleEmpty" th:if="${#lists.isEmpty(scheduleList)}">
+            <p>현재 생성된 일정이 없습니다</p>
+            <a
+              th:href="@{/planners/schedule/invite(tid=${plannersDTO.tid})}"
+              class="register-btn"
               >일정 생성하기</a
             >
-          </li>
-          <th:block th:if="${scheduleList!=null}">
-            <h3>다가오는 나의 일정</h3>
-            <ul sec:authorize="isAnonymous()">
-              <a>로그인한 회원만 확인 가능합니다</a>
-            </ul>
-            <!-- ul 내 참가 일정 박스 : 세션 회원만 -->
-            <ul sec:authorize="isAuthenticated()">
-              <button class="dDayLeft"></button>
-              <!--ul>li 참가 일정 : 블럭 -->
-              <li>
-                <!--li>figure 참가 일정 블럭(1) : 사진 -->
-                <figure></figure>
-                <!--li>figure>div 참가 일정 블럭(2) : 텍스트 -->
+          </div>
+          <div class="scheduleView" th:if="${!#lists.isEmpty(scheduleList)}">
+            <!--상세보기 박스 : 썸네일 -->
+            <article>
+              <form action="#" method="post">
+                <!-- article>form>a 상세보기 박스 참가버튼 : 현재 인원에 따라 비활성화 <button></button>-->
+                <a th:href="@{/}" class="register-btn">참가하기</a>
                 <div>
-                  <!--li>figure>div>mark 참가 일정 텍스트(1) : 카테고리 -->
-                  <!--          <mark></mark>-->
-                  <!--li>figure>div>mark 참가 일정 텍스트(2) : 제목 -->
-                  <b></b>
-                  <!--li>figure>div>mark 참가 일정 텍스트(3) : 기간 -->
-                  <sub></sub>
+                  <figure>
+                    <div>
+                      <p title="프로필"></p>
+                      <b title="주최자"></b> /
+                      <span class="material-symbols-outlined">groups</span
+                      ><span title="참가중">30</span>
+                    </div>
+                  </figure>
+                  <!--상세보기 박스 (1) -->
+                  <label>일정명</label><span title="일정명"></span>
+                  <label>시작일</label><span title="시작날짜"></span>
+                  <label>종료일</label><span title="종료날짜"></span>
+                  <label>상세</label><span title="상세"></span>
                 </div>
-                <!--li>figure>h2 참가 일정 블럭(3) : 디데이 -->
-                <h2></h2>
-              </li>
-              <button class="dDayRight"></button>
-            </ul>
-            <!--article 상세보기 박스-->
+              </form>
+            </article>
 
-            <!--디자인을 위한 임시값입니다. 나중에 함수가 완성되면 삭제하도록 합니다-->
-            <ul>
-              <button></button>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <li>
-                <figure>사진</figure>
-                <div><b>제목</b><sub>기간</sub></div>
-                <h2>D-1</h2>
-              </li>
-              <button></button>
-            </ul>
+            <!--p>a 새 일정 만들기 버튼-->
+            <p>
+              <a
+                th:href="@{/planners/schedule/invite(tid=${plannersDTO.tid})}"
+                class="register-btn"
+              >
+                새 일정 만들기</a
+              >
+            </p>
 
-            <!--flex를 위한 div-->
-            <div class="scheduleView">
-              <!--    <article>선택된 일정이 없습니다</article>-->
-              <!--상세보기 박스 : 썸네일 -->
-              <article>
-                <form action="#" method="post">
-                  <!-- article a 상세보기 박스 참가버튼 : 현재 인원에 따라 비활성화 <button></button>-->
-                  <a th:href="@{/}" class="register-btn">참가하기</a>
-                  <div>
-                    <figure>
-                      <div>
-                        <p></p>
-                        <b>주인장</b> /
-                        <span class="material-symbols-outlined">groups</span
-                        ><span>30</span>
-                      </div>
-                    </figure>
-                    <!--상세보기 박스 (1) -->
-                    <label>제목</label
-                    ><span>[[${scheduleList[0]?.title}]]</span>
-                    <label>시작일</label
-                    ><span
-                      >[[${#temporals.format(scheduleList[0]?.startDate.toLocalDate(),
-                      'yy.MM.dd')}]]</span
+            <!--ol 전체 일정목록 박스-->
+            <ol>
+              <!--ol>li 전체 일정목록 블럭-->
+              <li
+                th:each="schedule : ${scheduleList}"
+                th:onclick="|viewSchedule(${schedule.sid})|"
+              >
+                <!--ol>li>div>figure 일정 목록 블럭(1) : 이미지-->
+                <div>
+                  <figure></figure>
+                </div>
+                <div>
+                  <!--ol>li>div>h4 일정 목록 블럭(2) : 제목 -->
+                  <!--mark : 오늘 날짜와 등록일자 대조해서 같으면 신규-->
+                  <h4>
+                    <mark
+                      th:if="${schedule.regdate.toLocalDate()==T(java.time.LocalDate).now()}"
+                      >신규</mark
                     >
-                    <label>종료일</label
-                    ><span
-                      >[[${#temporals.format(scheduleList[0]?.endDate.toLocalDate(),
-                      'yy.MM.dd')}]]</span
-                    >
-                    <label>내용</label
-                    ><span>[[${scheduleList[0]?.description}]]</span>
-                  </div>
-                </form>
-              </article>
-
-              <!--p>a 새 일정 만들기 버튼-->
-              <p>
-                <a
-                  th:href="@{/planners/schedule/invite(tid=${plannersDTO.tid})}"
-                  class="register-btn"
-                >
-                  새 일정 만들기</a
-                >
-              </p>
-
-              <!--ol 전체 일정목록 박스-->
-              <ol>
-                <!--ol>li 전체 일정목록 블럭-->
-                <li
-                  th:each="schedule : ${scheduleList}"
-                  th:onclick="|viewSchedule(${schedule.sid})|"
-                >
-                  <!--ol>li>div>figure 일정 목록 블럭(1) : 이미지-->
-                  <div>
-                    <figure></figure>
-                  </div>
-                  <div>
-                    <!--ol>li>div>h4 일정 목록 블럭(2) : 제목 -->
-                    <h4>[[${schedule.title}]]</h4>
-                    <!--ol>li>div>span 일정 목록 블럭(3) : 설명 -->
-                    <span>[[${schedule.description}]]</span>
-                  </div>
-                  <!--ol>li>div>input 일정 목록 블럭(4) : 프로필 -->
-                  <div>
-                    <!--ol>li>div>div 일정 목록 블럭(4)-(1) : 프로필 사진 -->
-                    <div
-                      th:style="|background-image:url(${schedule.creator.profileImg})|"
-                    ></div>
-                    <!--ol>li>div>div 일정 목록 블럭(4)-(2) : 프로필 이름 -->
-                    <span>[[${schedule.creator.name}]]</span>
-                  </div>
-                </li>
-              </ol>
-              <!--페이지 블럭-->
-            </div>
-          </th:block>
+                    [[${schedule.title}]]
+                  </h4>
+                  <!--ol>li>div>span 일정 목록 블럭(3) : 설명 -->
+                  <span hidden title="상세">[[${schedule.description}]]</span>
+                  <label>시작날짜</label
+                  ><span
+                    >[[${#temporals.format(schedule.startDate.toLocalDate(),
+                    'yy.MM.dd')}]]</span
+                  >
+                  <label>모집정원</label><span>30명</span>
+                  <label>종료날짜</label
+                  ><span
+                    >[[${#temporals.format(schedule.endDate.toLocalDate(),
+                    'yy.MM.dd')}]]</span
+                  >
+                  <label>참가중</label><span>10명</span> <label>소요일</label
+                  ><span
+                    >[[${T(java.time.temporal.ChronoUnit).DAYS.between(schedule.startDate,schedule.endDate)+"일"}]]</span
+                  >
+                  <mark>내 일정</mark>
+                </div>
+                <!--ol>li>div>input 일정 목록 블럭(4) : 프로필 -->
+                <div>
+                  <!--ol>li>div>div 일정 목록 블럭(4)-(1) : 프로필 사진 -->
+                  <div
+                    th:style="|background-image:url(${schedule.creator.profileImg})|"
+                  ></div>
+                  <!--ol>li>div>div 일정 목록 블럭(4)-(2) : 프로필 이름 -->
+                  <span>[[${schedule.creator.name}]]</span>
+                </div>
+              </li>
+            </ol>
+            <!--페이지 블럭-->
+          </div>
         </div>
       </main>
     </th:block>
     <script th:src="@{/js/header.js}"></script>
     <script th:inline="javascript">
-      function viewSchedule(sid) {}
+      const sid_view = document.querySelectorAll(
+        ".scheduleView>article form [title]",
+      );
+      const s_url = /*[[@{/planners/schedule}]]*/ "s_url";
+      function viewSchedule(sid) {
+        for (let list_ofSch of document.querySelectorAll(".scheduleView>ol>li"))
+          list_ofSch.classList.remove("sel");
+        document
+          .querySelector(`[onclick="viewSchedule(${sid})"]`)
+          .classList.add("sel");
+        fetch(s_url + "/view?sid=" + sid, { method: "GET" })
+          .then((res) => res.json())
+          .then((data) => {
+            for (let a_sid_blank of sid_view)
+              a_sid_blank.tagName == "P"
+                ? (a_sid_blank.style.backgroundImage = `url(${data[a_sid_blank.title]})`)
+                : (a_sid_blank.innerHTML = data[a_sid_blank.title]);
+          });
+      }
+      window.addEventListener("load", () => {
+        const schlistBox = document.querySelector(".scheduleView>ol");
+        if (schlistBox.childElementCount > 0)
+          viewSchedule(
+            parseInt(
+              schlistBox.children[0].getAttribute("onclick").split("(")[1],
+            ),
+          );
+      });
     </script>
   </body>
 </html>

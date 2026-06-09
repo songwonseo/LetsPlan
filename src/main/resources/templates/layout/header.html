@@ -57,8 +57,8 @@
 
         <span
           class="notification-badge"
-          th:if="${unreadNotificationsCount > 0}"
-          th:text="${unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}"
+          th:if="${notificationsCount > 0}"
+          th:text="${notificationsCount > 99 ? '99+' : notificationsCount}"
         >
         </span>
       </button>
@@ -165,7 +165,7 @@
           </div>
         </div>
 
-        <a th:href="@{/notification/list}" class="notif-more">모든 알림 보기</a>
+        <a th:href="@{/user/mypage}" class="notif-more">모든 알림 보기</a>
       </div>
     </div>
   </div>

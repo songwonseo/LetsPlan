@@ -19,6 +19,7 @@ public class Schedule extends BasicEntity {
   // 스케줄이 소속된 플래너즈
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "planners_id", nullable = false)
+  @Setter
   private Planners planners;
 
   // 스케줄을 만든 사람
@@ -38,6 +39,7 @@ public class Schedule extends BasicEntity {
   // 스케줄 완료 상태
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
+  @Setter
   private ScheduleStatus scheduleStatus;
 
   // 스케줄 시작일

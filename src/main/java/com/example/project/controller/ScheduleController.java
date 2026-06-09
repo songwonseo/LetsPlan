@@ -1,9 +1,6 @@
 package com.example.project.controller;
 
-import com.example.project.dto.PageRequestDTO;
-import com.example.project.dto.PageResultDTO;
-import com.example.project.dto.ResponsePlannersDTO;
-import com.example.project.dto.ResponseScheduleDTO;
+import com.example.project.dto.*;
 import com.example.project.entity.Schedule;
 import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.FavoriteService;
@@ -11,15 +8,19 @@ import com.example.project.service.PlannersService;
 import com.example.project.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @Log4j2
@@ -62,10 +63,30 @@ public class ScheduleController {
 
     //플래너즈 DTO
     getPlannersDTO(tid, model, user);
+    System.out.println(responseScheduleList);
     //스케쥴 목록 담아내기
     model.addAttribute("scheduleList", responseScheduleList);
     return prefix + "board";
   }
+
+  @GetMapping("view")
+  @ResponseBody
+  public ResponseEntity<Map<String,String>> getSchedule(@RequestParam Long sid){
+    ResponseScheduleDTO result = scheduleService.get(sid);
+    Map<String,String> response = new HashMap<>();
+    if(result!=null){
+      response.put("일정명",result.getTitle());
+      response.put("상세",result.getDescription());
+      response.put("시작날짜",result.getStartDate().toLocalDate().toString());
+      response.put("종료날짜",result.getEndDate().toLocalDate().toString());
+      response.put("주최자",result.getCreator().getName());
+      response.put("프로필",result.getCreator().getProfileImg());
+
+      return ResponseEntity.ok(response);
+    }
+    return null;
+  }
+
 
   //일정 등록 작성
   @GetMapping("invite")
@@ -78,9 +99,16 @@ public class ScheduleController {
 
   //일정 등록 제출
   @PostMapping("invite")
-  public String submitPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
-    Long uid = user != null ? user.getUid() : null;
-    return null;
+  public String submitPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model,
+                           RegisterScheduleDTO registerScheduleDTO, PageRequestDTO pageRequestDTO) {
+    System.out.println(registerScheduleDTO);
+    getPlannersDTO(tid, model, user);
+    try {
+      Long sid = scheduleService.createSchedule(tid, user.getUid(), registerScheduleDTO);
+    } catch (IllegalArgumentException | IOException e) {
+      return "redirect:/planners/schedule/invite?createError=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+    }
+    return "redirect:/planners/create?createError=";
   }
 
 

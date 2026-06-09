@@ -24,10 +24,10 @@ public class GlobalModelAttribute {
 
     if (user != null) {
       List<Notification> notifications = notificationService.getNotifications(uid);
-      int unreadCount = notificationService.getUnreadNotificationsCount(uid);
+      int Count = notificationService.getNotificationsCount(uid);
 
       model.addAttribute("notifications", notifications);
-      model.addAttribute("unreadNotificationsCount", unreadCount);
+      model.addAttribute("notificationsCount", Count);
     }
   }
 }

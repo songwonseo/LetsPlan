@@ -23,9 +23,6 @@ public class Notification extends BasicEntity {
   @Column(nullable = false, length = 100)
   private String title;
 
-  // 읽음 여부
-  private boolean isRead;
-
   // 알림 종류
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)

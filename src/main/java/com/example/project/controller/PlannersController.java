@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -45,16 +44,68 @@ public class PlannersController {
 
     model.addAttribute("pageRequestDTO", pageRequestDTO);
     model.addAttribute("pageResultDTO", plannersService.getPlannersList(pageRequestDTO, uid));
+    model.addAttribute("pageTitle", "플래너즈 찾아보기");
+    model.addAttribute("listAction", "/planners/list");
 
     return "/planners/list";
   }
 
-  @GetMapping("/mylist")
+  @GetMapping({"/my/list", "/mylist"})
   public String getMyPlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
-    Long uid = user != null ? user.getUid() : null;
+    if (user == null) {
+      return "redirect:/user/login";
+    }
 
     model.addAttribute("pageRequestDTO", pageRequestDTO);
-    model.addAttribute("pageResultDTO", plannersService.getmyPlannersList(pageRequestDTO, uid));
+    model.addAttribute("pageResultDTO", plannersService.getMyPlannersList(pageRequestDTO, user.getUid()));
+    model.addAttribute("pageTitle", "가입한 플래너즈");
+    model.addAttribute("listAction", "/planners/my/list");
+    model.addAttribute("showInvitationActions", false);
+
+    return "/planners/myList";
+  }
+
+  @GetMapping("/invited/list")
+  public String getInvitedPlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
+    if (user == null) {
+      return "redirect:/user/login";
+    }
+
+    model.addAttribute("pageRequestDTO", pageRequestDTO);
+    model.addAttribute("pageResultDTO", plannersService.getInvitedPlannersList(pageRequestDTO, user.getUid()));
+    model.addAttribute("pageTitle", "초대 받은 플래너즈");
+    model.addAttribute("listAction", "/planners/invited/list");
+    model.addAttribute("showInvitationActions", true);
+
+    return "/planners/myList";
+  }
+
+  @GetMapping("/created/list")
+  public String getCreatedPlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
+    if (user == null) {
+      return "redirect:/user/login";
+    }
+
+    model.addAttribute("pageRequestDTO", pageRequestDTO);
+    model.addAttribute("pageResultDTO", plannersService.getCreatedPlannersList(pageRequestDTO, user.getUid()));
+    model.addAttribute("pageTitle", "내가 만든 플래너즈");
+    model.addAttribute("listAction", "/planners/created/list");
+    model.addAttribute("showInvitationActions", false);
+
+    return "/planners/myList";
+  }
+
+  @GetMapping("/favorite/list")
+  public String getFavoritePlannersList(Model model, PageRequestDTO pageRequestDTO, @AuthenticationPrincipal AuthUserDTO user) {
+    if (user == null) {
+      return "redirect:/user/login";
+    }
+
+    model.addAttribute("pageRequestDTO", pageRequestDTO);
+    model.addAttribute("pageResultDTO", plannersService.getFavoritePlannersList(pageRequestDTO, user.getUid()));
+    model.addAttribute("pageTitle", "찜한 플래너즈");
+    model.addAttribute("listAction", "/planners/favorite/list");
+    model.addAttribute("showInvitationActions", false);
 
     return "/planners/myList";
   }
@@ -100,8 +151,8 @@ public class PlannersController {
   @GetMapping
   public String getPlannersDetail(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid,
                                   Model model, PageRequestDTO pageRequestDTO) {
-    Long uid = user != null? user.getUid() : null;
-    return getPlannersDTO(tid, model, "main_temp", uid);
+    Long uid = user != null ? user.getUid() : null;
+    return getPlannersDTO(tid, model, "detail", uid);
   }
 
   private String getPlannersDTO(Long tid, Model model, String suffix, Long uid) {
@@ -116,10 +167,10 @@ public class PlannersController {
       if (responsePlannersDTO.getPlannersThumbnail().equals("/img/thumbnail.png"))
         responsePlannersDTO.setPlannersThumbnail("/img/empty_thumbnail.png");
       model.addAttribute("plannersDTO", responsePlannersDTO);
-      model.addAttribute("memberList",plannersService.getPlannersUserByTid(tid));
+      model.addAttribute("memberList", plannersService.getPlannersUserByTid(tid));
 //      model.addAttribute("", plannersService.memberList(tid));
       //좋아요 조회
-      if(uid!=null&&favoriteService.get(uid).contains(tid)) model.addAttribute("active","active");
+      if (uid != null && favoriteService.get(uid).contains(tid)) model.addAttribute("active", "active");
       return "planners/" + suffix;
     }
     return "redirect:/planners/list";
@@ -127,16 +178,16 @@ public class PlannersController {
 
   @GetMapping("/member")
   public String getMemberAll(@AuthenticationPrincipal AuthUserDTO user,
-                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
-    Long uid = user != null? user.getUid() : null;
+                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    Long uid = user != null ? user.getUid() : null;
 
     return getPlannersDTO(tid, model, "member", uid);
   }
 
   @GetMapping("/review")
   public String getReviewAll(@AuthenticationPrincipal AuthUserDTO user,
-                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO){
-    Long uid = user != null? user.getUid() : null;
+                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+    Long uid = user != null ? user.getUid() : null;
     //해당 tid에 속한 일정과 리뷰를 다 불러와야 함 (tid로 일정 검색->한 결과에서 리뷰 검색 (일정별 그룹핑, 리뷰 modDate내림차순), 일정 modDate 내림차순)
     //일정 테이블에서 tid는 planners_id
     //리뷰 테이블(schedule_comment) 테이블에서 sid는 schedule_id
@@ -147,7 +198,7 @@ public class PlannersController {
   @GetMapping("/admin")
   public String getAdminPage(@AuthenticationPrincipal AuthUserDTO user,
                              @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
-    Long uid = user != null? user.getUid() : null;
+    Long uid = user != null ? user.getUid() : null;
 
     return getPlannersDTO(tid, model, "admin", uid);
   }
@@ -190,7 +241,7 @@ public class PlannersController {
   @PostMapping("/invite")
   @ResponseBody
   public ResponseEntity<Void> inviteUser(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, @RequestParam("email") String email) {
-    Long uid = user != null? user.getUid() : null;
+    Long uid = user != null ? user.getUid() : null;
 
     Long result = plannersService.inviteUser(uid, tid, email);
     if (result == -2L) {
@@ -201,10 +252,37 @@ public class PlannersController {
     return new ResponseEntity<>(HttpStatus.OK);
   }
 
+  @PostMapping("/invited/accept")
+  @ResponseBody
+  public ResponseEntity<String> acceptInvitation(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
+    Long uid = user != null ? user.getUid() : null;
+
+    Long result = plannersService.acceptInvitation(uid, tid);
+    if (result == 1L) {
+      return new ResponseEntity<>("ACCEPT", HttpStatus.OK);
+    } else if (result == 0L) {
+      return new ResponseEntity<>(HttpStatus.CONFLICT);
+    }
+    return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+  }
+
+
+  @PostMapping("/invited/decline")
+  @ResponseBody
+  public ResponseEntity<String> declineInvitation(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
+    Long uid = user != null ? user.getUid() : null;
+
+    Long result = plannersService.declineInvitation(uid, tid);
+    if (result == 1L) {
+      return new ResponseEntity<>("DECLINE", HttpStatus.OK);
+    }
+    return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+  }
+
   @GetMapping("/myPlanners")
   @ResponseBody
   public ResponseEntity<List<ResponsePlannersDTO>> getMyPlanners(@AuthenticationPrincipal AuthUserDTO user) {
-    Long uid = user != null? user.getUid() : null;
+    Long uid = user != null ? user.getUid() : null;
     List<ResponsePlannersDTO> result = plannersService.getMyPlanners(uid);
     return new ResponseEntity<>(result, HttpStatus.OK);
   }

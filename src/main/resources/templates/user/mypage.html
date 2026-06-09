@@ -1,222 +1,220 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>마이페이지</title>
-  <link rel="stylesheet" th:href="@{/css/header.css}"/>
-  <link rel="stylesheet" th:href="@{/css/mypage.css}"/>
-  <meta name="_csrf" th:content="${_csrf.token}"/>
-  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-</head>
-<body>
-<div th:replace="~{layout/header :: header}"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <title>마이페이지</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <link rel="stylesheet" th:href="@{/css/mypage.css}" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+  </head>
+  <body>
+    <div th:replace="~{layout/header :: header}"></div>
 
-<div class="mypage-wrap">
-  <h1 class="mypage-title">마이페이지</h1>
+    <div class="mypage-wrap">
+      <h1 class="mypage-title">마이페이지</h1>
 
-  <div class="mypage-tabs">
-    <button class="tab active" id="accountTab">계정 관리</button>
-    <button class="tab" id="socialTab">소셜 관리</button>
-  </div>
-  <div id="accountSection">
-    <div class="mypage-content">
-      <div class="page-path">마이페이지 &gt; 계정 관리</div>
+      <div class="mypage-tabs">
+        <button class="tab active" id="accountTab">계정 관리</button>
+        <button class="tab" id="socialTab">소셜 관리</button>
+      </div>
+      <div id="accountSection">
+        <div class="mypage-content">
+          <div class="page-path">마이페이지 &gt; 계정 관리</div>
 
-      <section class="profile-section">
-        <img
-            class="profile-img"
-            th:src="@{${user.profileImg}}"
-            alt="프로필 이미지"
-        />
+          <section class="profile-section">
+            <img
+              class="profile-img"
+              th:src="@{${user.profileImg}}"
+              alt="프로필 이미지"
+            />
 
-        <div class="profile-info">
-          <h2 th:text="${user.name}"></h2>
-          <p th:text="${user.email}">@naver.com</p>
-        </div>
-      </section>
+            <div class="profile-info">
+              <h2 th:text="${user.name}"></h2>
+              <p th:text="${user.email}">@naver.com</p>
+            </div>
+          </section>
 
-      <section class="edit-section">
-        <h3>정보수정</h3>
+          <section class="edit-section">
+            <h3>정보수정</h3>
 
-        <form th:action="@{/user/modify}" method="post">
-          <input type="hidden" name="uid" th:value="${user.uid}"/>
+            <form th:action="@{/user/modify}" method="post">
+              <input type="hidden" name="uid" th:value="${user.uid}" />
 
-          <div class="edit-row">
-            <label>이메일</label>
-            <input type="text" th:value="${user.email}" readonly/>
-          </div>
+              <div class="edit-row">
+                <label>이메일</label>
+                <input type="text" th:value="${user.email}" readonly />
+              </div>
 
-          <div class="edit-row">
-            <label>이름</label>
-            <input type="text" th:value="${user.name}" readonly/>
-            <a th:href="@{/user/modify}">
-              <button type="button">변경</button>
-            </a>
-          </div>
+              <div class="edit-row">
+                <label>이름</label>
+                <input type="text" th:value="${user.name}" readonly />
+              </div>
 
-          <div class="edit-row">
-            <label>비밀번호</label>
-            <input type="password" value="******" readonly/>
-            <a th:href="@{/user/modify}">
-              <button type="button">변경</button>
-            </a>
-          </div>
-        </form>
-      </section>
+              <div class="edit-row">
+                <label>비밀번호</label>
+                <input type="password" value="******" readonly />
+              </div>
 
-      <section class="review-section">
-        <div class="section-title-row">
-          <h3>내가 가입한 플래너즈</h3>
-          <a href="#" class="section-more"
-          >더보기 <span aria-hidden="true"></span
-          ></a>
-        </div>
+              <div class="edit-row">
+                <a th:href="@{/user/modify}">
+                  <button type="button">변경</button>
+                </a>
+              </div>
+            </form>
+          </section>
 
-        <div class="planner-grid myPlanners-grid" id="myPlanners"></div>
-      </section>
+          <section class="social-section plan-social-section">
+            <h3>플래너즈 관리</h3>
 
-      <section class="activity-section">
-        <h3>알림</h3>
+            <div class="social-card-box">
+              <a th:href="@{/planners/my/list}" class="social-item">
+                <div class="social-icon">👥</div>
+                <div class="social-text">
+                  <strong>가입한 플래너즈</strong>
+                  <p>내가 소속되어 있는 플래너즈 목록을 확인할 수 있어요.</p>
+                </div>
+                <div class="social-arrow">›</div>
+              </a>
+              <a th:href="@{/planners/invited/list}" class="social-item">
+                <div class="social-icon">👋</div>
+                <div class="social-text">
+                  <strong>초대 받은 플래너즈</strong>
+                  <p>초대 받은 플래너즈 목록을 확인할 수 있어요.</p>
+                </div>
+                <div class="social-arrow">›</div>
+              </a>
+              <a th:href="@{/planners/created/list}" class="social-item">
+                <div class="social-icon">👑</div>
+                <div class="social-text">
+                  <strong>내가 만든 플래너즈</strong>
+                  <p>내가 생성한 플래너즈 목록을 확인할 수 있어요.</p>
+                </div>
+                <div class="social-arrow">›</div>
+              </a>
+              <a th:href="@{/planners/favorite/list}" class="social-item">
+                <div class="social-icon">💖</div>
+                <div class="social-text">
+                  <strong>찜한 플래너즈</strong>
+                  <p>찜 목록에 있는 플래너즈를 확인할 수 있어요.</p>
+                </div>
+                <div class="social-arrow">›</div>
+              </a>
+            </div>
+          </section>
 
-        <div
-            class="activity-list"
-            th:if="${!#lists.isEmpty(notifications)}"
-        >
-          <div
-              class="activity-item"
-              th:each="notification: ${notifications}"
-          >
+          <section class="activity-section">
+            <h3>알림</h3>
+
             <div
-                class="activity-icon"
-                th:classappend="${' activity-icon-' + #strings.toLowerCase(notification.type.name())}"
-                th:switch="${notification.type.name()}"
+              class="activity-list"
+              th:if="${!#lists.isEmpty(notifications)}"
             >
-              <span th:case="'SCHEDULE'">📅</span>
-              <span th:case="'GROUP'">👥</span>
-              <span th:case="'ACTIVITY'">🔔</span>
-              <span th:case="*">🔔</span>
+              <div
+                class="activity-item"
+                th:each="notification: ${notifications}"
+              >
+                <div
+                  class="activity-icon"
+                  th:classappend="${' activity-icon-' + #strings.toLowerCase(notification.type.name())}"
+                  th:switch="${notification.type.name()}"
+                >
+                  <span th:case="'SCHEDULE'">📅</span>
+                  <span th:case="'GROUP'">👥</span>
+                  <span th:case="'ACTIVITY'">🔔</span>
+                  <span th:case="*">🔔</span>
+                </div>
+                <p
+                  class="notificationTitle"
+                  th:text="${notification.title}"
+                ></p>
+                <p
+                  class="rmvBtn"
+                  th:onclick="|removeNotification(${notification.nid}, this)|"
+                >
+                  삭제
+                </p>
+              </div>
             </div>
-            <p
-                class="notificationTitle"
-                th:text="${notification.title}"
-            ></p>
-            <p
-                class="rmvBtn"
-                th:onclick="|removeNotification(${notification.nid}, this)|"
-            >
-              삭제
-            </p>
-          </div>
-        </div>
 
-        <div class="activity-list" th:if="${#lists.isEmpty(notifications)}">
-          <div class="activity-item activity-empty">
-            <div class="activity-icon activity-icon-empty">🔔</div>
-            <p>알림이 없습니다.</p>
-          </div>
+            <div class="activity-list" th:if="${#lists.isEmpty(notifications)}">
+              <div class="activity-item activity-empty">
+                <div class="activity-icon activity-icon-empty">🔔</div>
+                <p>알림이 없습니다.</p>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
+      <div id="socialSection" style="display: none">
+        <div class="mypage-content">
+          <div class="page-path">마이페이지 &gt; 소셜 관리</div>
+          <section class="social-section">
+            <h3>친구 목록</h3>
+            <div class="social-card-box">
+              <a href="/user/friends" class="social-item">
+                <div class="social-icon">👥</div>
+                <div class="social-text">
+                  <strong>친구 관리</strong>
+                  <p>친구 목록을 확인하고 관리할 수 있어요.</p>
+                </div>
+                <div class="social-arrow">›</div>
+              </a>
+              <a href="/user/friends?tab=blocked" class="social-item">
+                <div class="social-icon">🚫</div>
+                <div class="social-text">
+                  <strong>차단한 멤버 관리</strong>
+                  <p>내가 차단한 멤버 목록을 확인할 수 있어요.</p>
+                </div>
+                <div class="social-arrow">›</div>
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
-  </div>
-  <div id="socialSection" style="display: none">
-    <div class="mypage-content">
-      <div class="page-path">마이페이지 &gt; 소셜 관리</div>
-      <section class="social-section">
-        <h3>친구 목록</h3>
-        <div class="social-card-box">
-          <a href="/user/friends" class="social-item">
-            <div class="social-icon">👥</div>
-            <div class="social-text">
-              <strong>친구 관리</strong>
-              <p>친구 목록을 확인하고 관리할 수 있어요.</p>
-            </div>
-            <div class="social-arrow">›</div>
-          </a>
-          <a href="/user/friends?tab=blocked" class="social-item">
-            <div class="social-icon">🚫</div>
-            <div class="social-text">
-              <strong>차단한 멤버 관리</strong>
-              <p>내가 차단한 멤버 목록을 확인할 수 있어요.</p>
-            </div>
-            <div class="social-arrow">›</div>
-          </a>
-        </div>
-      </section>
 
-      <section class="social-section plan-social-section">
-        <h3>플랜 관리</h3>
+    <script th:inline="javascript">
+      const accountTab = document.querySelector("#accountTab");
+      const socialTab = document.querySelector("#socialTab");
 
-        <div class="social-card-box">
-          <div class="social-item">
-            <div class="social-icon">👥</div>
-            <div class="social-text">
-              <strong>초대 받은 플래너즈</strong>
-              <p>초대 받은 플래너즈 목록을 확인할 수 있어요.</p>
-            </div>
-            <div class="social-arrow">›</div>
-          </div>
-          <div class="social-item">
-            <div class="social-icon">👑</div>
-            <div class="social-text">
-              <strong>내가 만든 플래너즈</strong>
-              <p>내가 생성한 플래너즈 목록을 확인할 수 있어요.</p>
-            </div>
-            <div class="social-arrow">›</div>
-          </div>
-        </div>
-      </section>
+      const accountSection = document.querySelector("#accountSection");
+      const socialSection = document.querySelector("#socialSection");
 
-      <section class="social-section wish-social-section">
-        <h3>찜한 플래너즈</h3>
-      </section>
-    </div>
-  </div>
-</div>
+      accountTab.addEventListener("click", () => {
+        accountSection.style.display = "block";
+        socialSection.style.display = "none";
 
-<script th:inline="javascript">
-  window.onload = () => {
-    loadMyPlanners();
-  };
+        accountTab.classList.add("active");
+        socialTab.classList.remove("active");
+      });
 
-  const accountTab = document.querySelector("#accountTab");
-  const socialTab = document.querySelector("#socialTab");
+      socialTab.addEventListener("click", () => {
+        accountSection.style.display = "none";
+        socialSection.style.display = "block";
 
-  const accountSection = document.querySelector("#accountSection");
-  const socialSection = document.querySelector("#socialSection");
+        socialTab.classList.add("active");
+        accountTab.classList.remove("active");
+      });
 
-  accountTab.addEventListener("click", () => {
-    accountSection.style.display = "block";
-    socialSection.style.display = "none";
-
-    accountTab.classList.add("active");
-    socialTab.classList.remove("active");
-  });
-
-  socialTab.addEventListener("click", () => {
-    accountSection.style.display = "none";
-    socialSection.style.display = "block";
-
-    socialTab.classList.add("active");
-    accountTab.classList.remove("active");
-  });
-
-  function removeNotification(nid, ele) {
-    const url = "/notification?nid=";
-    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-    const csrfHeader = document.querySelector(
-        'meta[name="_csrf_header"]',
-    ).content;
-    fetch(url + nid, {
-      method: "DELETE",
-      headers: {[csrfHeader]: csrfToken},
-    }).then((res) => {
-      if (res.status === 200) {
-        ele.parentElement.remove();
-        console.log("알림 제거 완료");
+      function removeNotification(nid, ele) {
+        const url = "/notification?nid=";
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector(
+          'meta[name="_csrf_header"]',
+        ).content;
+        fetch(url + nid, {
+          method: "DELETE",
+          headers: { [csrfHeader]: csrfToken },
+        }).then((res) => {
+          if (res.status === 200) {
+            ele.parentElement.remove();
+          }
+        });
       }
-    });
-  }
-</script>
-<script th:src="@{/js/header.js}"></script>
-</body>
+    </script>
+    <script th:src="@{/js/header.js}"></script>
+    <div th:replace="~{layout/footer}"></div>
+  </body>
 </html>

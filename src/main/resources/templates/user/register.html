@@ -8,6 +8,7 @@
     <meta charset="UTF-8" />
     <title>Let's Plan</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <style>
       * {
         box-sizing: border-box;
@@ -375,6 +376,7 @@
     </main>
 
     <script th:src="@{/js/header.js}"></script>
+    <div th:replace="~{layout/footer}"></div>
     <script>
       (function () {
         const params = new URLSearchParams(window.location.search);

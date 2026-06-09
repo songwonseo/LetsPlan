@@ -23,6 +23,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -48,31 +49,55 @@ public class PlannersServiceImpl implements PlannersService {
 
   @Override
   public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
-    Page<Planners> page = plannersRepository.searchAllPage(
+    Page<Planners> page = plannersRepository.searchPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(),
         pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
     );
 
-    Function<Planners, ResponsePlannersDTO> fn = planners -> {
-      ResponsePlannersDTO dto = entityToDto(planners);
-
-      if (uid != null) {
-        dto.setFavorite(favoriteRepository.existsByUidAndTid(uid, planners.getTid()));    // 해당 플래너즈의 찜하기 여부 확인
-      }
-
-      return dto;
-    };
-
-    return new PageResultDTO<>(page, fn);
+    return toPageResult(page, uid);
   }
 
   @Override
   public PageResultDTO<ResponsePlannersDTO, Planners> getMyPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
-    Page<Planners> page = plannersRepository.searchMyPage(
-        pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(),
+    Page<Planners> page = plannersRepository.searchMyPlannersPage(
+        pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
         pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
     );
 
+    return toPageResult(page, uid);
+  }
+
+  @Override
+  public PageResultDTO<ResponsePlannersDTO, Planners> getInvitedPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
+    Page<Planners> page = plannersRepository.searchInvitedPlannersPage(
+        pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
+    );
+
+    return toPageResult(page, uid);
+  }
+
+  @Override
+  public PageResultDTO<ResponsePlannersDTO, Planners> getCreatedPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
+    Page<Planners> page = plannersRepository.searchCreatedPlannersPage(
+        pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
+    );
+
+    return toPageResult(page, uid);
+  }
+
+  @Override
+  public PageResultDTO<ResponsePlannersDTO, Planners> getFavoritePlannersList(PageRequestDTO pageRequestDTO, Long uid) {
+    Page<Planners> page = plannersRepository.searchFavoritePlannersPage(
+        pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
+    );
+
+    return toPageResult(page, uid);
+  }
+
+  private PageResultDTO<ResponsePlannersDTO, Planners> toPageResult(Page<Planners> page, Long uid) {
     Function<Planners, ResponsePlannersDTO> fn = planners -> {
       ResponsePlannersDTO dto = entityToDto(planners);
 
@@ -259,7 +284,7 @@ public class PlannersServiceImpl implements PlannersService {
     //멤버 추출
     List<Object> notowner = new ArrayList<>();
     result.forEach(m -> {
-      if (o.getUid() != m.getUser().getUid()) {
+        if (m.getRole().equals(PlannersRole.USER)) {
         Object[] arr = {m.getUser().getUid(), m.getUser().getName(), m.getUser().getProfileImg()};
         notowner.add(arr);
       }
@@ -277,15 +302,15 @@ public class PlannersServiceImpl implements PlannersService {
     Optional<User> invitee = userRepository.findByEmail(email);
 
     if (planners.isEmpty() || inviter.isEmpty() || invitee.isEmpty()) {
-      return -2L;
+      return -2L;   // 값이 존재하지 않음
     }
 
     if (plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, invitee.get().getUid())) {
-      return -1L;
+      return -1L;   // 이미 플래너즈에 가입되어 있음
     }
 
     if (plannersInvitationRepository.existsByPlanners_TidAndInvitee_Uid(tid, invitee.get().getUid())) {
-      return 0L;
+      return 0L;    // 이미 초대를 보낸 상태임
     }
 
     PlannersInvitation invitation = PlannersInvitation.builder()
@@ -299,11 +324,52 @@ public class PlannersServiceImpl implements PlannersService {
     Notification notification = Notification.builder()
         .user(invitee.get())
         .title(planners.get().getName() + " 플래너즈로부터 초대 받았습니다!")
-        .isRead(false)
         .type(NotificationType.ACTIVITY)
         .build();
     notificationRepository.save(notification);
     return 1L;
+  }
+
+  @Override
+  @Transactional
+  public Long acceptInvitation(Long uid, Long tid) {
+    Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid, InvitationStatus.PENDING);
+    if (!temp.isEmpty()) {
+      PlannersInvitation invitation = temp.get();
+      Planners planners = invitation.getPlanners();
+      User invitee = invitation.getInvitee();
+
+      if (!plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, uid)) {
+        if (planners.getPopulation() >= planners.getMaxPopulation()) {
+          return 0L;  // 정원 초과
+        }
+
+        PlannersUser plannersUser = PlannersUser.builder()
+            .planners(planners)
+            .user(invitee)
+            .role(PlannersRole.USER)
+            .build();
+        plannersUserRepository.save(plannersUser);
+        planners.increasePopulation();
+        plannersRepository.save(planners);
+      }
+
+      plannersInvitationRepository.delete(invitation);
+      return 1L;
+    }
+    return -1L;
+  }
+
+  @Override
+  @Transactional
+  public Long declineInvitation(Long uid, Long tid) {
+    Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid, InvitationStatus.PENDING);
+    if (!temp.isEmpty()) {
+      PlannersInvitation invitation = temp.get();
+      plannersInvitationRepository.delete(invitation);
+      return 1L;
+    }
+    return 0L;
   }
 
   @Override

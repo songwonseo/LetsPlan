@@ -1,0 +1,189 @@
+<!doctype html>
+<html
+  lang="ko"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <title th:text="${plannersDTO.name + ' :: 플래너즈'}">
+      플래너즈 :: 상세페이지
+    </title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+  </head>
+  <body>
+    <div th:replace="~{layout/header}"></div>
+
+    <main class="detail-main">
+      <div class="detail-shell">
+        <div th:replace="~{layout/plannersTap2}"></div>
+        <article class="detail-card">
+          <section
+            class="detail-hero"
+            th:style="'background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.32)), url(' + ${plannersDTO.plannersBanner} + ')'"
+            aria-label="플래너즈 배너"
+          ></section>
+
+          <section class="summary-section">
+            <figure class="group-thumbnail">
+              <img
+                th:src="${plannersDTO.plannersThumbnail != null && plannersDTO.plannersThumbnail != '' ? plannersDTO.plannersThumbnail : '/img/thumbnail.png'}"
+                th:alt="${plannersDTO.name + ' 썸네일'}"
+              />
+            </figure>
+
+            <div class="summary-copy">
+              <h1 class="group-title" th:title="${plannersDTO.name}">
+                [[${plannersDTO.name}]]
+              </h1>
+              <div class="group-meta">
+                <span
+                  class="category"
+                  th:text="${plannersDTO.category != null && plannersDTO.category != '' ? plannersDTO.category : '카테고리 미정'}"
+                  >카테고리</span
+                >
+                <span
+                  th:text="${plannersDTO.location != null && plannersDTO.location != '' ? plannersDTO.location : '지역 미정'}"
+                  >지역</span
+                >
+                <span
+                  th:text="${plannersDTO.status ==
+                    T(com.example.project.entity.PlannersStatus).PUBLIC ? '공개'
+                    : '비공개'}"
+                  >플래너즈 공개여부</span
+                >
+              </div>
+
+              <dl class="summary-stats">
+                <div>
+                  <dt>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >groups</span
+                    >인원
+                  </dt>
+                  <dd>
+                    [[${plannersDTO.population}]] /
+                    [[${plannersDTO.maxPopulation}]]명
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >event</span
+                    >개설일
+                  </dt>
+                  <dd
+                    th:text="${#temporals.format(plannersDTO.regDate, 'yyyy.MM.dd')}"
+                  >
+                    2026.01.01
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="info-section">
+            <div class="section-heading">
+              <h2>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >notes</span
+                >플래너즈 소개
+              </h2>
+            </div>
+            <p>[[${plannersDTO.description}]]</p>
+          </section>
+
+          <section class="member-section">
+            <div class="section-heading">
+              <h2>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >admin_panel_settings</span
+                >운영자
+              </h2>
+            </div>
+            <ul class="member-list">
+              <li class="member-card">
+                <img
+                  class="member-avatar"
+                  th:src="${memberList['owner'][2] != null && memberList['owner'][2] != '' ? memberList['owner'][2] : '/img/profile.png'}"
+                  alt="운영자 프로필"
+                />
+                <div class="member-info">
+                  <span class="name" th:text="${memberList['owner'][1]}"
+                    >운영자 이름</span
+                  >
+                  <span class="role">플래너즈 운영자</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="member-section">
+            <div class="section-heading">
+              <h2>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >group</span
+                >
+                플래너
+                <span class="count" th:text="${memberList['members'].size()}"
+                  >0</span
+                >
+              </h2>
+            </div>
+
+            <p sec:authorize="isAnonymous()" class="empty-message">
+              로그인한 회원만 확인이 가능합니다.
+            </p>
+
+            <ul sec:authorize="isAuthenticated()" class="member-list">
+              <li
+                th:if="${#lists.isEmpty(memberList['members'])}"
+                class="empty-message"
+              >
+                현재 가입한 회원이 없습니다.
+              </li>
+              <li
+                class="member-card"
+                th:each="a_member : ${memberList['members']}"
+              >
+                <img
+                  class="member-avatar"
+                  th:src="${a_member[2] != null && a_member[2] != '' ? a_member[2] : '/img/profile.png'}"
+                  alt="멤버 프로필"
+                />
+                <div class="member-info">
+                  <span class="name" th:text="${a_member[1]}">멤버 이름</span>
+                  <span class="role">플래너</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </article>
+      </div>
+
+      <footer class="detail-footer">
+        <a th:href="@{/planners/list}">플래너즈 목록으로 돌아가기</a>
+      </footer>
+    </main>
+
+    <div class="mobile-action-bar">
+      <button type="button" class="mobile-share-btn" onclick="sharePlanner()">
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >ios_share</span
+        >
+        공유하기
+      </button>
+    </div>
+    <script th:src="@{/js/header.js}"></script>
+    <script th:src="@{/js/plannersTap.js}"></script>
+    <div th:replace="~{layout/footer}"></div>
+  </body>
+</html>

@@ -10,12 +10,18 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-//  http://10.100.105.20:8081/ 여깁니당
+
 public interface PlannersService {
 
   PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid);
 
   PageResultDTO<ResponsePlannersDTO, Planners> getMyPlannersList(PageRequestDTO pageRequestDTO, Long uid);
+
+  PageResultDTO<ResponsePlannersDTO, Planners> getInvitedPlannersList(PageRequestDTO pageRequestDTO, Long uid);
+
+  PageResultDTO<ResponsePlannersDTO, Planners> getCreatedPlannersList(PageRequestDTO pageRequestDTO, Long uid);
+
+  PageResultDTO<ResponsePlannersDTO, Planners> getFavoritePlannersList(PageRequestDTO pageRequestDTO, Long uid);
 
   Long createPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
                       MultipartFile plannersThumbnail, MultipartFile plannersBanner,
@@ -36,6 +42,10 @@ public interface PlannersService {
   Map<String, List<Object>> getPlannersUserByTid(Long tid);
 
   Long inviteUser(Long uid, Long tid, String email);
+
+  Long acceptInvitation(Long uid, Long tid);
+
+  Long declineInvitation(Long uid, Long tid);
 
   List<ResponsePlannersDTO> getMyPlanners(Long uid);
 

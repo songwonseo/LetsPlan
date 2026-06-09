@@ -13,7 +13,7 @@ public interface ScheduleService {
   /*플래너즈 안에서 일정 목록 조회*/
   PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, PageRequestDTO pageRequestDTO);
   /*일정 등록*/
-  Long createSchedule(RegisterScheduleDTO registerScheduleDTO, Long uid) throws IOException;
+  Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO) throws IOException;
   ResponseScheduleDTO get(Long sid);
 
   default Schedule dtoToEntity(RegisterScheduleDTO registerScheduleDTO) {

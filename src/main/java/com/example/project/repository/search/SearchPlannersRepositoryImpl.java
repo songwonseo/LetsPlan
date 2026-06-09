@@ -1,16 +1,19 @@
 package com.example.project.repository.search;
 
+import com.example.project.entity.InvitationStatus;
 import com.example.project.entity.Planners;
 import com.example.project.entity.PlannersStatus;
+import com.example.project.entity.QFavorite;
 import com.example.project.entity.QPlanners;
+import com.example.project.entity.QPlannersInvitation;
 import com.example.project.entity.QPlannersUser;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.PathBuilder;
-import com.querydsl.jpa.JPQLQuery;
 import com.querydsl.jpa.JPAExpressions;
+import com.querydsl.jpa.JPQLQuery;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -24,104 +27,54 @@ import java.util.List;
 @Log4j2
 public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport implements SearchPlannersRepository {
 
+  private enum PlannersSearchScope {
+    PUBLIC, JOINED, INVITED, CREATED, FAVORITE
+  }
+
   public SearchPlannersRepositoryImpl() {
     super(Planners.class);
   }
 
   @Override
-  public Page<Planners> searchAllPage(String keyword, String location, String category, Pageable pageable) {
-    // 1) 도메인을 확보
-    QPlanners qPlanners = QPlanners.planners;
-    QPlannersUser qPlannersUser = QPlannersUser.plannersUser;
-
-    // 2) 도메인을 조인
-    JPQLQuery<Planners> jpqlQuery = from(qPlanners);
-
-    // 3) Tuple 생성: 조인한 객체와 select를 이용해서 필요한 데이터를 tuple로 생성
-    JPQLQuery<Planners> tuple = jpqlQuery.select(qPlanners);
-
-    // 4) 조건절 검색을 위한 검색 객체를 생성
-    BooleanBuilder builder = new BooleanBuilder();
-    BooleanExpression expression = qPlanners.tid.gt(0L); // 기본 검색 조건
-    builder.and(expression); // 필수 검색 조건 지정
-    builder.and(qPlanners.status.eq(PlannersStatus.PUBLIC));
-
-    // 5) 검색 조건 추가
-    if (keyword != null && !keyword.isEmpty()) {
-      BooleanBuilder keywordCondition = new BooleanBuilder();
-      keywordCondition.or(qPlanners.name.containsIgnoreCase(keyword));
-      keywordCondition.or(qPlanners.description.containsIgnoreCase(keyword));
-      builder.and(keywordCondition);
-    }
-
-    if (location != null && !location.isEmpty()) {
-      builder.and(qPlanners.location.containsIgnoreCase(location));
-    }
-
-    if (category != null && !category.isEmpty()) {
-      builder.and(qPlanners.category.containsIgnoreCase(category));
-    }
-
-    // 6) 조인된 tuple에 추가된 조건절 적용
-    tuple.where(builder);
-
-    // 7) 정렬조건 추가
-    Sort sort = pageable.getSort();
-    sort.stream().forEach(order -> {
-      Order direction = order.isAscending() ? Order.ASC : Order.DESC;
-      String property = order.getProperty();
-
-      if ("monthlyJoinCount".equals(property)) {
-        LocalDateTime oneMonthAgo = LocalDateTime.now().minusMonths(1);
-        tuple.orderBy(new OrderSpecifier<>(direction,
-            JPAExpressions.select(qPlannersUser.count())
-                .from(qPlannersUser)
-                .where(qPlannersUser.planners.eq(qPlanners)
-                    .and(qPlannersUser.regDate.goe(oneMonthAgo)))));
-        return;
-      }
-
-      PathBuilder orderByExpression = new PathBuilder(Planners.class, "planners");
-      tuple.orderBy(new OrderSpecifier(direction, orderByExpression.get(property)));
-    });
-
-    // 8) tuple의 데이터를 가져오기 위한 시작 위치 지정(offset 지정)
-    tuple.offset(pageable.getOffset());
-
-    // 8) tuple의 데이터를 가져올 때 개수 지정
-    tuple.limit(pageable.getPageSize());
-
-    // 9) 최종결과를 tuple의 fetch()를 통해서 컬렉션으로 변환
-    List<Planners> result = tuple.fetch();
-
-    // 10) tuple의 검색 결과 개수
-    long count = tuple.fetchCount();
-    log.info("검색 조건 - keyword: " + keyword + ", location: " + location + ", category: " + category);
-    log.info("검색 결과 개수: " + count);
-
-    // 13) Page 객체를 PageImpl 객체로 변환
-    return new PageImpl<Planners>(result, pageable, count);
+  public Page<Planners> searchPage(String keyword, String location, String category, Pageable pageable) {
+    return searchPage(keyword, location, category, null, pageable, PlannersSearchScope.PUBLIC);
   }
 
   @Override
-  public Page<Planners> searchMyPage(String keyword, String location, String category, Pageable pageable) {
-    // 1) 도메인을 확보
+  public Page<Planners> searchMyPlannersPage(String keyword, String location, String category, Long uid, Pageable pageable) {
+    return searchPage(keyword, location, category, uid, pageable, PlannersSearchScope.JOINED);
+  }
+
+  @Override
+  public Page<Planners> searchInvitedPlannersPage(String keyword, String location, String category, Long uid, Pageable pageable) {
+    return searchPage(keyword, location, category, uid, pageable, PlannersSearchScope.INVITED);
+  }
+
+  @Override
+  public Page<Planners> searchCreatedPlannersPage(String keyword, String location, String category, Long uid, Pageable pageable) {
+    return searchPage(keyword, location, category, uid, pageable, PlannersSearchScope.CREATED);
+  }
+
+  @Override
+  public Page<Planners> searchFavoritePlannersPage(String keyword, String location, String category, Long uid, Pageable pageable) {
+    return searchPage(keyword, location, category, uid, pageable, PlannersSearchScope.FAVORITE);
+  }
+
+  private Page<Planners> searchPage(String keyword, String location, String category, Long uid,
+                                    Pageable pageable, PlannersSearchScope scope) {
     QPlanners qPlanners = QPlanners.planners;
     QPlannersUser qPlannersUser = QPlannersUser.plannersUser;
+    QPlannersInvitation qPlannersInvitation = QPlannersInvitation.plannersInvitation;
+    QFavorite qFavorite = QFavorite.favorite;
 
-    // 2) 도메인을 조인
     JPQLQuery<Planners> jpqlQuery = from(qPlanners);
-
-    // 3) Tuple 생성: 조인한 객체와 select를 이용해서 필요한 데이터를 tuple로 생성
     JPQLQuery<Planners> tuple = jpqlQuery.select(qPlanners);
 
-    // 4) 조건절 검색을 위한 검색 객체를 생성
     BooleanBuilder builder = new BooleanBuilder();
-    BooleanExpression expression = qPlanners.tid.gt(0L); // 기본 검색 조건
-    builder.and(expression); // 필수 검색 조건 지정
-    builder.and(qPlanners.status.eq(PlannersStatus.PUBLIC));
+    BooleanExpression expression = qPlanners.tid.gt(0L);
+    builder.and(expression);
+    applyScope(builder, scope, uid, qPlanners, qPlannersUser, qPlannersInvitation, qFavorite);
 
-    // 5) 검색 조건 추가
     if (keyword != null && !keyword.isEmpty()) {
       BooleanBuilder keywordCondition = new BooleanBuilder();
       keywordCondition.or(qPlanners.name.containsIgnoreCase(keyword));
@@ -137,11 +90,65 @@ public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport impl
       builder.and(qPlanners.category.containsIgnoreCase(category));
     }
 
-    // 6) 조인된 tuple에 추가된 조건절 적용
     tuple.where(builder);
+    applySort(tuple, pageable.getSort(), qPlannersUser, qPlanners);
 
-    // 7) 정렬조건 추가
-    Sort sort = pageable.getSort();
+    long count = tuple.fetchCount();
+    tuple.offset(pageable.getOffset());
+    tuple.limit(pageable.getPageSize());
+    List<Planners> result = tuple.fetch();
+
+    log.info("planners search scope: " + scope + ", keyword: " + keyword
+        + ", location: " + location + ", category: " + category + ", count: " + count);
+
+    return new PageImpl<>(result, pageable, count);
+  }
+
+  private void applyScope(BooleanBuilder builder, PlannersSearchScope scope, Long uid,
+                          QPlanners qPlanners, QPlannersUser qPlannersUser,
+                          QPlannersInvitation qPlannersInvitation, QFavorite qFavorite) {
+    if (scope == PlannersSearchScope.PUBLIC) {
+      builder.and(qPlanners.status.eq(PlannersStatus.PUBLIC));
+      return;
+    }
+
+    if (uid == null) {
+      builder.and(qPlanners.tid.lt(0L));
+      return;
+    }
+
+    if (scope == PlannersSearchScope.JOINED) {
+      builder.and(JPAExpressions.selectOne()
+          .from(qPlannersUser)
+          .where(qPlannersUser.planners.eq(qPlanners)
+              .and(qPlannersUser.user.uid.eq(uid)))
+          .exists());
+      return;
+    }
+
+    if (scope == PlannersSearchScope.INVITED) {
+      builder.and(JPAExpressions.selectOne()
+          .from(qPlannersInvitation)
+          .where(qPlannersInvitation.planners.eq(qPlanners)
+              .and(qPlannersInvitation.invitee.uid.eq(uid))
+              .and(qPlannersInvitation.status.eq(InvitationStatus.PENDING)))
+          .exists());
+      return;
+    }
+
+    if (scope == PlannersSearchScope.FAVORITE) {
+      builder.and(JPAExpressions.selectOne()
+          .from(qFavorite)
+          .where(qFavorite.user.uid.eq(uid)
+              .and(qFavorite.planners.eq(qPlanners)))
+          .exists());
+      return;
+    }
+
+    builder.and(qPlanners.owner.uid.eq(uid));
+  }
+
+  private void applySort(JPQLQuery<Planners> tuple, Sort sort, QPlannersUser qPlannersUser, QPlanners qPlanners) {
     sort.stream().forEach(order -> {
       Order direction = order.isAscending() ? Order.ASC : Order.DESC;
       String property = order.getProperty();
@@ -159,22 +166,5 @@ public class SearchPlannersRepositoryImpl extends QuerydslRepositorySupport impl
       PathBuilder orderByExpression = new PathBuilder(Planners.class, "planners");
       tuple.orderBy(new OrderSpecifier(direction, orderByExpression.get(property)));
     });
-
-    // 8) tuple의 데이터를 가져오기 위한 시작 위치 지정(offset 지정)
-    tuple.offset(pageable.getOffset());
-
-    // 8) tuple의 데이터를 가져올 때 개수 지정
-    tuple.limit(pageable.getPageSize());
-
-    // 9) 최종결과를 tuple의 fetch()를 통해서 컬렉션으로 변환
-    List<Planners> result = tuple.fetch();
-
-    // 10) tuple의 검색 결과 개수
-    long count = tuple.fetchCount();
-    log.info("검색 조건 - keyword: " + keyword + ", location: " + location + ", category: " + category);
-    log.info("검색 결과 개수: " + count);
-
-    // 13) Page 객체를 PageImpl 객체로 변환
-    return new PageImpl<Planners>(result, pageable, count);
   }
 }

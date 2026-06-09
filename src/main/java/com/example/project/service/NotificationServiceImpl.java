@@ -19,8 +19,8 @@ public class NotificationServiceImpl implements NotificationService {
   }
 
   @Override
-  public int getUnreadNotificationsCount(Long uid) {
-    return notificationRepository.findUnreadNotificationsCount(uid);
+  public int getNotificationsCount(Long uid) {
+    return notificationRepository.findNotificationsCount(uid);
   }
 
   @Override

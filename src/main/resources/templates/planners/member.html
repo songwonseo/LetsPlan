@@ -1,21 +1,47 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-  <meta charset="UTF-8">
-  <meta name="_csrf" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:content="${_csrf.headerName}">
-  <title>플래너즈 :: 멤버 보기</title>
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
-  <link rel="stylesheet" th:href="@{/css/header.css}">
-</head>
-<body>
-<div th:replace="~{layout/header}"></div>
-<th:block>
-  <main>
-    <div th:replace="~{layout/plannersTap}"></div>
-    멤버 보기 페이지
-  </main></th:block>
-<script th:src="@{/js/header.js}"></script>
-</body>
+<!doctype html>
+<html
+  lang="ko"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <title>플래너즈 :: 멤버 보기</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
+  </head>
+  <body>
+    <div th:replace="~{layout/header}"></div>
+    <th:block>
+      <main class="detail-main">
+        <div class="detail-shell">
+          <div th:replace="~{layout/plannersTap2}"></div>
+          <article class="detail-card">나중에 멤버 목록 출력하기</article>
+        </div>
+
+        <footer class="detail-footer">
+          <a th:href="@{/planners/list}">플래너즈 목록으로 돌아가기</a>
+        </footer>
+      </main>
+
+      <div class="mobile-action-bar">
+        <button type="button" class="mobile-share-btn" onclick="sharePlanner()">
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >ios_share</span
+          >
+          공유하기
+        </button>
+      </div>
+    </th:block>
+    <script th:src="@{/js/header.js}"></script>
+    <script th:src="@{/js/plannersTap.js}"></script>
+    <div th:replace="~{layout/footer}"></div>
+  </body>
 </html>

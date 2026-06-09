@@ -1,105 +1,237 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-  <meta charset="UTF-8">
-  <meta name="_csrf" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:content="${_csrf.headerName}">
-  <title>플래너즈 :: 메인페이지</title>
-  <link rel="stylesheet" th:href="@{/css/header.css}">
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
-  <!-- <link rel="icon" href="/favicon.ico" />-->
-</head>
-<body>
-<div th:replace="~{layout/header}"></div>
-<th:block>
-<main>
-  <div th:replace="~{layout/plannersTap}"></div>
-  <style>
-      [style^=background]{background:center/cover no-repeat url('/img/banner.png');}
-      /*초기화*/
-      article{margin:20px auto;}
-      article.p_info,
-      article.p_owner>fieldset,
-      article.p_participants>fieldset{
-          padding:20px 30px;border-radius:15px;
-          background:#fff;box-shadow:0 5px 9px rgba(80,80,80,.3), 0 -2px 3px rgba(100,100,100,.1);
-      }
+<!doctype html>
+<html
+  lang="ko"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <title>플래너즈 :: 메인페이지</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <!-- <link rel="icon" href="/favicon.ico" />-->
+  </head>
+  <body>
+    <div th:replace="~{layout/header}"></div>
+    <th:block>
+      <main>
+        <div th:replace="~{layout/plannersTap2}"></div>
+        <style>
+          [style^="background"] {
+            background: center/cover no-repeat url("/img/banner.png");
+          }
+          /*초기화*/
+          article {
+            margin: 20px auto;
+          }
+          article.p_info,
+          article.p_owner > fieldset,
+          article.p_participants > fieldset {
+            padding: 20px 30px;
+            border-radius: 15px;
+            background: #fff;
+            box-shadow:
+              0 5px 9px rgba(80, 80, 80, 0.3),
+              0 -2px 3px rgba(100, 100, 100, 0.1);
+          }
 
-      /*요약 정보*/
-      .p_info{min-height:260px;max-height:260px;clear:both;width:80%;
-          display:flex;justify-content:center;align-items:center;}
-      .p_info>figure{flex:0 1 25%;min-height:200px;}
-      .p_info>div{display:flex;flex-wrap:wrap;flex:1 1 100px;
-          min-height: 180px;max-height: 180px; padding-inline:20px;}
+          /*요약 정보*/
+          .p_info {
+            min-height: 260px;
+            max-height: 260px;
+            clear: both;
+            width: 80%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          }
+          .p_info > figure {
+            flex: 0 1 25%;
+            min-height: 200px;
+          }
+          .p_info > div {
+            display: flex;
+            flex-wrap: wrap;
+            flex: 1 1 100px;
+            min-height: 180px;
+            max-height: 180px;
+            padding-inline: 20px;
+          }
 
-      .p_info>div>h2{width:100%; overflow-y:hidden;white-space:nowrap;text-overflow:ellipsis; margin-left: 10px;}
-      .p_info>div>span{width:100%;line-height:160%;
-          overflow-y:auto;white-space:pre-wrap;text-overflow:ellipsis;
-          min-height:30px;max-height:80px; margin-left: 10px;}
-      .p_info>div>p{width:40%;margin-right:3%; margin-top: 40px; margin-left: 10px;}
-      .p_info>div>p:nth-of-type(1):hover>span{color:var(--main-color); cursor: pointer;}
-      .p_info>div>p>span{font-size:1.2rem;color:#555;}
-      .p_info>div>p>span.material-symbols-outlined{margin-right:4%;}
-      .p_info>div>p:nth-of-type(1)>span:nth-of-type(2):after{content:"명";}
-      .p_info>div>p:nth-of-type(2)>span:nth-of-type(2):after{content:" 개설";}
+          .p_info > div > h2 {
+            width: 100%;
+            overflow-y: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            margin-left: 10px;
+          }
+          .p_info > div > span {
+            width: 100%;
+            line-height: 160%;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            text-overflow: ellipsis;
+            min-height: 30px;
+            max-height: 80px;
+            margin-left: 10px;
+          }
+          .p_info > div > p {
+            width: 40%;
+            margin-right: 3%;
+            margin-top: 40px;
+            margin-left: 10px;
+          }
+          .p_info > div > p:nth-of-type(1):hover > span {
+            color: var(--main-color);
+            cursor: pointer;
+          }
+          .p_info > div > p > span {
+            font-size: 1.2rem;
+            color: #555;
+          }
+          .p_info > div > p > span.material-symbols-outlined {
+            margin-right: 4%;
+          }
+          .p_info > div > p:nth-of-type(1) > span:nth-of-type(2):after {
+            content: "명";
+          }
+          .p_info > div > p:nth-of-type(2) > span:nth-of-type(2):after {
+            content: " 개설";
+          }
 
-      article>fieldset{border:none;}
-      article>fieldset>legend{font-size: 1.2rem; font-weight: bold;}
+          article > fieldset {
+            border: none;
+          }
+          article > fieldset > legend {
+            font-size: 1.2rem;
+            font-weight: bold;
+          }
 
-      .p_owner>fieldset,.p_participants>fieldset>ul>li>span{font-size:1.2em;font-weight:bold;}
+          .p_owner > fieldset,
+          .p_participants > fieldset > ul > li > span {
+            font-size: 1.2em;
+            font-weight: bold;
+          }
 
-      /*주인장*/
-      .p_owner{width:15%;float: left;margin-left: 10vw;}
-      .p_owner>fieldset{display: flex;justify-content: start; align-items: center; flex-direction: column;}
-      .p_owner>fieldset>div{background:cover/center no-repeat url();
-          min-width: 80px;height:80px;border-radius: 50%;margin: 10px;}
-      .p_owner>fieldset>span{font-size: 1.5rem;}
+          /*주인장*/
+          .p_owner {
+            width: 15%;
+            float: left;
+            margin-left: 10vw;
+          }
+          .p_owner > fieldset {
+            display: flex;
+            justify-content: start;
+            align-items: center;
+            flex-direction: column;
+          }
+          .p_owner > fieldset > div {
+            background: cover/center no-repeat url();
+            min-width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 10px;
+          }
+          .p_owner > fieldset > span {
+            font-size: 1.5rem;
+          }
 
-      /*그룹원들*/
-      .p_participants{width:60%;float: right;margin-right: 10vw;}
-      .p_participants>fieldset{min-height: 250px;}
-      .p_participants>fieldset>ul{display: flex;justify-content: center;align-items: center;
-          flex-wrap: wrap; min-height: 200px; height: 100%;}
-      .p_participants>fieldset>ul>li{display: flex;justify-content: center;align-items: center;
-        flex-direction: column;margin-inline: 10px;}
-      .p_participants>fieldset>ul>li>div{background:cover/center no-repeat url();
-          min-width: 50px;height:50px;
-          border-radius: 50%;}
-      .p_participants>fieldset>ul>li>span{margin-block: 10px;}
-  </style>
-  <article class="p_info">
-    <figure th:style="'background-image:url('+${plannersDTO.PlannersThumbnail}+')'"></figure>
-    <div>
-      <h2 th:title="${plannersDTO.name}">[[${plannersDTO.name}]]</h2>
-      <span th:title="${plannersDTO.description}">[[${plannersDTO.description}]]</span>
-      <p onclick="goPage('플래너')"><span class="material-symbols-outlined">groups</span><span>[[${plannersDTO.population}]]</span></p>
-      <p><span class="material-symbols-outlined">date_range</span><span>[[${#temporals.format(plannersDTO.regDate, 'yyyy.MM.dd')}]]</span></p>
-    </div>
-  </article>
-  <article class="p_owner">
-    <fieldset>
-      <legend>플래너즈 운영자</legend>
-      <div th:style="'background-image:url('+${memberList['owner'][2]}+')'"></div><span>[[${memberList['owner'][1]}]]</span>
-    </fieldset>
-  </article>
-  <article class="p_participants">
-    <fieldset>
-      <legend>플래너즈 ([[${memberList['members'].size()}]]명)</legend>
-      <ul sec:authorize="isAnonymous()">
-        <li sec:authorize="isAnonymous()">로그인한 회원만 확인이 가능합니다</li></ul>
-      <ul sec:authorize="isAuthenticated()">
-        <li th:if="${memberList['members'].size()==0}">현재 가입한 회원이 없습니다</li>
-        <li th:each="a_member : ${memberList['members']}">
-          <div th:style="'background-image:url('+${a_member[2]}+')'"></div><span>[[${a_member[1]}]]</span>
-        </li>
-      </ul>
-    </fieldset>
-  </article>
-</main>
-<footer></footer>
-</th:block>
-<div th:replace="~{layout/modal}"></div>
-<script th:src="@{/js/header.js}"></script>
-</body>
+          /*그룹원들*/
+          .p_participants {
+            width: 60%;
+            float: right;
+            margin-right: 10vw;
+          }
+          .p_participants > fieldset {
+            min-height: 250px;
+          }
+          .p_participants > fieldset > ul {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            min-height: 200px;
+            height: 100%;
+          }
+          .p_participants > fieldset > ul > li {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin-inline: 10px;
+          }
+          .p_participants > fieldset > ul > li > div {
+            background: cover/center no-repeat url();
+            min-width: 50px;
+            height: 50px;
+            border-radius: 50%;
+          }
+          .p_participants > fieldset > ul > li > span {
+            margin-block: 10px;
+          }
+        </style>
+        <article class="p_info">
+          <figure
+            th:style="'background-image:url('+${plannersDTO.PlannersThumbnail}+')'"
+          ></figure>
+          <div>
+            <h2 th:title="${plannersDTO.name}">[[${plannersDTO.name}]]</h2>
+            <span th:title="${plannersDTO.description}"
+              >[[${plannersDTO.description}]]</span
+            >
+            <p onclick="goPage('플래너')">
+              <span class="material-symbols-outlined">groups</span
+              ><span>[[${plannersDTO.population}]]</span>
+            </p>
+            <p>
+              <span class="material-symbols-outlined">date_range</span
+              ><span
+                >[[${#temporals.format(plannersDTO.regDate,
+                'yyyy.MM.dd')}]]</span
+              >
+            </p>
+          </div>
+        </article>
+        <article class="p_owner">
+          <fieldset>
+            <legend>플래너즈 운영자</legend>
+            <div
+              th:style="'background-image:url('+${memberList['owner'][2]}+')'"
+            ></div>
+            <span>[[${memberList['owner'][1]}]]</span>
+          </fieldset>
+        </article>
+        <article class="p_participants">
+          <fieldset>
+            <legend>플래너즈 ([[${memberList['members'].size()}]]명)</legend>
+            <ul sec:authorize="isAnonymous()">
+              <li sec:authorize="isAnonymous()">
+                로그인한 회원만 확인이 가능합니다
+              </li>
+            </ul>
+            <ul sec:authorize="isAuthenticated()">
+              <li th:if="${memberList['members'].size()==0}">
+                현재 가입한 회원이 없습니다
+              </li>
+              <li th:each="a_member : ${memberList['members']}">
+                <div
+                  th:style="'background-image:url('+${a_member[2]}+')'"
+                ></div>
+                <span>[[${a_member[1]}]]</span>
+              </li>
+            </ul>
+          </fieldset>
+        </article>
+      </main>
+      <footer></footer>
+    </th:block>
+    <script th:src="@{/js/header.js}"></script>
+    <div th:replace="~{layout/footer}"></div>
+  </body>
 </html>
