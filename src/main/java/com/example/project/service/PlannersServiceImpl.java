@@ -334,7 +334,7 @@ public class PlannersServiceImpl implements PlannersService {
   @Transactional
   public Long acceptInvitation(Long uid, Long tid) {
     Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid, InvitationStatus.PENDING);
-    if (!temp.isEmpty()) {
+    if (temp.isPresent()) {
       PlannersInvitation invitation = temp.get();
       Planners planners = invitation.getPlanners();
       User invitee = invitation.getInvitee();
@@ -364,7 +364,7 @@ public class PlannersServiceImpl implements PlannersService {
   @Transactional
   public Long declineInvitation(Long uid, Long tid) {
     Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid, InvitationStatus.PENDING);
-    if (!temp.isEmpty()) {
+    if (temp.isPresent()) {
       PlannersInvitation invitation = temp.get();
       plannersInvitationRepository.delete(invitation);
       return 1L;
@@ -380,5 +380,10 @@ public class PlannersServiceImpl implements PlannersService {
       responsePlannersDTO.setFavorite(favoriteRepository.existsByUidAndTid(uid, responsePlannersDTO.getTid()));
     });
     return dto;
+  }
+
+  @Override
+  public boolean isMember(Long tid, Long uid) {
+    return plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, uid);
   }
 }

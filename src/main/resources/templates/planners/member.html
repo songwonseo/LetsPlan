@@ -16,19 +16,66 @@
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <style>
+      .title {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .member-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-top: 0px;
+        width: 100%;
+        text-align: center;
+        height: fit-content;
+      }
+
+      .member-list {
+        margin-top: 30px;
+      }
+    </style>
   </head>
   <body>
     <div th:replace="~{layout/header}"></div>
     <th:block>
       <main class="detail-main">
         <div class="detail-shell">
-          <div th:replace="~{layout/plannersTap2}"></div>
-          <article class="detail-card">나중에 멤버 목록 출력하기</article>
-        </div>
+          <div th:replace="~{layout/plannersTap}"></div>
+          <article class="detail-card">
+            <p sec:authorize="isAnonymous()" class="empty-message">
+              플래너즈에 가입한 회원만 확인 가능함 ㅇㅇ
+            </p>
 
-        <footer class="detail-footer">
-          <a th:href="@{/planners/list}">플래너즈 목록으로 돌아가기</a>
-        </footer>
+            <p th:if="${!isMember}" class="empty-message">
+              플래너즈에 가입한 회원만 확인 가능함 ㅇㅇ
+            </p>
+            <section
+              class="info-section"
+              sec:authorize="isAuthenticated()"
+              th:if="${isMember}"
+            >
+              <div class="title">
+                <h2 class="member-title">플래너 목록</h2>
+              </div>
+              <ul class="member-list">
+                <li
+                  class="member-card"
+                  th:each="a_member : ${memberList['members']}"
+                >
+                  <img
+                    class="member-avatar"
+                    th:src="${a_member[2] != null && a_member[2] != '' ? a_member[2] : '/img/profile.png'}"
+                    alt="멤버 프로필"
+                  />
+                  <div class="member-info">
+                    <span class="name" th:text="${a_member[1]}">멤버 이름</span>
+                    <span class="role">플래너</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </article>
+        </div>
       </main>
 
       <div class="mobile-action-bar">
@@ -40,6 +87,11 @@
         </button>
       </div>
     </th:block>
+    <script th:inline="javascript">
+      window.onload = () => {
+        initPage();
+      };
+    </script>
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>
     <div th:replace="~{layout/footer}"></div>

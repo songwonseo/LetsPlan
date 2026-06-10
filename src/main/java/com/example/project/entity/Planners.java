@@ -11,7 +11,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = {"owner"})
 public class Planners extends BasicEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -68,6 +68,10 @@ public class Planners extends BasicEntity {
   @OneToMany(mappedBy = "planners", cascade = CascadeType.ALL, orphanRemoval = true)
   @Builder.Default
   private List<PlannersInvitation> plannersInvitations = new ArrayList<>();
+
+  @OneToMany(mappedBy = "planners", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<Favorite> favorites = new ArrayList<>();
 
   public void increasePopulation() {
     this.population++;

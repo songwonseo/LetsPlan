@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <title>마이페이지</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
-    <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <link rel="stylesheet" th:href="@{/css/mypage.css}" />
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
@@ -24,46 +23,38 @@
           <div class="page-path">마이페이지 &gt; 계정 관리</div>
 
           <section class="profile-section">
-            <img
-              class="profile-img"
-              th:src="@{${user.profileImg}}"
-              alt="프로필 이미지"
-            />
+            <div class="profile-top">
+              <img th:src="${user.profileImg}" class="profile-img" />
 
-            <div class="profile-info">
-              <h2 th:text="${user.name}"></h2>
-              <p th:text="${user.email}">@naver.com</p>
+              <div class="profile-info">
+                <h2 th:text="${user.name}"></h2>
+                <p th:text="${user.email}"></p>
+              </div>
             </div>
           </section>
 
-          <section class="edit-section">
-            <h3>정보수정</h3>
+          <div class="info-section">
+            <h3>내 정보</h3>
 
-            <form th:action="@{/user/modify}" method="post">
-              <input type="hidden" name="uid" th:value="${user.uid}" />
+            <div class="edit-row">
+              <label>이메일</label>
+              <input type="text" th:value="${user.email}" readonly />
+            </div>
 
-              <div class="edit-row">
-                <label>이메일</label>
-                <input type="text" th:value="${user.email}" readonly />
-              </div>
+            <div class="edit-row">
+              <label>이름</label>
+              <input type="text" th:value="${user.name}" readonly />
+            </div>
 
-              <div class="edit-row">
-                <label>이름</label>
-                <input type="text" th:value="${user.name}" readonly />
-              </div>
+            <div class="edit-row">
+              <label>비밀번호</label>
+              <input type="password" value="******" readonly />
 
-              <div class="edit-row">
-                <label>비밀번호</label>
-                <input type="password" value="******" readonly />
-              </div>
-
-              <div class="edit-row">
-                <a th:href="@{/user/modify}">
-                  <button type="button">변경</button>
-                </a>
-              </div>
-            </form>
-          </section>
+              <a th:href="@{/user/modify}">
+                <button type="button">변경</button>
+              </a>
+            </div>
+          </div>
 
           <section class="social-section plan-social-section">
             <h3>플래너즈 관리</h3>
@@ -215,6 +206,5 @@
       }
     </script>
     <script th:src="@{/js/header.js}"></script>
-    <div th:replace="~{layout/footer}"></div>
   </body>
 </html>

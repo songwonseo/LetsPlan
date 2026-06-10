@@ -23,13 +23,9 @@
     <th:block>
       <main class="detail-main">
         <div class="detail-shell">
-          <div th:replace="~{layout/plannersTap2}"></div>
+          <div th:replace="~{layout/plannersTap}"></div>
           <article class="detail-card">나중에 리뷰 출력하기</article>
         </div>
-
-        <footer class="detail-footer">
-          <a th:href="@{/planners/list}">플래너즈 목록으로 돌아가기</a>
-        </footer>
       </main>
 
       <div class="mobile-action-bar">
@@ -41,6 +37,11 @@
         </button>
       </div>
     </th:block>
+    <script th:inline="javascript">
+      window.onload = () => {
+        initPage();
+      };
+    </script>
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>
     <div th:replace="~{layout/footer}"></div>

@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = {"planners", "user"})
 public class PlannersUser extends BasicEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

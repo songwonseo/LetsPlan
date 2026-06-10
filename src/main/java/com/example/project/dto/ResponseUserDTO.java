@@ -11,5 +11,6 @@ public class ResponseUserDTO {
   private Long uid;
   private String email;
   private String name;
+  private String password;
   private String profileImg;
 }

@@ -1,146 +1,27 @@
-<style th:inline="css">
-  :root {
-    --main-color: #005cff;
-  }
+<nav class="detail-tabs" aria-label="플래너즈 상세 메뉴">
+  <button type="button" class="detail" onclick="goPage(0)">세부정보</button>
+  <button type="button" class="member" onclick="goPage(1)">플래너</button>
+  <button type="button" class="schedule" onclick="goPage(2)">일정</button>
+  <button type="button" class="review" onclick="goPage(3)">리뷰</button>
+  <button
+    type="button"
+    class="admin"
+    sec:authorize="isAuthenticated()"
+    th:if="${#authentication.principal.email == plannersDTO.adminEmail}"
+    data-admin-tab
+    onclick="goPage(4)"
+  >
+    관리자
+  </button>
 
-  main,
-  main * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    list-style: none;
-  }
-
-  .banner {
-    width: 100vw;
-    min-height: 180px;
-    display: flex;
-    align-items: end;
-  }
-
-  .banner > .pls_bar {
-    width: 100%;
-    display: flex;
-    align-items: end;
-    padding-bottom: 1%;
-    background: rgba(0, 0, 0, 0.5);
-  }
-
-  /*해당 페이지에서만*/
-  .heart-btn {
-    position: initial;
-    width: 80px;
-    height: 42px;
-  }
-
-  .pls_bar > a {
-    text-decoration: none;
-    font-weight: bold;
-    color: white;
-  }
-
-  .pls_bar > a:nth-of-type(1),
-  p {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .pls_bar > a:nth-of-type(1) {
-    flex: 1 0 40%;
-    font-size: 3em;
-    padding-inline: 8% 1%;
-  }
-
-  .pls_bar > p {
-    flex: 1 1 100%;
-    font-weight: normal;
-    border-left: 5px solid #fff;
-    padding-left: 2%;
-    color: white;
-  }
-
-  .pls_bar > .like-btn {
-    flex: 0;
-    font-size: 2.5rem;
-  }
-
-  .pls_bar > .like-btn:hover {
-    color: #fff;
-  }
-
-  .pls_bar > .heart_plus {
-    color: pink;
-  }
-
-  .pls_bar > .heart_check {
-    color: crimson;
-  }
-
-  .pls_bar > .like-btn:active {
-    transform: scale(1.5);
-  }
-
-  .pls_bar > a:nth-of-type(2) {
-    margin-inline: 2% 10%;
-    flex: 0;
-  }
-
-  menu {
-    display: flex;
-    justify-content: space-around;
-    width: 80vw;
-    margin: 18px auto;
-    border-radius: 10px;
-    overflow: hidden;
-    font-size: 1.2rem;
-    letter-spacing: 2px;
-    text-align: center;
-    box-shadow: 0 0 18px rgba(180, 180, 220, 1);
-    background: #fff;
-  }
-
-  menu > li {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 25%;
-    padding-block: 15px;
-  }
-
-  menu > li.sel {
-    background: var(--main-color);
-    color: #fff;
-  }
-
-  menu > li:not(.sel):hover {
-    transform: translateY(-1px);
-    color: var(--main-color);
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  main {
-    margin-bottom: 30vh;
-    height: 100vh;
-    background:
-      linear-gradient(0deg, #fff 0%, transparent 80%),
-      top left/cover no-repeat url([[${plannersDTO.PlannersBanner}]]);
-  }
-</style>
-<div class="banner">
-  <h4 class="pls_bar">
-    <a th:href="@{/planners(tid=${plannersDTO.tid})}"
-      >[[${plannersDTO.name}]]</a
-    >
-    <p>[[${plannersDTO.description}]]</p>
-    <!--로그인 한 사용자-->
+  <div class="tab-actions">
     <button
       sec:authorize="isAuthenticated()"
       type="button"
       th:onclick="|event.stopPropagation(); favorite(${plannersDTO.tid})|"
-      class="heart-btn"
+      class="heart-btn detail-favorite-btn"
       th:classappend="${active}"
+      aria-label="찜하기"
     >
       <svg viewBox="0 0 24 24" class="heart-icon" aria-hidden="true">
         <path
@@ -148,12 +29,12 @@
         />
       </svg>
     </button>
-    <!--로그인 하지 않은 사용자-->
     <button
       sec:authorize="isAnonymous()"
       type="button"
       th:onclick="|event.stopPropagation(); tologin(${plannersDTO.tid})|"
-      class="heart-btn"
+      class="heart-btn detail-favorite-btn"
+      aria-label="찜하기"
     >
       <svg viewBox="0 0 24 24" class="heart-icon" aria-hidden="true">
         <path
@@ -164,80 +45,19 @@
     <a th:href="@{/planners/join(tid=${plannersDTO.tid})}" class="create-btn"
       >가입하기</a
     >
-  </h4>
-</div>
-<menu id="tap"></menu>
-<script th:inline="javascript">
-  const loginUser = /*[[${#authentication.principal}]]*/ "loginUser";
-  const adminEmail = /*[[${plannersDTO.adminEmail}]]*/ "adminEmail";
-
-  const menu = ["세부정보", "플래너", "일정", "리뷰"];
-  const menu_dir = ["", "/member", "/schedule", "/review"];
-
-  const inmenu_tag = '<li onclick="goPage(this.innerHTML)">|</li>';
-
-  function initMenu() {
-    // 메뉴 생성
-    tap.innerHTML = inmenu_tag.replace(
-      "|",
-      menu.join(inmenu_tag.split("|").reverse().join("")),
-    );
-
-    // 관리자 메뉴 추가
-    if (loginUser.email === adminEmail) {
-      tap.innerHTML += "<li onclick=\"goPage('/admin')\">관리자</li>";
-    }
-
-    // 기존 sel 제거
-    [...tap.children].forEach((li) => li.classList.remove("sel"));
-
-    const path = location.pathname;
-
-    // 관리자 페이지
-    if (path.includes("/admin")) {
-      tap.children[tap.children.length - 1].classList.add("sel");
-      return;
-    }
-
-    if (
-      !path.includes("/member") &&
-      !path.includes("/schedule") &&
-      !path.includes("/review")
-    ) {
-      tap.children[0].classList.add("sel");
-      return;
-    }
-
-    // 나머지 메뉴
-    for (let i = 1; i < menu_dir.length; i++) {
-      if (path.includes(menu_dir[i])) {
-        tap.children[i].classList.add("sel");
-        break;
-      }
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", initMenu);
-
-  // 메뉴 클릭 시 페이지 이동
-  function goPage(mtext) {
-    if (mtext === "/admin") {
-      location.href = location.origin + "/planners/admin" + location.search;
-      return;
-    }
-
-    const idx = menu.indexOf(mtext);
-
-    if (idx !== -1) {
-      location.href =
-        location.origin + "/planners" + menu_dir[idx] + location.search;
-    }
-  }
-
-  //비회원 찜하기 클릭시 로그인 유도
-  function tologin(tid) {
-    if (confirm("찜하기는 로그인이 필요합니다.\n로그인하시겠나이까?"))
-      location.href =
-        location.origin + "/user/login?redirect=/planners?tid=" + tid;
-  }
-</script>
+    <button
+      type="button"
+      class="back-btn"
+      th:attr="
+        data-page=${pageRequestDTO.page},
+        data-keyword=${pageRequestDTO.keyword},
+        data-location=${pageRequestDTO.location},
+        data-category=${pageRequestDTO.category},
+        data-sort=${pageRequestDTO.sort}"
+      onclick="goPlannersList(this)"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true"></span>
+      목록으로
+    </button>
+  </div>
+</nav>

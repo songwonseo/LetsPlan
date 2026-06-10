@@ -24,7 +24,7 @@
 
     <main class="detail-main">
       <div class="detail-shell">
-        <div th:replace="~{layout/plannersTap2}"></div>
+        <div th:replace="~{layout/plannersTap}"></div>
         <article class="detail-card">
           <section
             class="detail-hero"
@@ -137,22 +137,36 @@
                   >0</span
                 >
               </h2>
+              <a
+                th:href="@{/planners/member?(tid=${plannersDTO.tid})}"
+                class="section-more"
+                >더보기 <span aria-hidden="true"></span
+              ></a>
             </div>
 
             <p sec:authorize="isAnonymous()" class="empty-message">
-              로그인한 회원만 확인이 가능합니다.
+              플래너즈에 가입한 회원만 확인 가능함 ㅇㅇ
             </p>
 
-            <ul sec:authorize="isAuthenticated()" class="member-list">
-              <li
+            <p th:if="${!isMember}" class="empty-message">
+              플래너즈에 가입한 회원만 확인 가능함 ㅇㅇ
+            </p>
+
+            <ul
+              sec:authorize="isAuthenticated()"
+              th:if="${isMember}"
+              class="member-list"
+            >
+              <p
                 th:if="${#lists.isEmpty(memberList['members'])}"
-                class="empty-message"
+                class="empty-message no-member"
               >
                 현재 가입한 회원이 없습니다.
-              </li>
+              </p>
               <li
                 class="member-card"
-                th:each="a_member : ${memberList['members']}"
+                th:each="a_member, stat : ${memberList['members']}"
+                th:if="${stat.index < 6}"
               >
                 <img
                   class="member-avatar"
@@ -168,10 +182,6 @@
           </section>
         </article>
       </div>
-
-      <footer class="detail-footer">
-        <a th:href="@{/planners/list}">플래너즈 목록으로 돌아가기</a>
-      </footer>
     </main>
 
     <div class="mobile-action-bar">
@@ -182,6 +192,11 @@
         공유하기
       </button>
     </div>
+    <script th:inline="javascript">
+      window.onload = () => {
+        initPage();
+      };
+    </script>
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>
     <div th:replace="~{layout/footer}"></div>

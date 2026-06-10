@@ -88,11 +88,15 @@ public class UserController {
   }
 
   @PostMapping("/modify")
-  public String modify(RegisterUserDTO registerUserDTO, @AuthenticationPrincipal AuthUserDTO user) {
-    if (user != null) {
-      Long result = userService.modifyUser(registerUserDTO);
-    }
+  public String modify(ResponseUserDTO responseUserDTO, 
+  @RequestParam(value = "profileFile", required = false)
+  MultipartFile profileFile,
+  @AuthenticationPrincipal AuthUserDTO user,
+  HttpSession session) {
 
+    System.out.println(profileFile.getOriginalFilename());
+    Long uid = userService.modifyUser(responseUserDTO, profileFile);
+  
     return "redirect:/user/mypage";
   }
 

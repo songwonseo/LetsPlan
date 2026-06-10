@@ -1,0 +1,548 @@
+<!--  <link rel="stylesheet"-->
+<!--        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>-->
+<!--  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>-->
+<!--  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>-->
+<style>
+  .chat-area,
+  .chat-area * {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    box-sizing: border-box;
+  }
+
+  .chat-messages {
+    flex: 1;
+    margin-bottom: 12px;
+    padding: 20px 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fafafa;
+  }
+
+  .chat-input {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-input input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    outline: none;
+  }
+
+  .chat-input input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+
+  .chat-input button {
+    width: 72px;
+    height: 42px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .chat-input button:hover {
+    background: #1d4ed8;
+  }
+</style>
+<style>
+  .chat-area {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    resize: vertical;
+    overflow-y: auto;
+    min-height: 60vh;
+    max-height: 80vh;
+    max-width: 400px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+  }
+
+  .chat-area::-webkit-scrollbar {
+    appearance: none;
+    width: 0;
+  }
+
+  .chat-area .chat-title span:nth-of-type(1) ~ span {
+    color: gray;
+  }
+
+  .chat-area .chat-title span:nth-of-type(1) ~ span:hover {
+    color: black;
+  }
+
+  /*minimize - 클릭시 창 최소화*/
+  .chat-area.minimize {
+    min-height: 80px;
+    max-height: 80px;
+    resize: none;
+  }
+
+  .chat-area.minimize .section-header ~ * {
+    visibility: hidden;
+    min-height: 0;
+    max-height: 0;
+  }
+
+  /*close x클릭시 창 죽이기*/
+  .chat-area.close .chat-input,
+  .chat-area.close .user-chip,
+  .chat-area.close .chat-title span:nth-of-type(1) ~ * {
+    display: none;
+  }
+
+  .chat-area.close {
+    resize: none;
+    outline: 5px solid gray;
+    box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  .chat-area.close > div.section-header > h2 {
+    font-size: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    padding: 5%;
+  }
+
+  .chat-area.close,
+  .chat-area.close .section-header {
+    border-radius: 50%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .chat-area.close .chat-messages {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100vw;
+    height: 10vh;
+    background: transparent;
+    padding-inline: 25px;
+    opacity: 0.8;
+  }
+
+  .chat-area.close .chat-messages:hover {
+    opacity: 1;
+  }
+
+  .chat-area.close .chat-messages::-webkit-scrollbar {
+    appearance: none;
+    width: 0;
+  }
+
+  .chat-area.close .material-symbols-outlined:nth-of-type(1) {
+    font-size: 2rem;
+    line-height: 180%;
+  }
+
+  .chat-area.close:hover {
+    outline: 5px solid #fff;
+    background: cornflowerblue;
+  }
+
+  .chat-area.close .material-symbols-outlined:nth-of-type(1):hover {
+    transform: scale(1.2);
+    background: cornflowerblue;
+    color: #fff;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+
+  .user-chip {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 13px;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .chat-input > button[onclick^="chat"] {
+    background: darkgray;
+  }
+
+  @keyframes chatUp {
+    0% {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /*채팅창 메시지*/
+  .notice,
+  .msg {
+    clear: both;
+    margin-bottom: 5px;
+  }
+
+  .msg > * {
+    margin-block: 5px;
+  }
+
+  /*공통 알림*/
+  .notice {
+    background: rgb(70, 70, 70);
+    line-height: 180%;
+    padding: 2px 10px;
+    border-radius: 20px;
+    color: gainsboro;
+  }
+
+  .notice > mark {
+    background: transparent;
+    color: #fff;
+  }
+
+  .notice > b {
+    color: gold;
+  }
+
+  /*내 메시지*/
+  .msg {
+    animation: 0.3s ease-out 0s 1 normal chatUp;
+  }
+
+  .msg > span {
+    float: right;
+    padding: 5px;
+    border-radius: 20px 20px 0 20px;
+    word-break: break-word;
+    max-width: 80%;
+    box-shadow: 2px 3px 0 dodgerblue;
+    padding: 5px 10px;
+    padding-left: 15px;
+    background: rgb(180, 250, 240);
+  }
+
+  .msg > span > sub {
+    float: right;
+  }
+
+  /*타인 메시지*/
+  .msg > figure {
+    float: left;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .msg > figure > div {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: cornflowerblue;
+  }
+
+  .msg > figure > sup {
+    margin: 0 auto;
+  }
+
+  .msg > figure + span {
+    background: rgb(180, 230, 255);
+  }
+
+  .msg:nth-of-type(2n) > figure + span {
+    background: rgb(200, 240, 255);
+  }
+
+  .msg > figure + span {
+    float: left;
+    border-radius: 0 20px 20px 20px;
+    box-shadow: 2px 2px 3px darkgray;
+    padding-inline: 10px 15px;
+    margin-left: 5px;
+  }
+
+  .close .msg > figure > div {
+    display: none;
+  }
+
+  .close .msg > figure > sup {
+    font-size: 18px;
+    margin: 5px;
+    font-weight: bold;
+    background: skyblue;
+    display: inline-block;
+    width: 80px;
+    padding-inline: 10px;
+    text-align: center;
+  }
+
+  .close .msg:nth-of-type(2n) > figure > sup {
+    background: lightskyblue;
+  }
+
+  .close .msg span {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .close .msg > span {
+    width: 80%;
+    border-radius: 10px;
+  }
+
+  /*날짜 및 신고버튼*/
+  .msg sub {
+    color: gray;
+  }
+
+  .msg figure + span sub {
+    float: left;
+  }
+
+  .msg figure + span sub + u:before {
+    content: "[신고]";
+  }
+
+  .msg sub + u {
+    float: right;
+  }
+
+  .msg sub + u:not(:hover) {
+    text-decoration: none;
+    color: goldenrod;
+  }
+
+  .msg sub + u:hover {
+    color: red;
+  }
+
+  .close .msg > span > sub {
+    display: inline-block;
+    margin-left: 5px;
+  }
+
+  .close .msg > span > sub:before {
+    content: "(";
+  }
+
+  .close .msg > span > sub:after {
+    content: ")";
+  }
+
+  .close .msg span > br,
+  .close .msg u {
+    display: none;
+  }
+
+  @media (max-width: 840px) {
+  }
+</style>
+<div class="chat-area">
+  <div class="section-header" draggable="true">
+    <h2 class="chat-title">
+      <span
+        class="material-symbols-outlined"
+        onclick="
+          event.stopPropagation();
+          if (chatArea.classList.contains('close'))
+            chatArea.classList.remove('close');
+        "
+        >chat</span
+      >
+      채팅
+      <span
+        class="material-symbols-outlined chat-title-button"
+        onclick="toggleClass(document.querySelector('.chat-area'), 'minimize')"
+        >remove</span
+      >
+      <span
+        class="material-symbols-outlined chat-title-button"
+        onclick="
+          toggleClass(document.querySelector('.chat-area'), 'close');
+          chatArea.style.removeProperty('height');
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        "
+        >close_small</span
+      >
+    </h2>
+    <span class="user-chip" th:text="${username}">guest</span>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <!-- 더미 : 디자인용
+    <div class="notice"><b>[알림]</b> <mark>닉네임</mark> 님이 입장하셨습니다</div>
+    <div class="msg"><figure><div></div><sup>이름</sup></figure><span>내용길어길어길어길어<br><sub>날짜</sub><u></u></span></div>
+    <div class="msg"><figure><div></div><sup>이름</sup></figure><span>내용길어길어길어길어길어길어길어내용길어길어길어어내용길어길어길어길어내용길어길어길어길어내용길어길어길어길어<br><sub>날짜</sub><u></u></span></div>
+    <div class="msg"><span>내용길어길어길어길어내용길어길어길어길어내용길어길어길어길어<br><sub>날짜</sub><u></u></span></div>
+     -->
+  </div>
+  <div class="chat-input">
+    <input
+      type="text"
+      id="content"
+      placeholder="메시지 입력"
+      autocomplete="off"
+    />
+    <button type="button" onclick="sendMessage()">전송</button>
+    <button type="button" onclick="chatMessages.innerHTML = ''">클린</button>
+  </div>
+</div>
+<script th:inline="javascript">
+  const MY_USER_ID = Number(
+    /*[[${#authentication.principal == 'anonymousUser'
+    ? 0
+    : #authentication.principal.uid}]]*/ 0,
+  );
+
+  const MY_NAME =
+    /*[[${#authentication.principal == 'anonymousUser'
+    ? 'guest'
+    : #authentication.principal.name}]]*/ "guest";
+
+  let chatArea = document.querySelector(".chat-area");
+  chatArea.style.left = "75vw";
+  chatArea.style.top = "20vh";
+  chatArea.querySelector(".section-header").ondragend = (e) => {
+    e.stopPropagation();
+    chatArea.style.left = e.clientX - 30 + "px";
+    chatArea.style.top = e.clientY - 30 + "px";
+  };
+</script>
+<script th:inline="javascript">
+  let stompClient = null;
+  let connected = false;
+  let cursorQueue = [];
+  let cursorBatchTimer = null;
+
+  //데이터 교환부
+  function connect() {
+    //소켓 연결부
+    const socket = new SockJS("/ws");
+    stompClient = Stomp.over(socket);
+    stompClient.debug = null;
+
+    stompClient.connect({}, function () {
+      connected = true;
+      stompClient.subscribe("/topic/chatroom", function (message) {
+        showMessage(JSON.parse(message.body));
+      });
+
+      if (stompClient && connected) {
+        stompClient.send(
+          "/app/chat.send",
+          {},
+          JSON.stringify({
+            sender: "",
+            content: MY_NAME + "^님이 입장하셨습니다.",
+          }),
+        );
+        //프로필 사진을 변수 등록하려면 이 부분에서 해야 한다 --user_
+      }
+      startCursorBatchSender();
+    });
+  }
+
+  function startCursorBatchSender() {
+    if (cursorBatchTimer) return;
+
+    cursorBatchTimer = setInterval(function () {
+      if (!stompClient || !connected || cursorQueue.length === 0) return;
+
+      const batch = cursorQueue.slice();
+      cursorQueue = [];
+
+      stompClient.send(
+        "/app/cursor.batch",
+        {},
+        JSON.stringify({
+          cursors: batch,
+        }),
+      );
+    }, 50);
+  }
+
+  const contentInput = document.getElementById("content");
+
+  //메시지 보내기 : 채팅창에 나오는 부분은 따로 있음
+  function sendMessage() {
+    const content = contentInput.value.trim();
+    if (!content || !stompClient || !connected) return;
+    stompClient.send(
+      "/app/chat.send",
+      {},
+      JSON.stringify({
+        sender: MY_NAME,
+        content: content,
+        senderId: MY_USER_ID,
+      }),
+    );
+    contentInput.value = "";
+    contentInput.focus();
+  }
+
+  //메시지 채팅창에 표시
+  function showMessage(
+    chat,
+    uid = `${chat.uid}`,
+    uName = `${chat.userMsg.sender}`,
+    mText = `${chat.userMsg.content}`,
+  ) {
+    //true일 경우 알림 메시지 양식, false일 경우 일반 메시지 양식
+    //false인데 가지고 있는 MY_USER_ID(=session)체크해서 메시지 받아온 uid와 같을 경우 자기 말풍선 (관리자 식별시도 사용가능)
+    //*uid는 프로필 사진 식별시에도 쓴다
+    let sendDateTime =
+      "<br><sub>" +
+      new Date().toLocaleTimeString().split(":").slice(0, 2).join(":") +
+      "</sub><u></u>";
+    chatMessages.innerHTML +=
+      (uid == 0
+        ? `<div class="notice"><b>[알림]</b> <mark>${mText.split("^")[0]}</mark> ${mText.split("^")[1]}`
+        : `<div class="msg">` +
+          ((uid == MY_USER_ID
+            ? ``
+            : `<figure><div style="background:center/contain no-repeat url(),turquoise"></div><sup>${uName}</sup></figure>`) +
+            `<span>${mText}${sendDateTime}</span>`)) + `</div>`;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  contentInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  //클래스 토글러 (적용할 태그, 클래스명)
+  function toggleClass(ele, classN) {
+    event.stopPropagation();
+    ele.classList.contains(classN)
+      ? ele.classList.remove(classN)
+      : ele.classList.add(classN);
+  }
+
+  connect();
+</script>

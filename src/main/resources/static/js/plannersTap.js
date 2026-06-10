@@ -1,20 +1,25 @@
-const loginUser = /*[[${#authentication.principal}]]*/ null;
-const adminEmail = /*[[${plannersDTO.adminEmail}]]*/ "";
-
 const menuDir = ["", "/member", "/schedule", "/review", "/admin"];
 
-document.addEventListener("DOMContentLoaded", () => {
-  const adminTab = document.querySelector("[data-admin-tab]");
+function initPage() {
+  const path = window.location.pathname;
+  const detail = document.querySelector(".detail");
+  const member = document.querySelector(".member");
+  const schedule = document.querySelector(".schedule");
+  const review = document.querySelector(".review");
+  const admin = document.querySelector(".admin");
 
-  if (
-    adminTab &&
-    loginUser &&
-    typeof loginUser === "object" &&
-    loginUser.email === adminEmail
-  ) {
-    adminTab.hidden = false;
+  if (path.includes("member")) {
+    member.classList.add("sel");
+  } else if (path.includes("schedule")) {
+    schedule.classList.add("sel");
+  } else if (path.includes("review")) {
+    review.classList.add("sel");
+  } else if (path.includes("admin")) {
+    admin.classList.add("sel");
+  } else {
+    detail.classList.add("sel");
   }
-});
+}
 
 function goPage(midx) {
   location.href =
@@ -28,20 +33,23 @@ function tologin(tid) {
   }
 }
 
-function sharePlanner() {
-  const shareUrl = location.href;
-
-  if (navigator.share) {
-    navigator.share({ title: document.title, url: shareUrl }).catch(() => {});
-    return;
-  }
-
-  if (navigator.clipboard) {
-    navigator.clipboard
-      .writeText(shareUrl)
-      .then(() => alert("링크가 복사되었습니다."));
-    return;
-  }
-
-  prompt("플래너즈 링크", shareUrl);
+function goPlannersList(btn) {
+  const {
+    page = "",
+    keyword = "",
+    location = "",
+    category = "",
+    sort = "",
+  } = btn.dataset;
+  window.location.href =
+    "/planners/list?page=" +
+    page +
+    "&keyword=" +
+    keyword +
+    "&location=" +
+    location +
+    "&category=" +
+    category +
+    "&sort=" +
+    sort;
 }

@@ -100,22 +100,28 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public Long modifyUser(RegisterUserDTO registerUserDTO) {
+  public Long modifyUser(ResponseUserDTO responseUserDTO, MultipartFile profileFile) {
 
-    Optional<User> result = userRepository.findById(registerUserDTO.getUid());
+    Optional<User> result = userRepository.findById(responseUserDTO.getUid());
 
     if (result.isPresent()) {
 
       User user = result.get();
 
       // 이름 수정
-      if (registerUserDTO.getName() != null && !registerUserDTO.getName().isBlank()) {
-        user.changeName(registerUserDTO.getName());
+      if (responseUserDTO.getName() != null && !responseUserDTO.getName().isBlank()) {
+        user.changeName(responseUserDTO.getName());
       }
 
       // 비밀번호 수정
-      if (registerUserDTO.getPassword() != null && !registerUserDTO.getPassword().isBlank()) {
-        user.changePassword(passwordEncoder.encode(registerUserDTO.getPassword()));
+      if (responseUserDTO.getPassword() != null && !responseUserDTO.getPassword().isBlank()) {
+        user.changePassword(passwordEncoder.encode(responseUserDTO.getPassword()));
+      }
+
+      // 프로필 이미지 수정
+      if (profileFile != null && !profileFile.isEmpty()) {
+        String fileName = profileFile.getOriginalFilename();
+        user.changeProfileImg("/upload/" + fileName);
       }
 
       userRepository.save(user);

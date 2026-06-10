@@ -152,10 +152,11 @@ public class PlannersController {
   public String getPlannersDetail(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid,
                                   Model model, PageRequestDTO pageRequestDTO) {
     Long uid = user != null ? user.getUid() : null;
-    return getPlannersDTO(tid, model, "detail", uid);
+    return getPlannersDTO(tid, model, "detail", uid, pageRequestDTO);
   }
 
-  private String getPlannersDTO(Long tid, Model model, String suffix, Long uid) {
+  // 플래너즈 페이지 종합 메서드
+  private String getPlannersDTO(Long tid, Model model, String suffix, Long uid, PageRequestDTO pageRequestDTO) {
     //플래너즈 정보
     ResponsePlannersDTO responsePlannersDTO = plannersService.getPlannersById(tid);
     if (responsePlannersDTO != null) {
@@ -167,6 +168,8 @@ public class PlannersController {
       if (responsePlannersDTO.getPlannersThumbnail().equals("/img/thumbnail.png"))
         responsePlannersDTO.setPlannersThumbnail("/img/empty_thumbnail.png");
       model.addAttribute("plannersDTO", responsePlannersDTO);
+      model.addAttribute("pageRequestDTO", pageRequestDTO);
+      model.addAttribute("isMember", plannersService.isMember(tid, uid));
       model.addAttribute("memberList", plannersService.getPlannersUserByTid(tid));
 //      model.addAttribute("", plannersService.memberList(tid));
       //좋아요 조회
@@ -181,7 +184,7 @@ public class PlannersController {
                              @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
     Long uid = user != null ? user.getUid() : null;
 
-    return getPlannersDTO(tid, model, "member", uid);
+    return getPlannersDTO(tid, model, "member", uid, pageRequestDTO);
   }
 
   @GetMapping("/review")
@@ -192,7 +195,7 @@ public class PlannersController {
     //일정 테이블에서 tid는 planners_id
     //리뷰 테이블(schedule_comment) 테이블에서 sid는 schedule_id
     // ResponsePlannersDTO responsePlannersDTO = plannersService.getPlansByTid(tid);
-    return getPlannersDTO(tid, model, "review", uid);
+    return getPlannersDTO(tid, model, "review", uid, pageRequestDTO);
   }
 
   @GetMapping("/admin")
@@ -200,7 +203,7 @@ public class PlannersController {
                              @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
     Long uid = user != null ? user.getUid() : null;
 
-    return getPlannersDTO(tid, model, "admin", uid);
+    return getPlannersDTO(tid, model, "admin", uid, pageRequestDTO);
   }
 
   @PostMapping("/modify")

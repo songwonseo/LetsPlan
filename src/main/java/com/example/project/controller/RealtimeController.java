@@ -1,6 +1,8 @@
 package com.example.project.controller;
 
 import com.example.project.dto.*;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.SendTo;
@@ -9,19 +11,20 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class RealtimeController {
 
   @GetMapping("/chat")
   public String chatPage(
+      HttpSession session,
       @SessionAttribute(name = "loginUser", required = false) ResponseUserDTO loginUser,
       Model model
   ) {
-    if (loginUser == null) {
-      return "redirect:/user/login";
-    }
+    if (loginUser == null) return "redirect:/user/login";
 
     model.addAttribute("userId", loginUser.getUid());
     model.addAttribute("username", loginUser.getName());
@@ -30,8 +33,13 @@ public class RealtimeController {
 
   @MessageMapping("/chat.send")
   @SendTo("/topic/chatroom")
-  public ChatDTO sendChat(ChatDTO message) {
-    return message;
+  public Map<String,Object> sendChat(ChatDTO message, ResponseUserDTO responseUserDTO) {
+    Map<String,Object> userMsg = new HashMap<>();
+    Long myId = 0l; //0은 클라이언트 아이디가 없는, 시스템 알림
+    if(message.getSenderId()!=null) myId = message.getSenderId();
+    userMsg.put("uid",myId);
+    userMsg.put("userMsg",message);
+    return userMsg;
   }
 
   @MessageMapping("/task.move")

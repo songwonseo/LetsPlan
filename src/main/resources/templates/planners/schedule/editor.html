@@ -6,23 +6,198 @@
 >
   <head>
     <meta charset="UTF-8" />
-    <title>플래너즈 :: 일정 편집</title>
+    <title>플래너즈 :: 일정 보기</title>
+    <!-- <link rel="icon" href="/favicon.ico" />-->
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
     />
-    <link rel="stylesheet" th:href="@{/css/header.css}" />
-    <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <style>
+      /* 폰트 및 기본 스타일 리셋 */
+      @import url("https://googleapis.com");
+
+      /*body {*/
+      /*    font-family: 'Montserrat', 'Noto Sans KR', sans-serif;*/
+      /*    background-color: #0a0a0c;*/
+      /*    color: #ffffff;*/
+      /*    min-height: 100vh;*/
+      /*    display: flex;*/
+      /*    justify-content: center;*/
+      /*    align-items: center;*/
+      /*    overflow: hidden;*/
+      /*    position: relative;*/
+      /*}*/
+
+      /*!* 쌈뽕한 움직이는 그라디언트 배경 오버레이 *!*/
+      /*body::before {*/
+      /*    content: '';*/
+      /*    position: absolute;*/
+      /*    width: 150%;*/
+      /*    height: 150%;*/
+      /*    background: radial-gradient(circle at 30% 30%, #6366f1 0%, transparent 40%),*/
+      /*    radial-gradient(circle at 70% 60%, #d946ef 0%, transparent 40%);*/
+      /*    z-index: 1;*/
+      /*    opacity: 0.6;*/
+      /*    filter: blur(80px);*/
+      /*    animation: floatBg 10s ease-in-out infinite alternate;*/
+      /*}*/
+
+      @keyframes floatBg {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        100% {
+          transform: translate(-5%, -5%) rotate(10deg);
+        }
+      }
+
+      /* 메인 컨텐츠 컨테이너 */
+      .container {
+        background: darkblue;
+        box-shadow:
+          15px 15px 8px #fff inset,
+          -15px -15px 8px #fff inset;
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 2rem;
+        max-width: 600px;
+        width: 100%;
+      }
+
+      /* 배지 스타일 */
+      .badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 99px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #a5b4fc;
+        margin-bottom: 2rem;
+        text-transform: uppercase;
+      }
+
+      /* 메인 타이틀 (그라디언트 + 네온) */
+      h1 {
+        font-size: clamp(2.5rem, 8vw, 4.5rem);
+        font-weight: 900;
+        letter-spacing: -1px;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* 서브 텍스트 */
+      p {
+        font-size: clamp(1rem, 3vw, 1.2rem);
+        color: #94a3b8;
+        line-height: 1.6;
+        margin-bottom: 3rem;
+        word-break: keep-all;
+      }
+
+      /* 뉴스레터 구독 폼 (유리창 효과) */
+      .input-group {
+        display: flex;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        padding: 0.5rem;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      input[type="email"] {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        padding: 1rem 1.5rem;
+        color: #ffffff;
+        font-size: 1rem;
+      }
+
+      input[type="email"]::placeholder {
+        color: #64748b;
+      }
+
+      button {
+        background: #ffffff;
+        color: #0a0a0c;
+        border: none;
+        outline: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      button:hover {
+        background: #6366f1;
+        color: #ffffff;
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+      }
+
+      /* 반응형 모바일 최적화 */
+      @media (max-width: 480px) {
+        .input-group {
+          flex-direction: column;
+          background: transparent;
+          border: none;
+          padding: 0;
+          gap: 1rem;
+        }
+        input[type="email"] {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 12px;
+          padding: 1.2rem;
+        }
+        button {
+          padding: 1.2rem;
+        }
+      }
+    </style>
   </head>
   <body>
     <div th:replace="~{layout/header}"></div>
-    <th:block>
-      <main>
-        <div th:replace="~{layout/plannersTap}"></div>
-        일정 편집 페이지
-      </main></th:block
-    >
+    <main>
+      <div th:replace="~{layout/plannersTap}"></div>
+      <div class="container">
+        <div class="badge">We are coming soon</div>
+        <h1>새로운 경험을<br />준비 중입니다</h1>
+        <p>
+          더 멋진 모습으로 찾아뵙기 위해 열심히 단장하고 있습니다. 오픈 소식을
+          가장 먼저 받아보세요.
+        </p>
+
+        <!-- 이메일 수집 폼 (필요 없으면 제거 가능) -->
+        <form
+          class="input-group"
+          onsubmit="
+            event.preventDefault();
+            alert('준비 중인 기능입니다.');
+          "
+        >
+          <input type="email" placeholder="이메일 주소를 입력하세요" required />
+          <button type="submit">알림 받기</button>
+        </form>
+      </div>
+    </main>
     <script th:src="@{/js/header.js}"></script>
+    <script th:src="@{/js/plannersTap.js}"></script>
     <div th:replace="~{layout/footer}"></div>
   </body>
 </html>

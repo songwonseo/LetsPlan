@@ -2,7 +2,7 @@ package com.example.project.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
 @Entity
@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = {"planners", "creator"})
 public class Schedule extends BasicEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,9 +44,11 @@ public class Schedule extends BasicEntity {
 
   // 스케줄 시작일
   @Column(nullable = false)
+  @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
   private LocalDateTime startDate;
 
   // 스케줄 종료일
   @Column(nullable = false)
+  @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
   private LocalDateTime endDate;
 }

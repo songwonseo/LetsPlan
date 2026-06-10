@@ -49,6 +49,8 @@ public interface PlannersService {
 
   List<ResponsePlannersDTO> getMyPlanners(Long uid);
 
+  boolean isMember(Long tid, Long uid);
+
   default ResponsePlannersDTO entityToDto(Planners planners) {
     ResponsePlannersDTO responsePlannersDTO = ResponsePlannersDTO.builder()
         .tid(planners.getTid())
