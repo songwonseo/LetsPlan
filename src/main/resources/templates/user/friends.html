@@ -15,72 +15,51 @@
       <p class="page-path">마이페이지 &gt; 소셜 관리 &gt; 친구 목록</p>
 
       <div class="friend-summary">
-        <a href="/user/friends" class="friend-summary-card active">
+        <a href="/friends" class="friend-summary-card active">
           <div class="friend-summary-icon">👥</div>
           <div>
             <strong>전체</strong>
-            <p>17</p>
+            <p th:text="${friendList.size()}"></p>
           </div>
         </a>
 
-        <a href="/user/friends?tab=blocked" class="friend-summary-card">
+        <a href="/friends?tab=blocked" class="friend-summary-card">
           <div class="friend-summary-icon">🚫</div>
           <div>
             <strong>차단한 멤버</strong>
-            <p>3</p>
+            <p>0</p>
           </div>
         </a>
       </div>
 
-      <div class="friend-search-box">
-        <input type="text" placeholder="친구 이름을 검색하세요" />
-        <button type="button">🔍</button>
-      </div>
+      <form class="friend-search-box" th:action="@{/friends}" method="get">
+        <input
+          type="text"
+          name="keyword"
+          th:value="${keyword}"
+          placeholder="친구 이름을 검색하세요"
+        />
+        <button type="submit">🔍</button>
+      </form>
 
       <div class="friend-list">
-        <div class="friend-item">
-          <img src="/img/profile1.png" class="friend-profile" />
-          <div class="friend-info">
-            <strong>신짱구</strong>
-            <p>adsfjaldfsf@naver.com</p>
-          </div>
-          <button class="friend-chat-btn">💬</button>
-        </div>
+        <div class="friend-list">
+          <div class="friend-item" th:each="friend : ${friendList}">
+            <img
+              class="friend-profile"
+              th:src="${friend.profileImg != null && !#strings.isEmpty(friend.profileImg)
+                  ? friend.profileImg
+                  : '/img/default-profile.png'}"
+              alt="프로필 이미지"
+            />
 
-        <div class="friend-item">
-          <img src="/img/profile2.png" class="friend-profile" />
-          <div class="friend-info">
-            <strong>김철수</strong>
-            <p>hgjkfhg@naver.com</p>
+            <div class="friend-info">
+              <div class="friend-name" th:text="${friend.name}">이름</div>
+              <div class="friend-email" th:text="${friend.email}">
+                email@email.com
+              </div>
+            </div>
           </div>
-          <button class="friend-chat-btn">💬</button>
-        </div>
-
-        <div class="friend-item">
-          <img src="/img/profile3.png" class="friend-profile" />
-          <div class="friend-info">
-            <strong>맹구</strong>
-            <p>erud@naver.com</p>
-          </div>
-          <button class="friend-chat-btn">💬</button>
-        </div>
-
-        <div class="friend-item">
-          <img src="/img/profile4.png" class="friend-profile" />
-          <div class="friend-info">
-            <strong>한유리</strong>
-            <p>afdg333@naver.com</p>
-          </div>
-          <button class="friend-chat-btn">💬</button>
-        </div>
-
-        <div class="friend-item">
-          <img src="/img/profile5.png" class="friend-profile" />
-          <div class="friend-info">
-            <strong>훈이</strong>
-            <p>lhg8bd@naver.com</p>
-          </div>
-          <button class="friend-chat-btn">💬</button>
         </div>
       </div>
     </div>

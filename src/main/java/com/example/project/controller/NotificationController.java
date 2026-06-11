@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class NotificationController {
   private final NotificationService notificationService;
 
+  // 알림 삭제
   @DeleteMapping("")
   public ResponseEntity<Void> removeNotification(@RequestParam("nid") Long nid) {
     notificationService.removeNotification(nid);

@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ScheduleRepository extends JpaRepository<Schedule, Long>, SearchScheduleRepository {
-  //그룹아이디로 스케쥴 찾기 쿼리
+  // 그룹아이디로 스케쥴 찾기 쿼리
   @EntityGraph(attributePaths = {"planners"}, type = EntityGraph.EntityGraphType.LOAD)
   Page<Schedule> findByPlanners_Tid(Long tid, Pageable pageable);
 }

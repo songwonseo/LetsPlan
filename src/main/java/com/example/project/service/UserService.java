@@ -19,7 +19,7 @@ public interface UserService {
 
   List<ResponseUserDTO> searchUsersByEmail(String email);
 
-  Long modifyUser(ResponseUserDTO responseUserDTO, MultipartFile profileFile);
+  ResponseUserDTO modifyUser(RegisterUserDTO registerUserDTO, MultipartFile profileFile, String uploadPath) throws IOException;
 
   default User dtoToEntity(RegisterUserDTO registerUserDTO) {
     User user = User.builder()

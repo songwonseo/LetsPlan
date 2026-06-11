@@ -5,6 +5,10 @@ import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponsePlannersDTO;
 import com.example.project.entity.Planners;
+import com.example.project.entity.PlannersUser;
+import com.example.project.entity.User;
+
+import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -39,7 +43,8 @@ public interface PlannersService {
 
   ResponsePlannersDTO getPlannersById(Long tid);
 
-  Map<String, List<Object>> getPlannersUserByTid(Long tid);
+  // Map<String, List<Object>> getPlannersUserByTid(Long tid);
+  Map<String, Object>  getPlannersUserByTid(Long tid);
 
   Long inviteUser(Long uid, Long tid, String email);
 

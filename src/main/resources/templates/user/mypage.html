@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>마이페이지</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <link rel="stylesheet" th:href="@{/css/mypage.css}" />
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
@@ -60,7 +61,7 @@
             <h3>플래너즈 관리</h3>
 
             <div class="social-card-box">
-              <a th:href="@{/planners/my/list}" class="social-item">
+              <a th:href="@{/planners/mylist}" class="social-item">
                 <div class="social-icon">👥</div>
                 <div class="social-text">
                   <strong>가입한 플래너즈</strong>
@@ -95,7 +96,7 @@
             </div>
           </section>
 
-          <section class="activity-section">
+          <section id="activity-section" class="activity-section">
             <h3>알림</h3>
 
             <div
@@ -144,7 +145,7 @@
           <section class="social-section">
             <h3>친구 목록</h3>
             <div class="social-card-box">
-              <a href="/user/friends" class="social-item">
+              <a href="/friends" class="social-item">
                 <div class="social-icon">👥</div>
                 <div class="social-text">
                   <strong>친구 관리</strong>
@@ -152,7 +153,7 @@
                 </div>
                 <div class="social-arrow">›</div>
               </a>
-              <a href="/user/friends?tab=blocked" class="social-item">
+              <a href="/friends" class="social-item">
                 <div class="social-icon">🚫</div>
                 <div class="social-text">
                   <strong>차단한 멤버 관리</strong>
@@ -206,5 +207,6 @@
       }
     </script>
     <script th:src="@{/js/header.js}"></script>
+    <div th:replace="~{layout/footer}"></div>
   </body>
 </html>

@@ -515,6 +515,8 @@
               <button class="interact-btn active" onclick="showTab('modify-planners')">플래너즈 수정</button>
               <button class="interact-btn" onclick="showTab('invite-planners')">플래너 초대</button>
               <button class="interact-btn" onclick="showTab('delete-planners')">플래너즈 삭제</button>
+              <button class="interact-btn" onclick="showTab('join-planners')">플래너즈 가입양식</button>
+            <button class="interact-btn" onclick="showTab('manage-applications')">가입 신청 관리</button>
             </div>
             <div class="display-box">
 
@@ -636,6 +638,21 @@
                 <button type="button" class="delete-btn" th:onclick="|deletePlanners(${plannersDTO.tid})|">삭제하기</button>
               </div>
 
+              <div id="join-planners" class="tab-content" style="display: none;">
+              <h2>그룹 가입 양식 설정 (관리자)</h2>
+
+              <div id="form-builder" style="margin-top: 15px;">
+              </div>
+
+              <button type="button" onclick="addQuestion()" style="padding:10px; margin-top:10px; border-radius:8px; border:1px solid #ccc; background:#fff; cursor:pointer;">+ 질문 추가하기</button>
+              <button type="button" onclick="saveForm()" style="padding:10px; margin-top:10px; border-radius:8px; border:none; background:#2563eb; color:#fff; cursor:pointer;">양식 저장하기</button>
+            </div>
+
+            <div id="manage-applications" class="tab-content" style="display: none;">
+              <h2>가입 신청 목록</h2>
+              <div id="applications-list" style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px;">
+              </div>
+            </div>
             </div>
           </div>
             </section>
@@ -832,6 +849,134 @@
           });
         }
       }
+
+      // 가입 양식 및 신청 관리 스크립트
+      let questionCount = 0;
+
+      function addQuestion(value = '') {
+        questionCount++;
+        const builder = document.getElementById('form-builder');
+        const div = document.createElement('div');
+        div.className = 'question-item';
+        div.style.marginBottom = '10px';
+        div.innerHTML = `
+                <label>질문 ${questionCount}: </label>
+                <input type="text" class="question-input" style="width: 70%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;" placeholder="가입 동기가 무엇인가요?" value="${value}" required>
+                <button type="button" onclick="this.parentElement.remove()" style="padding: 8px; border-radius: 8px; background-color: #ff4d4d; color: white; border: none; cursor:pointer;">삭제</button>
+            `;
+        builder.appendChild(div);
+      }
+
+      function loadForm() {
+        const tid = [[${plannersDTO.tid}]];
+        fetch(`/planners/join/${tid}/form`)
+          .then(res => res.json())
+          .then(data => {
+            if(data && data.length > 0) {
+              data.forEach(item => addQuestion(item.question));
+            } else {
+              addQuestion(); // 기본 질문 1개
+            }
+          });
+      }
+
+      function saveForm() {
+        const inputs = document.querySelectorAll('.question-input');
+        const formSchema = [];
+
+        inputs.forEach(input => {
+          if(input.value.trim() !== '') {
+            formSchema.push({ question: input.value.trim() });
+          }
+        });
+
+        const tid = [[${plannersDTO.tid}]];
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+        fetch(`/planners/join/${tid}/form`, {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            [csrfHeader]: csrfToken
+          },
+          body: JSON.stringify({ formSchema: formSchema })
+        }).then(response => {
+          if(response.ok) alert('양식이 성공적으로 저장되었습니다.');
+        });
+      }
+
+      function loadApplications() {
+        const tid = [[${plannersDTO.tid}]];
+        fetch(`/planners/join/${tid}/applications`)
+          .then(res => res.json())
+          .then(data => {
+            const list = document.getElementById('applications-list');
+            list.innerHTML = '';
+            if(data.length === 0) {
+              list.innerHTML = '<p>가입 신청이 없습니다.</p>';
+              return;
+            }
+            data.forEach(app => {
+              let answersHtml = app.answers.map(a => `<p><strong>Q: ${a.question}</strong><br>A: ${a.answer}</p>`).join('');
+              let actionHtml = '';
+              if (app.status === 'PENDING') {
+                 actionHtml = `
+                   <button onclick="approveApp(${app.id})" style="padding:8px 12px; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">승인</button>
+                   <button onclick="rejectApp(${app.id})" style="padding:8px 12px; background:#ef4444; color:#fff; border:none; border-radius:8px; cursor:pointer;">거절</button>
+                 `;
+              } else {
+                 actionHtml = `<span style="font-weight:bold; color:${app.status==='APPROVED'?'#16a34a':'#ef4444'}">${app.status}</span>`;
+              }
+
+              const div = document.createElement('div');
+              div.style.border = '1px solid #ccc';
+              div.style.padding = '15px';
+              div.style.borderRadius = '10px';
+              div.innerHTML = `
+                <h4>신청자: ${app.userName} (${app.userEmail})</h4>
+                <div style="margin: 10px 0;">${answersHtml}</div>
+                <div>${actionHtml}</div>
+              `;
+              list.appendChild(div);
+            });
+          });
+      }
+
+      function approveApp(id) {
+        if(!confirm('승인하시겠습니까?')) return;
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+        fetch(`/planners/join/applications/${id}/approve`, {
+          method: 'POST',
+          headers: { [csrfHeader]: csrfToken }
+        }).then(res => {
+           if(res.ok) { alert('승인되었습니다.'); loadApplications(); }
+        });
+      }
+
+      function rejectApp(id) {
+        if(!confirm('거절하시겠습니까?')) return;
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+        fetch(`/planners/join/applications/${id}/reject`, {
+          method: 'POST',
+          headers: { [csrfHeader]: csrfToken }
+        }).then(res => {
+           if(res.ok) { alert('거절되었습니다.'); loadApplications(); }
+        });
+      }
+
+      // 탭 변경 로직
+      const originalShowTab = showTab;
+      showTab = function(tabId) {
+        originalShowTab(tabId);
+        if (tabId === 'manage-applications') {
+          loadApplications();
+        }
+      };
+
+      loadForm();
     </script>
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>

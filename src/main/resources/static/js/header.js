@@ -208,7 +208,7 @@ function loadPopularPlanners() {
             flex-wrap: wrap;
           "
         >
-          <h3 style="width: 100%; text-align: center">결과가 없어용</h3>
+          <h3 style="width: 100%; text-align: center; color: var(--sub)">결과를 찾을 수 없습니다.</h3>
         </div>`;
         popularPlanners.innerHTML = str;
       }

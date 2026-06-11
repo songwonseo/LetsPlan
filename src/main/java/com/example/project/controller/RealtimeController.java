@@ -1,7 +1,10 @@
 package com.example.project.controller;
 
 import com.example.project.dto.*;
+import com.example.project.repository.UserRepository;
+import com.example.project.service.UserService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -31,6 +34,9 @@ public class RealtimeController {
     return "chat";
   }
 
+  @Autowired
+  private UserRepository userRepository;
+
   @MessageMapping("/chat.send")
   @SendTo("/topic/chatroom")
   public Map<String,Object> sendChat(ChatDTO message, ResponseUserDTO responseUserDTO) {
@@ -39,6 +45,9 @@ public class RealtimeController {
     if(message.getSenderId()!=null) myId = message.getSenderId();
     userMsg.put("uid",myId);
     userMsg.put("userMsg",message);
+    if(myId!=0l)
+//    System.out.println("유저 사진"+ userRepository.findById((long) myId).get().getProfileImg());
+    userMsg.put("userProfile", userRepository.findById((long) myId).get().getProfileImg());
     return userMsg;
   }
 

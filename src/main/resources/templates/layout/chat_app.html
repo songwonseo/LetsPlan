@@ -59,326 +59,435 @@
 </style>
 <style>
   .chat-area {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    resize: vertical;
-    overflow-y: auto;
-    min-height: 60vh;
-    max-height: 80vh;
-    max-width: 400px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    position: fixed;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      resize: vertical;
+      overflow-y: auto;
+      min-height: 60vh;
+      max-height: 80vh;
+      max-width: 400px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      z-index: 2000;
   }
 
   .chat-area::-webkit-scrollbar {
-    appearance: none;
-    width: 0;
+      appearance: none;
+      width: 0;
   }
 
   .chat-area .chat-title span:nth-of-type(1) ~ span {
-    color: gray;
+      color: gray;
   }
 
   .chat-area .chat-title span:nth-of-type(1) ~ span:hover {
-    color: black;
+      color: black;
+  }
+
+  /*채팅 알림*/
+  @keyframes notify_msg {
+      0%{
+          background: transparent;
+      }
+      50%{
+          background: transparent;
+      }
+      51%{
+          background: red;
+      }
+      100%{
+          background: red;
+      }
+  }
+
+  .chat-area .chat-title b{
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      visibility: hidden;
+  }
+
+  .chat-area.close .chat-title b{
+      width: 10px;
+      height: 10px;
+      transform: translate(15px, -15px);
+  }
+
+  .chat-area.close .chat-title b.alarm{
+      visibility: visible;
+      animation: .8s steps(2, end) 0s infinite normal notify_msg;
   }
 
   /*minimize - 클릭시 창 최소화*/
   .chat-area.minimize {
-    min-height: 80px;
-    max-height: 80px;
-    resize: none;
+      min-height: 80px;
+      max-height: 80px;
+      resize: none;
   }
 
   .chat-area.minimize .section-header ~ * {
-    visibility: hidden;
-    min-height: 0;
-    max-height: 0;
+      visibility: hidden;
+      min-height: 0;
+      max-height: 0;
   }
 
   /*close x클릭시 창 죽이기*/
   .chat-area.close .chat-input,
   .chat-area.close .user-chip,
   .chat-area.close .chat-title span:nth-of-type(1) ~ * {
-    display: none;
+      display: none;
   }
 
   .chat-area.close {
-    resize: none;
-    outline: 5px solid gray;
-    box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.5);
+      resize: none;
+      outline: 5px solid gray;
+      box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.5);
   }
 
   .chat-area.close > div.section-header > h2 {
-    font-size: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 60px;
-    height: 60px;
-    padding: 5%;
+      font-size: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 60px;
+      height: 60px;
+      padding: 5%;
   }
 
   .chat-area.close,
   .chat-area.close .section-header {
-    border-radius: 50%;
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
+      border-radius: 50%;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
   }
 
   .chat-area.close .chat-messages {
-    position: fixed;
-    bottom: 0;
-    right: 0;
-    width: 100vw;
-    height: 10vh;
-    background: transparent;
-    padding-inline: 25px;
-    opacity: 0.8;
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 100vw;
+      height: 10vh;
+      background: transparent;
+      padding-inline: 25px;
+      opacity: 0.8;
   }
 
   .chat-area.close .chat-messages:hover {
-    opacity: 1;
+      opacity: 1;
   }
 
   .chat-area.close .chat-messages::-webkit-scrollbar {
-    appearance: none;
-    width: 0;
+      appearance: none;
+      width: 0;
   }
 
   .chat-area.close .material-symbols-outlined:nth-of-type(1) {
-    font-size: 2rem;
-    line-height: 180%;
+      font-size: 2rem;
+      line-height: 180%;
   }
 
   .chat-area.close:hover {
-    outline: 5px solid #fff;
-    background: cornflowerblue;
+      outline: 5px solid #fff;
+      background: cornflowerblue;
   }
 
   .chat-area.close .material-symbols-outlined:nth-of-type(1):hover {
-    transform: scale(1.2);
-    background: cornflowerblue;
-    color: #fff;
+      transform: scale(1.2);
+      background: cornflowerblue;
+      color: #fff;
   }
 
   .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      width: 100%;
   }
 
   .user-chip {
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: #eef2ff;
-    color: #3730a3;
-    font-size: 13px;
-    font-weight: 700;
-    word-break: break-word;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
   }
 
   .chat-input > button[onclick^="chat"] {
-    background: darkgray;
+      background: darkgray;
   }
 
   @keyframes chatUp {
-    0% {
-      opacity: 0;
-      transform: translateY(15px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+      0% {
+          opacity: 0;
+          transform: translateY(15px);
+      }
+      100% {
+          opacity: 1;
+          transform: translateY(0);
+      }
   }
 
   /*채팅창 메시지*/
-  .notice,
-  .msg {
-    clear: both;
-    margin-bottom: 5px;
+  .chat-area .notice,
+  .chat-area .warn,
+  .chat-area .msg {
+      clear: both;
+      margin-bottom: 5px;
   }
 
-  .msg > * {
-    margin-block: 5px;
+  .chat-area .msg > * {
+      margin-block: 5px;
+  }
+
+  .chat-area .notice,
+  .chat-area .warn {
+      line-height: 180%;
+      padding: 2px 10px;
+      border-radius: 20px;
   }
 
   /*공통 알림*/
-  .notice {
-    background: rgb(70, 70, 70);
-    line-height: 180%;
-    padding: 2px 10px;
-    border-radius: 20px;
-    color: gainsboro;
+  .chat-area .notice {
+      background: rgb(70, 70, 70);
+      color: gainsboro;
   }
 
-  .notice > mark {
-    background: transparent;
-    color: #fff;
+  .chat-area .notice > mark {
+      background: transparent;
+      color: #fff;
   }
 
-  .notice > b {
-    color: gold;
+  .chat-area .notice > b {
+      color: gold;
+  }
+
+  /*경고 알림*/
+  .chat-area .warn {
+      background: rgba(200, 200, 200);
+      color: maroon;
+  }
+
+  .chat-area .warn > mark,
+  .chat-area .warn > b {
+      background: transparent;
+      color: red;
   }
 
   /*내 메시지*/
-  .msg {
-    animation: 0.3s ease-out 0s 1 normal chatUp;
+  .chat-area .msg {
+  / / animation: 0.3 s ease-out 0 s 1 normal chatUp;
   }
 
-  .msg > span {
-    float: right;
-    padding: 5px;
-    border-radius: 20px 20px 0 20px;
-    word-break: break-word;
-    max-width: 80%;
-    box-shadow: 2px 3px 0 dodgerblue;
-    padding: 5px 10px;
-    padding-left: 15px;
-    background: rgb(180, 250, 240);
+  .chat-area .msg > span {
+      float: right;
+      padding: 5px;
+      border-radius: 20px 20px 0 20px;
+      word-break: break-word;
+      max-width: 80%;
+      box-shadow: 2px 3px 0 dodgerblue;
+      padding: 5px 10px;
+      padding-left: 15px;
+      background: rgb(180, 250, 240);
   }
 
-  .msg > span > sub {
-    float: right;
+  .chat-area .msg > span img {
+      max-width: 90%;
+      height: auto;
+  }
+
+  .chat-area .msg > span > sub {
+      float: right;
   }
 
   /*타인 메시지*/
-  .msg > figure {
-    float: left;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .chat-area .msg > figure {
+      float: left;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 15%;
   }
 
-  .msg > figure > div {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: cornflowerblue;
+  /*프로필 클릭시 확대하기*/
+  .chat-area .msg > figure:active{
+      transform: translate(9rem) scale(5);
+  }
+  .chat-area .msg > figure:active>div{
+      box-shadow: 0 0 9px #fff4e6, 0 9px 0 rgba(100,100,100,.6);
   }
 
-  .msg > figure > sup {
-    margin: 0 auto;
+  .chat-area .msg > figure > div {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: cornflowerblue;
   }
 
-  .msg > figure + span {
-    background: rgb(180, 230, 255);
+  .chat-area .msg > figure > sup {
+      margin: 0 auto;
+      overflow: hidden;
+      width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
   }
 
-  .msg:nth-of-type(2n) > figure + span {
-    background: rgb(200, 240, 255);
+  .chat-area .msg > figure + span {
+      background: rgb(180, 230, 255);
   }
 
-  .msg > figure + span {
-    float: left;
-    border-radius: 0 20px 20px 20px;
-    box-shadow: 2px 2px 3px darkgray;
-    padding-inline: 10px 15px;
-    margin-left: 5px;
+  .chat-area .msg:nth-of-type(2n) > figure + span {
+      background: rgb(200, 240, 255);
+  }
+
+  .chat-area .msg > figure + span {
+      float: left;
+      border-radius: 0 20px 20px 20px;
+      box-shadow: 2px 2px 3px darkgray;
+      padding-inline: 10px 15px;
+      margin-left: 5px;
   }
 
   .close .msg > figure > div {
-    display: none;
+      display: none;
   }
 
   .close .msg > figure > sup {
-    font-size: 18px;
-    margin: 5px;
-    font-weight: bold;
-    background: skyblue;
-    display: inline-block;
-    width: 80px;
-    padding-inline: 10px;
-    text-align: center;
+      font-size: 18px;
+      margin: 5px;
+      font-weight: bold;
+      background: skyblue;
+      display: inline-block;
+      width: 80px;
+      padding-inline: 10px;
+      text-align: center;
   }
 
   .close .msg:nth-of-type(2n) > figure > sup {
-    background: lightskyblue;
+      background: lightskyblue;
   }
 
   .close .msg span {
-    display: flex;
-    flex-wrap: wrap;
+      display: flex;
+      flex-wrap: wrap;
   }
 
   .close .msg > span {
-    width: 80%;
-    border-radius: 10px;
+      width: 80%;
+      border-radius: 10px;
   }
 
   /*날짜 및 신고버튼*/
-  .msg sub {
-    color: gray;
+  .chat-area .msg sub {
+      color: gray;
   }
 
-  .msg figure + span sub {
-    float: left;
+  .chat-area .msg figure + span sub {
+      float: left;
   }
 
-  .msg figure + span sub + u:before {
-    content: "[신고]";
+  .chat-area .msg figure + span sub + u:before {
+      content: "[신고]";
   }
 
-  .msg sub + u {
-    float: right;
+  .chat-area .msg sub + u {
+      float: right;
   }
 
-  .msg sub + u:not(:hover) {
-    text-decoration: none;
-    color: goldenrod;
+  .chat-area .msg sub + u:not(:hover) {
+      text-decoration: none;
+      color: goldenrod;
   }
 
-  .msg sub + u:hover {
-    color: red;
+  .chat-area .msg sub + u:hover {
+      color: red;
   }
 
   .close .msg > span > sub {
-    display: inline-block;
-    margin-left: 5px;
+      display: inline-block;
+      margin-left: 5px;
   }
 
   .close .msg > span > sub:before {
-    content: "(";
+      content: "(";
   }
 
   .close .msg > span > sub:after {
-    content: ")";
+      content: ")";
   }
 
   .close .msg span > br,
   .close .msg u {
-    display: none;
+      display: none;
   }
 
-  @media (max-width: 840px) {
+  .chat-area+.readme{
+      padding: 20px;
+      z-index: 2001;
+      position: fixed;
+      width: fit-content;
+      bottom: 5px;
+      right: 5px;
+      max-width: 500px;
+      background: rgba(255, 255, 200, .9);
+      visibility: hidden;
+  }
+
+  .chat-area+.readme.view {
+    visibility: visible;
+  }
+
+  @media (pointer: coarse) {
+      .chat-area {
+          transform: translate(-52vw) translateY(30vh) scale(2);
+          resize: none;
+          max-height: 30vh;
+          min-height: 30vh;
+      }
+
+      .chat-area
+      .chat-title
+      span:nth-of-type(1)
+      ~ span.material-symbols-outlined {
+          display: none;
+      }
   }
 </style>
 <div class="chat-area">
   <div class="section-header" draggable="true">
     <h2 class="chat-title">
+      <b id="chat_alarm"></b>
       <span
         class="material-symbols-outlined"
         onclick="
           event.stopPropagation();
-          if (chatArea.classList.contains('close'))
+          if (chatArea.classList.contains('close')) {
+            chat_alarm.classList.remove('alarm');
             chatArea.classList.remove('close');
+          }
         "
         >chat</span
       >
       채팅
+      <!--      <span-->
+      <!--          class="material-symbols-outlined chat-title-button"-->
+      <!--          onclick="toggleClass(document.querySelector('.chat-area'), 'minimize')"-->
+      <!--      >remove</span-->
+      <!--      >-->
       <span
         class="material-symbols-outlined chat-title-button"
-        onclick="toggleClass(document.querySelector('.chat-area'), 'minimize')"
-        >remove</span
+        onclick="document.querySelector('.readme').classList.add('view')"
+        >question_mark</span
       >
       <span
         class="material-symbols-outlined chat-title-button"
@@ -390,7 +499,7 @@
         >close_small</span
       >
     </h2>
-    <span class="user-chip" th:text="${username}">guest</span>
+    <span class="user-chip">guest</span>
   </div>
   <div class="chat-messages" id="chatMessages">
     <!-- 더미 : 디자인용
@@ -411,21 +520,70 @@
     <button type="button" onclick="chatMessages.innerHTML = ''">클린</button>
   </div>
 </div>
+<div class="readme" onclick="this.classList.remove('view')">
+  <h3>메인화면 대화방 매뉴얼</h3>
+  0. 로그인한 유저만 대화에 참여 가능<br />
+  * guest - 읽기모드<br />
+  <br />
+  1. Ctrl+스페이스바를 누르면 입력란 자동활성화<br />
+  <br />
+  2. 공지<br />
+  - 새 유저 메인화면 입장시 (입장했습니다)<br />
+  - 유저 메인화면 이탈시 (나갔습니다)<br />
+  - 신고시 (신고되었습니다)<br />
+  - 60초 정지 풀릴시 (신고가 해제되었습니다)<br />
+  - 경고 : 유명인 사칭, 혐오표현, 비속어, 장문도배(150자)<br />
+  <br />
+  3. 멀티미디어<br />
+  - 이미지 확장자(.png, .jpg, .gif) 등으로 끝나는 링크를 올리면 이미지 전송<br />
+  - 일반 하이퍼링크를 올리면 링크버튼 활성화<br />
+  <br />
+  4. 신고 기능<br />
+  - 유저 말풍선 끝에 [신고]를 누르면 해당 유저 60초 채팅 정지<br />
+  - 페이지를 벗어나면 해제<br />
+  - /free [유저이름] 입력하면 신고 해제<br />
+  <br />
+  5. 명령어<br />
+  - 대화창 클리어 : /클린 /c /clean /clear<br />
+  - 사용자 공지 : /공지 /note /notice [공지내용]<br />
+  - 채팅창 왼쪽으로 : /left /l<br />
+  - 채팅창 오른쪽으로 : /right /r<br />
+  - 채팅창 최소화(입력불가) : /mini /m /최소화 /숨기기 /hide<br />
+  - 채팅창 크기 고정 : /fix<br />
+  - 유저 신고하기 : /ban [유저이름]<br />
+  - 유저 신고풀기 : /free [유저이름]<br />
+  <br />
+  6. 창 컨트롤<br />
+  - 말풍선 아이콘 클릭 : 채팅<br />
+  - 말풍선 아이콘 드래그 : 채팅창 위치 이동<br />
+  - [ ? ] 버튼 : 사용법<br />
+  - [ x ] 버튼 : 채팅창 최소화 (읽기 모드)<br />
+  - 채팅창 우측 아래 모서리 드래그 : 채팅창 길이 조절<br />
+  - 유저 프로필 클릭하면 프로필 확대
+</div>
 <script th:inline="javascript">
-  const MY_USER_ID = Number(
+  let MY_USER_ID = Number(
     /*[[${#authentication.principal == 'anonymousUser'
-    ? 0
-    : #authentication.principal.uid}]]*/ 0,
+      ? 0
+      : #authentication.principal.uid}]]*/ 0,
   );
+  const user_id = String(MY_USER_ID);
 
-  const MY_NAME =
+  let MY_NAME =
     /*[[${#authentication.principal == 'anonymousUser'
-    ? 'guest'
-    : #authentication.principal.name}]]*/ "guest";
+      ? 'guest'
+      : #authentication.principal.name}]]*/ "guest";
+
+  document.querySelector(".user-chip").innerText = MY_NAME;
+  if (MY_NAME == "guest") {
+    document.querySelector(".chat-input").children[0].placeholder =
+      "로그인한 회원만 채팅이 가능합니다";
+    document.querySelector(".chat-input").children[0].readOnly = true;
+  }
 
   let chatArea = document.querySelector(".chat-area");
   chatArea.style.left = "75vw";
-  chatArea.style.top = "20vh";
+  chatArea.style.top = "1vh";
   chatArea.querySelector(".section-header").ondragend = (e) => {
     e.stopPropagation();
     chatArea.style.left = e.clientX - 30 + "px";
@@ -487,16 +645,46 @@
 
   const contentInput = document.getElementById("content");
 
-  //메시지 보내기 : 채팅창에 나오는 부분은 따로 있음
-  function sendMessage() {
-    const content = contentInput.value.trim();
-    if (!content || !stompClient || !connected) return;
+  //다시 살리기 Ctrl+스페이스바
+  document.addEventListener("keydown", function (k) {
+    if (k.ctrlKey == true && k.key == " ") {
+      chatArea.classList.remove("close");
+      chat_alarm.classList.remove("alarm");
+      chatArea.style.height = "60vh";
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      contentInput.focus();
+    }
+  });
+
+  function custom_notice() {
+    if (contentInput.value.trim().split("/공지 ")[1] != undefined) {
+      stompClient.send(
+        "/app/chat.send",
+        {},
+        JSON.stringify({
+          sender: "",
+          content: "^" + contentInput.value.trim().split("/공지 ")[1],
+          senderId: Number(0),
+        }),
+      );
+    }
+  }
+
+  //예약어로 저장된 이미지
+  const savedImg = {
+    답답해:
+      "https://mblogthumb-phinf.pstatic.net/20160927_129/hj9064_1474984197115ldM4i_JPEG/NaverBlog_20160927_225829_03.jpg",
+  };
+
+  //대화방에 (저장된) 이미지 보내기
+  function sendImgChat(saved_imglink, addtitle = "", adddescription = "") {
+    console.log(saved_imglink);
     stompClient.send(
       "/app/chat.send",
       {},
       JSON.stringify({
         sender: MY_NAME,
-        content: content,
+        content: addtitle + " " + saved_imglink + " " + adddescription,
         senderId: MY_USER_ID,
       }),
     );
@@ -504,29 +692,444 @@
     contentInput.focus();
   }
 
+  //명령(예약)어 목록
+  const orderlist =
+    "클린/c/clear/clean/공지/notice/note/left/l/right/r/mini/fix/m/최소화/숨기기/hide/ban/free".split(
+      "/",
+    );
+
+  for (let reserv_img in savedImg) orderlist.push(reserv_img);
+
+  //메시지 보내기 : 채팅창에 나오는 부분은 따로 있음
+  function sendMessage() {
+    const content = contentInput.value.trim();
+    if (contentInput.readOnly != true) contentInput.placeholder = "";
+    if (!content || !stompClient || !connected) return;
+    //예약어와 구분
+    if (
+      content.startsWith("/") &&
+      orderlist.includes(content.split(" ")[0].replace("/", ""))
+    ) {
+      // console.log(orderlist.includes(content.split(' ')[0].replace('/', '')));
+      switch (content.split(" ")[0]) {
+        case "/클린":
+        case "/clear":
+        case "/clean":
+        case "/c":
+          chatMessages.innerHTML = "";
+          break;
+        case "/공지":
+        case "/note":
+        case "/notice":
+          custom_notice();
+          break;
+        case "/left":
+        case "/l":
+          chatArea.style.left = "0";
+          break;
+        case "/right":
+        case "/r":
+          chatArea.style.left = "75vw";
+          break;
+        case "/fix":
+          chatArea.style.resize = "none";
+          chatArea.style.height = "60vh";
+          break;
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        case "/m":
+        case "/mini":
+        case "/최소화":
+        case "/숨기기":
+        case "/hide":
+          chatArea.classList.add("close");
+          chatArea.style.removeProperty("height");
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+          break;
+        case "/ban":
+          banuser(contentInput.value.trim().split("/ban ")[1]);
+          break;
+        case "/free":
+          banuser(contentInput.value.trim().split("/free ")[1], 1);
+          break;
+        default:
+          //예약어에 따라 저장된 짤 보내기
+          if (savedImg[content.split(" ")[0].replace("/", "")] != undefined)
+            sendImgChat(savedImg[content.split(" ")[0].replace("/", "")]);
+      }
+    } else {
+      stompClient.send(
+        "/app/chat.send",
+        {},
+        JSON.stringify({
+          sender: MY_NAME,
+          content: content,
+          senderId: MY_USER_ID,
+        }),
+      );
+    }
+    contentInput.value = "";
+    contentInput.focus();
+  }
+
+  //신고
+  function banuser(banname, req_code = 0) {
+    if (!stompClient || !connected) return;
+    if (chatMessages.innerText.includes(`\n${banname}\n`)) {
+      stompClient.send(
+        "/app/chat.send",
+        {},
+        JSON.stringify({
+          sender: "",
+          content:
+            banname +
+            "^님" +
+            (req_code == 0 ? "이 신고" : "의 신고가 해제") +
+            "되었습니다.",
+        }),
+      );
+      contentInput.focus();
+      // stompClient.send("/app/chat.send", {}, JSON.stringify({sender: "", content: MY_NAME + "^님이 입장하셨습니다."}));
+    }
+  }
+
+  [].forEach.call(
+    document.querySelectorAll(
+      'a,button:not([onclick*="Message()"],#menuBtn,.heart-btn),[onclick*="goRead"]',
+    ),
+    (linktag) => {
+      linktag.addEventListener("click", function () {
+        if (user_id != "0" && MY_NAME != "guest") {
+          stompClient.send(
+            "/app/chat.send",
+            {},
+            JSON.stringify({
+              sender: "",
+              content: MY_NAME + "^님이 채팅을 떠났습니다.",
+            }),
+          );
+        }
+      });
+    },
+  );
+
+  //필터링 문구
+  let msgfilter = {
+    유교어른: [
+      "틀딱",
+      "꼰대",
+      "틀니딱딱",
+      "틀니냄새",
+      "늙다리",
+      "노친네",
+      "할배",
+      "진지충",
+      "딸피",
+    ],
+    인생뉴비: [
+      "급식이",
+      "급식충",
+      "잼민이",
+      "초딩",
+      "얼라",
+      "애새끼",
+      "애송이",
+    ],
+    "약드실 시간": ["영포티", "허세남"],
+    "삼국시대 에디션": ["밤티", "짜침", "구림", "촌티"],
+    꿈나무: ["듣보", "하꼬"],
+    "애는 착해": [
+      "진지충",
+      "씹선비",
+      "노잼",
+      "ㄵ",
+      "ㄴㅈ",
+      "답답이",
+      "답답아",
+      "무뇌아",
+      "무뇌충",
+    ],
+    "누가 기침소리를 내었는가": ["누물보"],
+    알겠다: ["안물", "안물안궁", "안물안귱", "설명충", "닥쳐"],
+    옛다관심: [
+      "관종",
+      "시비충",
+      "키배러",
+      "어그로꾼",
+      "어그로충",
+      "병먹금",
+      "입벌구",
+      "불편러",
+    ],
+    "와 찢었다": ["뇌피셜러", "좆문가", "훈수충", "ㅈ문가", "알빠노"],
+    "열정만 가득한 청년": ["백수", "캥거루족"],
+    "요령이 있는 편": ["날먹", "쌀먹"],
+    감정불구: ["사이코패스", "싸이코패스", "싸패"],
+    도전과제: ["노답", "폐급", "민폐"],
+    노력전문가: ["찐따", "찌질", "허접"],
+    프로응용러: ["뇌절"],
+    "재밌는 농담": ["개솔", "개소리"],
+    폐가망신: ["도박", "토토", "바카라"],
+    "생명은 소중해": [
+      "살인",
+      "살해",
+      "자해",
+      "죽인다",
+      "죽여버린다",
+      "죽고싶냐",
+      "죽고싶어",
+      "죽을래",
+    ],
+    "나쁜 거": [
+      "마약",
+      "필로폰",
+      "히로뽕",
+      "대마초",
+      "대마",
+      "코카인",
+      "엑스터시",
+      "케타민",
+      "LSD",
+      "펜타닐",
+    ],
+    한국사람: ["한남", "한남충", "재기해", "한녀", "김치녀", "된장녀", "맘충"],
+    정치운동가: [
+      "수구꼴통",
+      "수꼴",
+      "극우",
+      "보수벌레",
+      "우파",
+      "좌빨",
+      "빨갱이",
+      "종북",
+      "좌좀",
+      "토착왜구",
+      "토왜",
+      "대깨문",
+      "대깨윤",
+      "대깨명",
+      "문슬람",
+      "윤슬람",
+      "1찍",
+      "2찍",
+    ],
+    석렬햄: ["굥", "윤카", "윤두창"],
+    일본인: ["쪽바리", "왜놈", "일본원숭이"],
+    재메이햄: ["찢재명", "찢"],
+    "커뮤니티 이용자": ["일베충", "일게이", "베충", "일베", "이기"],
+    리스펙: ["게이", "레즈"],
+    난처한: [
+      "병신",
+      "등신",
+      "장애아",
+      "ㅄ",
+      "ㅂㅅ",
+      "븽신",
+      "빙신",
+      "빙시",
+      "븅신",
+      "붕신",
+      "볍신",
+      "병쉰",
+      "븽쉰",
+      "빙딱",
+      "븅딱",
+      "머저리",
+    ],
+    "참신한 생각": [
+      "정신병자",
+      "미친놈",
+      "미친년",
+      "또라이",
+      "도라이",
+      "사이코",
+      "정신나간",
+      "정신병",
+      "정병",
+      "멍청이",
+    ],
+    "즐겁다♬": [
+      "시발",
+      "씨발",
+      "시1바",
+      "시바",
+      "시방",
+      "시불",
+      "슈발",
+      "ㅅㅂ",
+      "ㅆㅂ",
+      "씨방",
+      "씹알",
+      "십알",
+      "쓰바",
+      "씹창",
+    ],
+    가나디: ["개새끼", "개샛기", "개색기", "개색", "개객기", "개쉐", "새끼"],
+    난리부르스: [
+      "지랄",
+      "쥐랄",
+      "지럴",
+      "쥐럴",
+      "개지랄",
+      "생지랄",
+      "염병",
+      "염병할",
+      "지롤",
+    ],
+    아구찜: ["아가리", "아갈통", "아구창"],
+    가세요라: [
+      "꺼져",
+      "조까",
+      "좆까",
+      "조1까",
+      "엿먹어",
+      "퍽유",
+      "뻐큐",
+      "법규",
+      "뻑유",
+      "fuck",
+    ],
+  };
+
+  //텍스트 (링크) 가공함수
+  function reText(thetxt) {
+    if (thetxt.includes("http://") || thetxt.includes("https://")) {
+      let cutpt = thetxt.indexOf(" ", thetxt.indexOf("http"));
+      let separated_link =
+        cutpt > -1
+          ? thetxt.substring(thetxt.indexOf("http"), cutpt)
+          : thetxt.substring(thetxt.indexOf("http"), thetxt.length);
+      let link_to_tag = `<a target="_blank" href="${separated_link}">이 링크</a>`;
+      //이미지인지 식별
+      for (imgsrc of ["jpg", "jpeg", "png", "gif", "webp", "svg"]) {
+        if (separated_link.endsWith("." + imgsrc)) {
+          link_to_tag = `<img src="${separated_link}" /><br>`;
+          break;
+        }
+      }
+      thetxt = thetxt.replace(separated_link, link_to_tag);
+    }
+
+    for (let filter_k in msgfilter) {
+      for (let filter_v of msgfilter[filter_k]) {
+        thetxt = thetxt.replaceAll(filter_v, "<i>" + filter_k + "</i>");
+      }
+    }
+
+    return thetxt;
+  }
+
   //메시지 채팅창에 표시
   function showMessage(
     chat,
     uid = `${chat.uid}`,
+    uImg = `${chat.userProfile}`,
     uName = `${chat.userMsg.sender}`,
     mText = `${chat.userMsg.content}`,
   ) {
+    //당사자 입장멘트는 거른다
+    if (uName.length == 0 && mText == MY_NAME + "^님이 입장하셨습니다.") return;
     //true일 경우 알림 메시지 양식, false일 경우 일반 메시지 양식
     //false인데 가지고 있는 MY_USER_ID(=session)체크해서 메시지 받아온 uid와 같을 경우 자기 말풍선 (관리자 식별시도 사용가능)
     //*uid는 프로필 사진 식별시에도 쓴다
     let sendDateTime =
       "<br><sub>" +
       new Date().toLocaleTimeString().split(":").slice(0, 2).join(":") +
-      "</sub><u></u>";
-    chatMessages.innerHTML +=
-      (uid == 0
-        ? `<div class="notice"><b>[알림]</b> <mark>${mText.split("^")[0]}</mark> ${mText.split("^")[1]}`
-        : `<div class="msg">` +
-          ((uid == MY_USER_ID
+      '</sub><u onclick="banuser(this.parentElement.parentElement.children[0].children[1].innerText)"></u>';
+    //사용자에 따른 알림 구분
+    if (uName != "guest") {
+      if (uid == 0)
+        chatMessages.innerHTML += `<div class="notice"><b>[알림]</b> <mark>${mText.split("^")[0]}</mark> ${mText.split("^")[1]}</div>`;
+      else {
+        chatMessages.innerHTML +=
+          `<div class="msg">` +
+          (uid == MY_USER_ID
             ? ``
-            : `<figure><div style="background:center/contain no-repeat url(),turquoise"></div><sup>${uName}</sup></figure>`) +
-            `<span>${mText}${sendDateTime}</span>`)) + `</div>`;
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+            : `<figure><div style="background:center/cover no-repeat url(${uImg}),turquoise"></div><sup>${uName}</sup></figure>`) +
+          `<span>` +
+          reText(mText) +
+          `${sendDateTime}</span>` +
+          `</div>`;
+
+        //사후 경고 : 길이
+        switch (true) {
+          case mText.length >= 120:
+            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>도배·지나친 장문 채팅</mark>은 다른 플래너에게 불편을 줄 수 있습니다.</div>`;
+            break;
+          case reText(mText).includes("<i>"):
+            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>혐오·표현</mark>은 커뮤니티 규정을 위반합니다.</div>`;
+            break;
+          case "윤석열/이재명/홍준표/안철수/심상정/김일성/김정일/김정은/김여정/시진핑/트럼프/이명박/각하/문재인/박근혜/전두환/노무현/김대중/이관언/신창섭/권오창/손원서/이규훈"
+            .split("/")
+            .includes(uName):
+            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>인물 사칭</mark>이 의심되는 플래너입니다. 금융사기에 주의하세요.</div>`;
+            break;
+        }
+      }
+
+      if (
+        chatMessages.children[chatMessages.childElementCount - 1].querySelector(
+          "mark",
+        ) != null
+      ) {
+        let singo = chatMessages.children[chatMessages.childElementCount - 1];
+        //신고당한 경우
+        if (
+          singo.innerText.endsWith("님이 신고되었습니다.") &&
+          singo.querySelector("mark").innerText == MY_NAME
+        ) {
+          ban();
+          MY_USER_ID = 0;
+          MY_NAME = "guest";
+        }
+        //신고가 해제된 경우
+        if (
+          singo.innerText.endsWith("님의 신고가 해제되었습니다.") &&
+          singo.querySelector("mark").innerText ==
+            document.querySelector(".user-chip").innerText
+        ) {
+          ban();
+          MY_USER_ID = Number(user_id);
+          MY_NAME = document.querySelector(".user-chip").innerText;
+        }
+      }
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      if (
+        chatArea.classList.contains("close") ||
+        chatArea.classList.contains("minimize")
+      )
+        chat_alarm.classList.add("alarm");
+    }
+  }
+
+  //채팅 최소화 상태에서 알림이 울리는데 확인시 사라짐
+  // chatMessages.onscroll = () => {
+  //   if (chatMessages.scrollTop == chatMessages.scrollHeight) chat_alarm.classList.remove('alarm');
+  // }
+
+  let bantimer;
+  function ban() {
+    console.log("이름:" + MY_NAME);
+    console.log("아이디:" + MY_USER_ID);
+    //신고로 ban당한 상태 => showMessage 에서 선처리
+    if (MY_USER_ID + MY_NAME == "0guest") {
+      clearTimeout(bantimer);
+      contentInput.placeholder = "신고가 해제되었습니다";
+      contentInput.readOnly = false;
+      contentInput.focus();
+    } else {
+      //신고 전인 상태
+      contentInput.placeholder = "신고를 당해 1분간 채팅이 정지됩니다";
+      contentInput.value = "";
+      contentInput.readOnly = true;
+      bantimer = setTimeout(() => {
+        contentInput.placeholder = "클린한 채팅문화를 위해 노력합시다";
+        contentInput.readOnly = false;
+        contentInput.focus();
+      }, 60000);
+    }
+    console.log("이름:" + MY_NAME);
+    console.log("아이디:" + MY_USER_ID);
   }
 
   contentInput.addEventListener("keydown", (event) => {
@@ -545,4 +1148,9 @@
   }
 
   connect();
+  //시작시 미니모드 (모바일은 미지원)
+  if ((isTouchDevice = navigator.maxTouchPoints == 0)) {
+    chatArea.classList.add("close");
+    chatArea.style.removeProperty("height");
+  }
 </script>

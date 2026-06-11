@@ -10,5 +10,6 @@ public interface PlannersInvitationRepository extends JpaRepository<PlannersInvi
   // 초대받은 사용자가 이미 초대를 받은 상태인지 확인
   boolean existsByPlanners_TidAndInvitee_Uid(Long tid, Long inviteeUid);
 
+  // 초대 상태 여부에 따른 초대 조회
   Optional<PlannersInvitation> findByPlanners_TidAndInvitee_UidAndStatus(Long tid, Long inviteeUid, InvitationStatus status);
 }

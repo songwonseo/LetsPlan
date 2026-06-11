@@ -21,6 +21,8 @@ import com.example.project.repository.PlannersInvitationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -274,26 +276,43 @@ public class PlannersServiceImpl implements PlannersService {
     return null;
   }
 
-  public Map<String, List<Object>> getPlannersUserByTid(Long tid) {
-    List<PlannersUser> result = plannersUserRepository.findByPlanners_Tid(tid);
-    // result.get(0).getMid();
-    User o = result.get(0).getPlanners().getOwner();
-    Map<String, List<Object>> members = new HashMap<>();
-    //방장 추출
-    members.put("owner", Arrays.asList(o.getUid(), o.getName(), o.getProfileImg()));
-    //멤버 추출
-    List<Object> notowner = new ArrayList<>();
-    result.forEach(m -> {
-        if (m.getRole().equals(PlannersRole.USER)) {
-        Object[] arr = {m.getUser().getUid(), m.getUser().getName(), m.getUser().getProfileImg()};
-        notowner.add(arr);
-      }
-    });
-    members.put("members", notowner);
+  public Map<String, Object> getPlannersUserByTid(Long tid) {
+    Optional<Planners> planners = plannersRepository.findById(tid);
+    User owner = null;
+    if (planners.isPresent()) {
+      // 방장 추출
+      owner = planners.get().getOwner();
+    }
+    Map<String, Object> members = new HashMap<>();
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<PlannersUser> page = plannersUserRepository.findByPlanners_Tid(tid, pageable);
+    Page<User> result = page.map(PlannersUser::getUser);
+    members.put("owner", owner);
+    members.put("members", result);
 
-    if (!result.isEmpty()) return members;
-    return null;
+    return members;
   }
+
+  // public Map<String, List<Object>> getPlannersUserByTid(Long tid) {
+  //   List<PlannersUser> result = plannersUserRepository.findByPlanners_Tid(tid);
+  //   // result.get(0).getMid();
+  //   User o = result.get(0).getPlanners().getOwner();
+  //   Map<String, List<Object>> members = new HashMap<>();
+  //   //방장 추출
+  //   members.put("owner", Arrays.asList(o.getUid(), o.getName(), o.getProfileImg()));
+  //   //멤버 추출
+  //   List<Object> notowner = new ArrayList<>();
+  //   result.forEach(m -> {
+  //       if (m.getRole().equals(PlannersRole.USER)) {
+  //       Object[] arr = {m.getUser().getUid(), m.getUser().getName(), m.getUser().getProfileImg()};
+  //       notowner.add(arr);
+  //     }
+  //   });
+  //   members.put("members", notowner);
+
+  //   if (!result.isEmpty()) return members;
+  //   return null;
+  // }
 
   @Override
   public Long inviteUser(Long uid, Long tid, String email) {

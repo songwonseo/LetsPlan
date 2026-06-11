@@ -42,12 +42,8 @@
         <div class="detail-shell">
           <div th:replace="~{layout/plannersTap}"></div>
           <article class="detail-card">
-            <p sec:authorize="isAnonymous()" class="empty-message">
-              플래너즈에 가입한 회원만 확인 가능함 ㅇㅇ
-            </p>
-
-            <p th:if="${!isMember}" class="empty-message">
-              플래너즈에 가입한 회원만 확인 가능함 ㅇㅇ
+            <p th:if="${!isMember}" class="empty-message" style="margin: 32px">
+              플래너즈에 가입된 회원만 확인 가능합니다
             </p>
             <section
               class="info-section"
@@ -64,13 +60,58 @@
                 >
                   <img
                     class="member-avatar"
-                    th:src="${a_member[2] != null && a_member[2] != '' ? a_member[2] : '/img/profile.png'}"
+                    th:src="${a_member.profileImg != null && a_member.profileImg != '' ? a_member.profileImg : '/img/profile.png'}"
                     alt="멤버 프로필"
                   />
                   <div class="member-info">
-                    <span class="name" th:text="${a_member[1]}">멤버 이름</span>
-                    <span class="role">플래너</span>
+                    <span class="name" th:text="${a_member.name}"
+                      >멤버 이름</span
+                    >
+                    <span class="email" th:text="${a_member.email}"
+                      >이메일</span
+                    >
                   </div>
+                  <button
+                    class="add-friend"
+                    th:data-uid="${a_member.uid}"
+                    th:data-name="${a_member.name}"
+                    onclick="addFriend(this)"
+                  >
+                    친구 추가 +
+                  </button>
+                </li>
+              </ul>
+
+              <ul
+                class="pagination h-100 justify-content-center align-items-center"
+              >
+                <li th:if="${!memberList['members'].first}">
+                  <a
+                    th:href="@{/member/list(page=${memberList['members'].number})}"
+                    class="page-link"
+                  >
+                    이전
+                  </a>
+                </li>
+
+                <li
+                  th:each="pageNum : ${#numbers.sequence(1, memberList['members'].totalPages)}"
+                >
+                  <a
+                    th:href="@{/member/list(page=${pageNum})}"
+                    th:class="'page-link' + (${memberList['members'].number + 1 == pageNum} ? ' active' : '')"
+                  >
+                    [[${pageNum}]]
+                  </a>
+                </li>
+
+                <li th:if="${!memberList['members'].last}">
+                  <a
+                    th:href="@{/member/list(page=${memberList['members'].number + 2})}"
+                    class="page-link"
+                  >
+                    다음
+                  </a>
                 </li>
               </ul>
             </section>

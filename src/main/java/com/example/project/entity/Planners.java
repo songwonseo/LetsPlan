@@ -73,6 +73,10 @@ public class Planners extends BasicEntity {
   @Builder.Default
   private List<Favorite> favorites = new ArrayList<>();
 
+  // 가입 양식
+  @Column(columnDefinition = "TEXT")
+  private String formSchema;
+
   public void increasePopulation() {
     this.population++;
   }
@@ -101,4 +105,7 @@ public class Planners extends BasicEntity {
     this.plannersBanner = plannersBanner;
   }
 
+  public void changeFormSchema(String formSchema) {
+    this.formSchema = formSchema;
+  }
 }

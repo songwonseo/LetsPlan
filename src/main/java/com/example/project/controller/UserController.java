@@ -40,6 +40,7 @@ public class UserController {
 
   private final UserService userService;
 
+  // 로그인 페이지
   @GetMapping("/login")
   public String login(@RequestParam(value = "error", required = false) String error, Model model) {
     if (error != null) {
@@ -48,11 +49,13 @@ public class UserController {
     return "user/login";
   }
 
+  // 회원가입 페이지
   @GetMapping("/register")
   public String register() {
     return "user/register";
   }
 
+  // 회원가입
   @PostMapping("/register")
   public String register(RegisterUserDTO registerUserDTO, @RequestParam(value = "error", required = false) String error,
                          @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
@@ -64,11 +67,13 @@ public class UserController {
     }
   }
 
+  // 로그아웃
   @GetMapping("/logout")
   public String logout() {
     return "user/logout";
   }
 
+  // 마이페이지
   @GetMapping("/mypage")
   public String myPage(@AuthenticationPrincipal AuthUserDTO user, Model model) {
     if (user != null) {
@@ -78,6 +83,7 @@ public class UserController {
     return "user/mypage";
   }
 
+  // 회원정보 수정 페이지
   @GetMapping("/modify")
   public String modifyForm(@AuthenticationPrincipal AuthUserDTO user, Model model) {
     if (user != null) {
@@ -87,21 +93,25 @@ public class UserController {
     return "user/modify";
   }
 
+  // 회원정보 수정
   @PostMapping("/modify")
-  public String modify(ResponseUserDTO responseUserDTO, 
-  @RequestParam(value = "profileFile", required = false)
-  MultipartFile profileFile,
-  @AuthenticationPrincipal AuthUserDTO user,
-  HttpSession session) {
+  public String modify(RegisterUserDTO registerUserDTO, @RequestParam(value = "profileFile", required = false)
+                       MultipartFile profileFile, @AuthenticationPrincipal AuthUserDTO user,
+                       RedirectAttributes redirectAttributes) {
+    try {
+      ResponseUserDTO updatedUser =
+              userService.modifyUser(registerUserDTO, profileFile, uploadPath);
 
-    System.out.println(profileFile.getOriginalFilename());
-    Long uid = userService.modifyUser(responseUserDTO, profileFile);
-  
-    return "redirect:/user/mypage";
-  }
+      if (user != null) {
+        user.setName(updatedUser.getName());
+        user.setProfileImg(updatedUser.getProfileImg());
+      }
 
-  @GetMapping("/friends")
-  public String friends() {
-    return "user/friends";
+      return "redirect:/user/mypage";
+
+    } catch (Exception e) {
+      redirectAttributes.addFlashAttribute("modifyError", e.getMessage());
+      return "redirect:/user/modify";
+    }
   }
 }
