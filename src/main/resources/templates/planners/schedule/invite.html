@@ -12,188 +12,1026 @@
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap"
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
     />
+    <div th:replace="~{layout/chat_socket}"></div>
     <style>
-      /* 폰트 및 기본 스타일 리셋 */
-      @import url("https://googleapis.com");
-
-      /*body {*/
-      /*    font-family: 'Montserrat', 'Noto Sans KR', sans-serif;*/
-      /*    background-color: #0a0a0c;*/
-      /*    color: #ffffff;*/
-      /*    min-height: 100vh;*/
-      /*    display: flex;*/
-      /*    justify-content: center;*/
-      /*    align-items: center;*/
-      /*    overflow: hidden;*/
-      /*    position: relative;*/
-      /*}*/
-
-      /*!* 쌈뽕한 움직이는 그라디언트 배경 오버레이 *!*/
-      /*body::before {*/
-      /*    content: '';*/
-      /*    position: absolute;*/
-      /*    width: 150%;*/
-      /*    height: 150%;*/
-      /*    background: radial-gradient(circle at 30% 30%, #6366f1 0%, transparent 40%),*/
-      /*    radial-gradient(circle at 70% 60%, #d946ef 0%, transparent 40%);*/
-      /*    z-index: 1;*/
-      /*    opacity: 0.6;*/
-      /*    filter: blur(80px);*/
-      /*    animation: floatBg 10s ease-in-out infinite alternate;*/
-      /*}*/
-
-      @keyframes floatBg {
-        0% {
-          transform: translate(0, 0) rotate(0deg);
-        }
-        100% {
-          transform: translate(-5%, -5%) rotate(10deg);
-        }
+      :root {
+        --bg: #0f172a;
+        --panel: #ffffff;
+        --blue: #2563eb;
+        --gray: #64748b;
+        --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
       }
 
-      /* 메인 컨텐츠 컨테이너 */
-      .container {
-        background: darkviolet;
-        box-shadow:
-          15px 15px 8px #fff inset,
-          -15px -15px 8px #fff inset;
-        margin: 0 auto;
+      * {
+        /* margin: 0;
+        padding: 0;
+        box-sizing: border-box; */
+      }
+
+      html,
+      body {
+        /* width:100%;
+    height:100%;
+    overflow:hidden;
+    background:
+    radial-gradient(circle at top,
+    #1e293b,
+    #0f172a);
+    font-family:
+    Pretendard,
+    sans-serif; */
+      }
+
+      body {
         position: relative;
-        z-index: 2;
-        text-align: center;
-        padding: 2rem;
-        max-width: 600px;
+      }
+
+      /* ===========================
+   MAIN
+=========================== */
+
+      #app {
         width: 100%;
+        height: 100%;
+        position: relative;
+        margin-top: 30vh;
       }
 
-      /* 배지 스타일 */
-      .badge {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border-radius: 99px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 2px;
-        color: #a5b4fc;
-        margin-bottom: 2rem;
-        text-transform: uppercase;
-      }
+      /* ===========================
+   DOCUMENT
+=========================== */
 
-      /* 메인 타이틀 (그라디언트 + 네온) */
-      h1 {
-        font-size: clamp(2.5rem, 8vw, 4.5rem);
-        font-weight: 900;
-        letter-spacing: -1px;
-        line-height: 1.1;
-        margin-bottom: 1.5rem;
-        background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-
-      /* 서브 텍스트 */
-      p {
-        font-size: clamp(1rem, 3vw, 1.2rem);
-        color: #94a3b8;
-        line-height: 1.6;
-        margin-bottom: 3rem;
-        word-break: keep-all;
-      }
-
-      /* 뉴스레터 구독 폼 (유리창 효과) */
-      .input-group {
+      .document-stage {
+        position: absolute;
+        inset: 0;
         display: flex;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(20px);
-        padding: 0.5rem;
-        border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        justify-content: center;
+        align-items: center;
+        perspective: 2200px;
       }
 
-      input[type="email"] {
-        flex: 1;
-        background: transparent;
+      .document {
+        width: 780px;
+        height: 540px;
+
+        background: white;
+
+        border-radius: 14px;
+
+        box-shadow: var(--shadow);
+
+        position: relative;
+
+        transform-style: preserve-3d;
+
+        transform: rotateX(70deg) rotateZ(-14deg) translateY(-30px);
+
+        transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .document.final {
+        transform: rotateX(0deg) rotateZ(0deg) translateY(0px);
+      }
+
+      .paper-shadow {
+        position: absolute;
+        inset: 0;
+        border-radius: 14px;
+        transform: translateZ(-40px);
+        background: rgba(0, 0, 0, 0.18);
+        filter: blur(18px);
+      }
+
+      .paper {
+        position: absolute;
+        inset: 0;
+        border-radius: 14px;
+        background: white;
+        overflow: hidden;
+      }
+
+      .paper::before {
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        background: linear-gradient(transparent 95%, rgba(0, 0, 0, 0.03) 100%);
+
+        background-size: 100% 42px;
+      }
+
+      .header-line {
+        width: 100%;
+        height: 80px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 24px;
+        font-weight: 700;
+
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .form-area {
+        padding: 35px;
+      }
+
+      .form-row {
+        margin-bottom: 34px;
+      }
+
+      .form-label {
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 10px;
+      }
+
+      .form-value {
+        min-height: 42px;
+
+        font-size: 34px;
+
+        color: #111827;
+
+        font-family: "Caveat", cursive;
+      }
+
+      .small-value {
+        font-size: 26px;
+      }
+
+      /* ===========================
+   PEN
+=========================== */
+
+      .pen {
+        position: absolute;
+
+        width: 120px;
+        height: 120px;
+
+        pointer-events: none;
+
+        z-index: 100;
+
+        transition:
+          left 0.1s linear,
+          top 0.1s linear;
+      }
+
+      .pen svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .pen-writing {
+        animation: writingTilt 0.18s infinite;
+      }
+
+      .pen-erasing {
+        animation: eraseTilt 0.18s infinite;
+      }
+
+      @keyframes writingTilt {
+        0% {
+          transform: rotate(-10deg);
+        }
+
+        50% {
+          transform: rotate(10deg);
+        }
+
+        100% {
+          transform: rotate(-10deg);
+        }
+      }
+
+      @keyframes eraseTilt {
+        0% {
+          transform: rotate(10deg);
+        }
+
+        50% {
+          transform: rotate(-10deg);
+        }
+
+        100% {
+          transform: rotate(10deg);
+        }
+      }
+
+      /* ===========================
+   INPUT PANEL
+=========================== */
+
+      .input-panel {
+        position: absolute;
+
+        left: 50%;
+        bottom: 40px;
+
+        transform: translateX(-50%);
+
+        width: 760px;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        transition: all 0.5s ease;
+      }
+
+      .input-panel.hide {
+        opacity: 0;
+
+        transform: translateX(-50%) translateY(80px);
+      }
+
+      .step-input {
+        width: 100%;
+
+        padding: 18px 22px;
+
         border: none;
+
         outline: none;
-        padding: 1rem 1.5rem;
-        color: #ffffff;
-        font-size: 1rem;
+
+        border-radius: 16px;
+
+        background: rgba(255, 255, 255, 0.92);
+
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+
+        font-size: 18px;
       }
 
-      input[type="email"]::placeholder {
+      .step-input::placeholder {
         color: #64748b;
       }
 
-      button {
-        background: #ffffff;
-        color: #0a0a0c;
-        border: none;
-        outline: none;
-        padding: 1rem 2rem;
-        border-radius: 12px;
-        font-size: 1rem;
+      /* ===========================
+   DATE STAGE
+=========================== */
+
+      .date-stage {
+        position: absolute;
+
+        inset: 0;
+
+        display: none;
+
+        align-items: center;
+        justify-content: center;
+
+        z-index: 200;
+      }
+
+      .date-stage.show {
+        display: flex;
+      }
+
+      .calendar-wrap {
+        width: 900px;
+
+        height: 620px;
+
+        display: flex;
+
+        gap: 24px;
+
+        align-items: flex-start;
+        justify-content: center;
+      }
+
+      .date-fields {
+        width: 260px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 18px;
+      }
+
+      .date-card {
+        background: white;
+
+        border-radius: 18px;
+
+        padding: 20px;
+
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+
+      .date-card h3 {
+        font-size: 14px;
+
+        color: #64748b;
+
+        margin-bottom: 10px;
+      }
+
+      .date-display {
+        font-size: 20px;
+
         font-weight: 700;
+
+        color: #111827;
+      }
+
+      .next-btn {
+        width: 72px;
+        height: 72px;
+
+        border-radius: 50%;
+
+        border: none;
+
         cursor: pointer;
-        transition: all 0.3s ease;
+
+        background: var(--blue);
+
+        color: white;
+
+        font-size: 28px;
+
+        box-shadow: 0 12px 25px rgba(37, 99, 235, 0.4);
       }
 
-      button:hover {
-        background: #6366f1;
-        color: #ffffff;
-        box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+      .calendar {
+        width: 560px;
+
+        background: white;
+
+        border-radius: 22px;
+
+        overflow: hidden;
+
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+
+        animation: dropCalendar 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
 
-      /* 반응형 모바일 최적화 */
-      @media (max-width: 480px) {
-        .input-group {
-          flex-direction: column;
-          background: transparent;
-          border: none;
-          padding: 0;
-          gap: 1rem;
+      @keyframes dropCalendar {
+        from {
+          transform: translateY(-700px);
         }
-        input[type="email"] {
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 12px;
-          padding: 1.2rem;
+
+        to {
+          transform: translateY(0px);
         }
-        button {
-          padding: 1.2rem;
+      }
+
+      .calendar-header {
+        height: 80px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 0 24px;
+
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .month-title {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .nav-btn {
+        width: 44px;
+        height: 44px;
+
+        border: none;
+
+        border-radius: 50%;
+
+        cursor: pointer;
+
+        background: #f1f5f9;
+      }
+
+      .weekdays {
+        display: grid;
+
+        grid-template-columns: repeat(7, 1fr);
+
+        padding: 15px;
+      }
+
+      .weekdays div {
+        text-align: center;
+
+        font-weight: 700;
+
+        color: #64748b;
+      }
+
+      .days {
+        display: grid;
+
+        grid-template-columns: repeat(7, 1fr);
+
+        gap: 8px;
+
+        padding: 15px;
+      }
+
+      .day {
+        height: 60px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 12px;
+
+        cursor: pointer;
+
+        transition: 0.2s;
+      }
+
+      .day:hover {
+        background: #eff6ff;
+      }
+
+      .day.empty {
+        cursor: default;
+      }
+
+      .day.selected {
+        background: #2563eb;
+
+        color: white;
+      }
+
+      /* ===========================
+   FINAL SCREEN
+=========================== */
+
+      .final-screen {
+        position: absolute;
+
+        inset: 0;
+
+        display: none;
+
+        justify-content: center;
+        align-items: center;
+
+        z-index: 300;
+      }
+
+      .final-screen.show {
+        display: flex;
+      }
+
+      .confirm-card {
+        width: 820px;
+
+        background: white;
+
+        border-radius: 24px;
+
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+
+        padding: 40px;
+
+        color: #111827;
+      }
+
+      .confirm-title {
+        font-size: 30px;
+
+        font-weight: 800;
+
+        margin-bottom: 35px;
+      }
+
+      .confirm-item {
+        margin-bottom: 25px;
+      }
+
+      .confirm-label {
+        font-size: 14px;
+
+        color: #64748b;
+
+        margin-bottom: 8px;
+      }
+
+      .confirm-value {
+        font-size: 24px;
+
+        font-weight: 600;
+      }
+
+      .confirm-actions {
+        margin-top: 40px;
+
+        display: flex;
+
+        justify-content: flex-end;
+
+        gap: 12px;
+      }
+
+      .primary-btn {
+        border: none;
+
+        cursor: pointer;
+
+        border-radius: 14px;
+
+        padding: 14px 24px;
+
+        background: #2563eb;
+
+        color: white;
+
+        font-weight: 700;
+      }
+
+      .secondary-btn {
+        border: none;
+
+        cursor: pointer;
+
+        border-radius: 14px;
+
+        padding: 14px 24px;
+
+        background: white;
+
+        border: 1px solid #cbd5e1;
+
+        color: #64748b;
+
+        font-weight: 700;
+      }
+
+      .fade-out {
+        animation: fadeOut 0.4s forwards;
+      }
+
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+          transform: translateY(60px);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.4s forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(60px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
       }
     </style>
   </head>
   <body>
     <div th:replace="~{layout/header}"></div>
-    <main>
-      <div th:replace="~{layout/plannersTap}"></div>
-      <div class="container">
-        <div class="badge">We are coming soon</div>
-        <h1>새로운 경험을<br />준비 중입니다</h1>
-        <p>
-          더 멋진 모습으로 찾아뵙기 위해 열심히 단장하고 있습니다. 오픈 소식을
-          가장 먼저 받아보세요.
-        </p>
 
-        <!-- 이메일 수집 폼 (필요 없으면 제거 가능) -->
-        <form
-          class="input-group"
-          onsubmit="
-            event.preventDefault();
-            alert('준비 중인 기능입니다.');
-          "
-        >
-          <input type="email" placeholder="이메일 주소를 입력하세요" required />
-          <button type="submit">알림 받기</button>
-        </form>
+    <main class="detail-main">
+      <div class="detail-shell">
+        <div th:replace="~{layout/plannersTap}"></div>
+
+        <div id="app">
+          <div class="document-stage">
+            <div class="document" id="document">
+              <div class="paper-shadow"></div>
+
+              <div class="paper">
+                <div class="header-line">일정 계획서</div>
+
+                <div class="form-area">
+                  <div class="form-row">
+                    <div class="form-label">제목</div>
+
+                    <div class="form-value" id="titlePreview"></div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-label">내용</div>
+
+                    <div class="form-value" id="contentPreview"></div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-label">시작일</div>
+
+                    <div class="form-value small-value" id="startPreview"></div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-label">종료일</div>
+
+                    <div class="form-value small-value" id="endPreview"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pen" id="pen">
+              <svg viewBox="0 0 200 200">
+                <g>
+                  <path
+                    d="M40 150 L130 60"
+                    stroke="#8b5e3c"
+                    stroke-width="16"
+                    stroke-linecap="round"
+                  />
+
+                  <path
+                    d="M128 58 L165 25"
+                    stroke="#d4af37"
+                    stroke-width="14"
+                    stroke-linecap="round"
+                  />
+
+                  <path
+                    d="M165 25 L180 10 L188 18 L172 33 Z"
+                    fill="#f8fafc"
+                    stroke="#475569"
+                    stroke-width="2"
+                  />
+
+                  <circle cx="130" cy="60" r="8" fill="#334155" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- INPUT STEP -->
+
+          <div class="input-panel" id="inputPanel">
+            <input
+              id="stepInput"
+              class="step-input"
+              placeholder="일정의 제목을 작성하세요"
+            />
+          </div>
+
+          <!-- DATE STEP -->
+
+          <div class="date-stage" id="dateStage">
+            <div class="calendar-wrap">
+              <div class="date-fields">
+                <div class="date-card">
+                  <h3>시작일</h3>
+
+                  <div id="startDateText" class="date-display">선택하세요</div>
+                </div>
+
+                <div class="date-card">
+                  <h3>종료일</h3>
+
+                  <div id="endDateText" class="date-display">선택하세요</div>
+                </div>
+
+                <button id="finishDateBtn" class="next-btn">→</button>
+              </div>
+
+              <div class="calendar">
+                <div class="calendar-header">
+                  <button class="nav-btn" id="prevMonth">◀</button>
+
+                  <div class="month-title" id="monthTitle"></div>
+
+                  <button class="nav-btn" id="nextMonth">▶</button>
+                </div>
+
+                <div class="weekdays">
+                  <div>일</div>
+                  <div>월</div>
+                  <div>화</div>
+                  <div>수</div>
+                  <div>목</div>
+                  <div>금</div>
+                  <div>토</div>
+                </div>
+
+                <div class="days" id="daysGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FINAL -->
+
+          <div class="final-screen" id="finalScreen">
+            <div class="confirm-card">
+              <div class="confirm-title">이 일정이 맞습니까?</div>
+
+              <div class="confirm-item">
+                <div class="confirm-label">제목</div>
+
+                <div class="confirm-value" id="finalTitle"></div>
+              </div>
+
+              <div class="confirm-item">
+                <div class="confirm-label">내용</div>
+
+                <div class="confirm-value" id="finalContent"></div>
+              </div>
+
+              <div class="confirm-item">
+                <div class="confirm-label">시작일</div>
+
+                <div class="confirm-value" id="finalStart"></div>
+              </div>
+
+              <div class="confirm-item">
+                <div class="confirm-label">종료일</div>
+
+                <div class="confirm-value" id="finalEnd"></div>
+              </div>
+
+              <div class="confirm-actions">
+                <button class="primary-btn" id="registerBtn">
+                  일정 등록하기
+                </button>
+
+                <button class="secondary-btn" id="cancelBtn">
+                  작성 취소하기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          const state = {
+            step: 0,
+
+            title: "",
+            content: "",
+
+            startDate: "",
+            endDate: "",
+          };
+
+          const stepInput = document.getElementById("stepInput");
+
+          const inputPanel = document.getElementById("inputPanel");
+
+          const pen = document.getElementById("pen");
+
+          const titlePreview = document.getElementById("titlePreview");
+
+          const contentPreview = document.getElementById("contentPreview");
+
+          const startPreview = document.getElementById("startPreview");
+
+          const endPreview = document.getElementById("endPreview");
+
+          function movePen(len, row) {
+            const x = window.innerWidth / 2 - 250 + len * 14;
+
+            const y = row === 0 ? 250 : 330;
+
+            pen.style.left = "Calc(" + (x + "px") + " - 24vw)";
+
+            pen.style.top = "Calc(" + (y + "px") + " - 42vh)";
+          }
+
+          let previousLength = 0;
+
+          stepInput.addEventListener("input", (e) => {
+            const value = e.target.value;
+
+            if (value.length > previousLength) {
+              pen.classList.remove("pen-erasing");
+
+              pen.classList.add("pen-writing");
+            } else {
+              pen.classList.remove("pen-writing");
+
+              pen.classList.add("pen-erasing");
+            }
+
+            previousLength = value.length;
+
+            movePen(value.length, state.step);
+
+            if (state.step === 0) {
+              state.title = value;
+
+              titlePreview.textContent = value;
+            } else {
+              state.content = value;
+
+              contentPreview.textContent = value;
+            }
+          });
+
+          stepInput.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter") return;
+
+            e.preventDefault();
+
+            if (state.step === 0) {
+              state.step = 1;
+
+              inputPanel.classList.add("fade-out");
+
+              setTimeout(() => {
+                inputPanel.classList.remove("fade-out");
+
+                inputPanel.classList.add("fade-in");
+
+                stepInput.value = "";
+
+                previousLength = 0;
+
+                stepInput.placeholder = "일정의 내용을 작성하세요";
+              }, 400);
+
+              setTimeout(() => {
+                inputPanel.classList.remove("fade-in");
+              }, 800);
+            } else if (state.step === 1) {
+              inputPanel.classList.add("hide");
+
+              document.getElementById("dateStage").classList.add("show");
+
+              renderCalendar();
+            }
+          });
+
+          /* ===========================
+   CALENDAR
+=========================== */
+
+          let currentMonth = 0;
+          let currentYear = 2026;
+
+          let selectingStart = true;
+
+          const monthTitle = document.getElementById("monthTitle");
+
+          const daysGrid = document.getElementById("daysGrid");
+
+          const startDateText = document.getElementById("startDateText");
+
+          const endDateText = document.getElementById("endDateText");
+
+          function renderCalendar() {
+            const date = new Date(currentYear, currentMonth, 1);
+
+            const firstDay = date.getDay();
+
+            const lastDate = new Date(
+              currentYear,
+              currentMonth + 1,
+              0,
+            ).getDate();
+
+            monthTitle.textContent = `${currentYear}년 ${currentMonth + 1}월`;
+
+            daysGrid.innerHTML = "";
+
+            for (let i = 0; i < firstDay; i++) {
+              const empty = document.createElement("div");
+
+              empty.className = "day empty";
+
+              daysGrid.appendChild(empty);
+            }
+
+            for (let d = 1; d <= lastDate; d++) {
+              const day = document.createElement("div");
+
+              day.className = "day";
+
+              day.textContent = d;
+
+              day.onclick = () => {
+                const selected = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+                if (selectingStart) {
+                  state.startDate = selected;
+
+                  startDateText.textContent = selected;
+
+                  startPreview.textContent = selected;
+
+                  selectingStart = false;
+                } else {
+                  state.endDate = selected;
+
+                  endDateText.textContent = selected;
+
+                  endPreview.textContent = selected;
+                }
+
+                day.classList.add("selected");
+              };
+
+              daysGrid.appendChild(day);
+            }
+          }
+
+          document.getElementById("prevMonth").onclick = () => {
+            currentMonth--;
+
+            if (currentMonth < 0) {
+              currentMonth = 11;
+              currentYear--;
+            }
+
+            renderCalendar();
+          };
+
+          document.getElementById("nextMonth").onclick = () => {
+            currentMonth++;
+
+            if (currentMonth > 11) {
+              currentMonth = 0;
+              currentYear++;
+            }
+
+            renderCalendar();
+          };
+
+          /* ===========================
+   FINAL STEP
+=========================== */
+
+          document.getElementById("finishDateBtn").onclick = () => {
+            if (!state.startDate || !state.endDate) {
+              alert("시작일과 종료일을 선택하세요.");
+              return;
+            }
+
+            document.getElementById("dateStage").classList.remove("show");
+
+            const documentPaper = document.getElementById("document");
+
+            documentPaper.classList.add("final");
+
+            setTimeout(() => {
+              document.getElementById("finalScreen").classList.add("show");
+
+              document.getElementById("finalTitle").textContent = state.title;
+
+              document.getElementById("finalContent").textContent =
+                state.content;
+
+              document.getElementById("finalStart").textContent =
+                state.startDate;
+
+              document.getElementById("finalEnd").textContent = state.endDate;
+            }, 1000);
+          };
+
+          /* ===========================
+   BUTTONS
+=========================== */
+
+          document.getElementById("registerBtn").onclick = () => {
+            alert(
+              `일정 등록 완료
+
+제목: ${state.title}
+내용: ${state.content}
+시작일: ${state.startDate}
+종료일: ${state.endDate}`,
+            );
+          };
+
+          document.getElementById("cancelBtn").onclick = () => {
+            location.reload();
+          };
+
+          /* ===========================
+   INITIAL PEN POSITION
+=========================== */
+
+          pen.style.left = window.innerWidth / 2 - 250 + "px";
+
+          pen.style.top = "250px";
+          //init
+          stepInput.focus();
+        </script>
       </div>
     </main>
     <script th:src="@{/js/header.js}"></script>

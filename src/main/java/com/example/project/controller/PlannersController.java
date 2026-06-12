@@ -162,11 +162,11 @@ public class PlannersController {
   public String getPlannersDetail(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid,
                                   Model model, PageRequestDTO pageRequestDTO) {
       Long uid = user != null ? user.getUid() : null;
-      return getPlannersDTO(tid, model, "detail", uid, pageRequestDTO);
+      return getPlannersDTO(tid, model, "detail", uid, pageRequestDTO, 1);
   }
                                   
   // 플래너즈 페이지 종합 메서드
-  private String getPlannersDTO(Long tid, Model model, String suffix, Long uid, PageRequestDTO pageRequestDTO) {
+  private String getPlannersDTO(Long tid, Model model, String suffix, Long uid, PageRequestDTO pageRequestDTO, int memberPage) {
     //플래너즈 정보
     ResponsePlannersDTO responsePlannersDTO = plannersService.getPlannersById(tid);
     if (responsePlannersDTO != null) {
@@ -180,7 +180,8 @@ public class PlannersController {
       model.addAttribute("plannersDTO", responsePlannersDTO);
       model.addAttribute("pageRequestDTO", pageRequestDTO);
       model.addAttribute("isMember", plannersService.isMember(tid, uid));
-      model.addAttribute("memberList", plannersService.getPlannersUserByTid(tid));
+      model.addAttribute("previewMembers", plannersService.getPreviewMembers(tid));
+      model.addAttribute("memberList", plannersService.getPlannersUserByTid(tid, memberPage));
       //      model.addAttribute("", plannersService.memberList(tid));
       //좋아요 조회
       if (uid != null && favoriteService.get(uid).contains(tid)) model.addAttribute("active", "active");
@@ -192,6 +193,11 @@ public class PlannersController {
   // 플래너즈 가입 페이지
   @GetMapping("/join")
   public String joinPlanners(Model model, @AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
+    // 사용자가 로그인 상태이며 (null 아님), 이미 가입된 멤버인지 확인
+    if (user != null && plannersService.isMember(tid, user.getUid())) {
+      // 이미 가입된 회원이면 플래너즈 상세 페이지로 강제 리다이렉트
+      return "redirect:/planners?tid=" + tid;
+    }
     model.addAttribute("tid", tid);
     return "/planners/join";
   }
@@ -199,11 +205,13 @@ public class PlannersController {
   // 플래너즈 멤버 목록 조회
   @GetMapping("/member")
   public String getMemberAll(@AuthenticationPrincipal AuthUserDTO user,
-                             @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+                             @RequestParam("tid") Long tid, Model model, 
+                             @RequestParam(value = "memberPage", defaultValue = "1") int memberPage, 
+                             PageRequestDTO pageRequestDTO) {
       Long uid = user != null ? user.getUid() : null;
       
-      return getPlannersDTO(tid, model, "member", uid, pageRequestDTO);
-    }
+      return getPlannersDTO(tid, model, "member", uid, pageRequestDTO, memberPage);
+  }
     
   // 플래너즈 리뷰 목록 조회
   @GetMapping("/review")
@@ -214,8 +222,8 @@ public class PlannersController {
       //일정 테이블에서 tid는 planners_id
       //리뷰 테이블(schedule_comment) 테이블에서 sid는 schedule_id
       // ResponsePlannersDTO responsePlannersDTO = plannersService.getPlansByTid(tid);
-      return getPlannersDTO(tid, model, "review", uid, pageRequestDTO);
-    }
+      return getPlannersDTO(tid, model, "review", uid, pageRequestDTO, 1);
+  }
       
   // 플래너즈 관리자 페이지
   @GetMapping("/admin")
@@ -223,7 +231,7 @@ public class PlannersController {
                              @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
       Long uid = user != null ? user.getUid() : null;
       
-      return getPlannersDTO(tid, model, "admin", uid, pageRequestDTO);
+      return getPlannersDTO(tid, model, "admin", uid, pageRequestDTO, 1);
   }
   
   // 플래너즈 수정

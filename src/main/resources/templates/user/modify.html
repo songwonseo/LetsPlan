@@ -106,8 +106,6 @@
           const password = document.getElementById("password").value;
           const passwordConfirm =
             document.getElementById("passwordConfirm").value;
-          const profileFile = document.getElementById("profileFile");
-          const profilePreview = document.getElementById("profilePreview");
 
           if (!name.value.trim()) {
             e.preventDefault();
@@ -123,17 +121,20 @@
               document.getElementById("passwordConfirm").focus();
             }
           }
-
-          profileFile.addEventListener("change", function () {
-            const file = this.files[0];
-
-            if (!file) {
-              return;
-            }
-
-            profilePreview.src = URL.createObjectURL(file);
-          });
         });
+
+      const profileFile = document.getElementById("profileFile");
+      const profilePreview = document.getElementById("profilePreview");
+
+      profileFile.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+          return;
+        }
+
+        profilePreview.src = URL.createObjectURL(file);
+      });
     </script>
   </body>
 </html>

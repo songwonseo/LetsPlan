@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.project.dto.FriendDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.Friend;
 import com.example.project.entity.FriendStatus;
@@ -29,34 +30,77 @@ public class FriendServiceImpl implements FriendService {
   private final UserService userService;
   
   @Override
-  public List<ResponseUserDTO> getFriendList(Long uid) {
+  public List<FriendDTO> getFriendList(Long uid) {
 
     List<Friend> friends = friendRepository.findFriends(uid);
 
-    if (friends.isEmpty()) {
+    return friends.stream().map(f -> {
+             User user = f.getRequester().getUid().equals(uid) ? f.getReceiver() : f.getRequester();
 
-    }
-    List<User> users = friends.stream().map(f -> 
-      f.getRequester().getUid().equals(uid) ? f.getReceiver() : f.getRequester()
-    ).toList();
-
-    return users.stream()
-            .map(userService::entityToDto)
-            .toList();
+             return FriendDTO.builder()
+                 .ffid(f.getFfid())
+                 .uid(user.getUid())
+                 .name(user.getName())
+                 .email(user.getEmail())
+                 .profileImg(user.getProfileImg())
+                 .status(FriendStatus.ACCEPTED)
+                 .build();
+             }).toList();
   }
 
   @Override
-  public List<ResponseUserDTO> searchFriend(String keyword) {
+  public List<FriendDTO> searchFriend(Long uid, String keyword) {
 
-    List<Friend> friends = friendRepository.findByNameContaining(keyword);
+    List<Friend> friends = friendRepository.findByNameContaining(uid, keyword);
 
-    List<User> users = friends.stream().map(f -> 
-      f.getRequester().getName().contains(keyword) ? f.getReceiver() : f.getRequester()
-    ).toList();
+    return friends.stream().map(f -> {
+             User user = f.getRequester().getUid().equals(uid) ? f.getReceiver() : f.getRequester();
 
-    return users.stream()
-            .map(userService::entityToDto)
-            .toList();
+             return FriendDTO.builder()
+                 .ffid(f.getFfid())
+                 .uid(user.getUid())
+                 .name(user.getName())
+                 .email(user.getEmail())
+                 .profileImg(user.getProfileImg())
+                 .status(FriendStatus.ACCEPTED)
+                 .build();
+             }).toList();
+  }
+
+  @Override
+  public List<FriendDTO> getFriendRequestList(Long uid) {
+    List<Friend> friends = friendRepository.findFriendRequests(uid);
+
+    return friends.stream().map(f -> {
+             User user = f.getRequester().getUid().equals(uid) ? f.getReceiver() : f.getRequester();
+
+             return FriendDTO.builder()
+                 .ffid(f.getFfid())
+                 .uid(user.getUid())
+                 .name(user.getName())
+                 .email(user.getEmail())
+                 .profileImg(user.getProfileImg())
+                 .status(FriendStatus.PENDING)
+                 .build();
+             }).toList();
+  }
+
+  @Override
+  public List<FriendDTO> searchFriendRequestList(Long uid, String keyword) {
+    List<Friend> friends = friendRepository.findFriendRequestsByNameContaining(uid, keyword);
+
+    return friends.stream().map(f -> {
+             User user = f.getRequester().getUid().equals(uid) ? f.getReceiver() : f.getRequester();
+
+             return FriendDTO.builder()
+                 .ffid(f.getFfid())
+                 .uid(user.getUid())
+                 .name(user.getName())
+                 .email(user.getEmail())
+                 .profileImg(user.getProfileImg())
+                 .status(FriendStatus.PENDING)
+                 .build();
+             }).toList();
   }
 
   @Override
@@ -84,6 +128,42 @@ public class FriendServiceImpl implements FriendService {
                                     .type(NotificationType.ACTIVITY)
                                     .build();
       notificationRepository.save(notification);
+      return 1L;
+    }
+    return 0L;
+  }
+
+  @Override
+  public Long acceptRequest(Long requesterUid, Long receiverUid) {
+    Friend friend = friendRepository.findFriend(requesterUid, receiverUid);
+
+    if (friend == null) {
+      return 0L;
+    }
+    
+    friend.changeStatus(FriendStatus.ACCEPTED);
+    friendRepository.save(friend);
+    return 1L;
+  }
+
+  @Override
+  public Long declineRequest(Long requesterUid, Long receiverUid) {
+    Friend friend = friendRepository.findFriend(requesterUid, receiverUid);
+
+    if (friend == null) {
+      return 0L;
+    }
+    
+    friendRepository.delete(friend);
+    return 1L;
+  }
+
+  @Override
+  public Long removeFriend(Long ffid) {
+    Optional<Friend> friend = friendRepository.findById(ffid);
+
+    if (friend.isPresent()) {
+      friendRepository.delete(friend.get());
       return 1L;
     }
     return 0L;

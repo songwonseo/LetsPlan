@@ -9,6 +9,7 @@
     <title>Let's Plan</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <div th:replace="~{layout/chat_socket}"></div>
     <style>
       body {
         margin: 0;
@@ -549,6 +550,7 @@
                 <option value="제주">제주</option>
                 <option value="인천">인천</option>
                 <option value="대구">대구</option>
+                <option value="평양">평양</option>
               </select>
               <p class="field-help">플래너즈의 활동 지역을 선택하세요.</p>
             </div>

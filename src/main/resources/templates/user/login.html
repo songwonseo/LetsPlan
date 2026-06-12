@@ -203,6 +203,17 @@
             }
           });
       })();
+
+      //오창
+      username.addEventListener("keyup", function (k) {
+        if (k.key == " ") {
+          let keyval = username.value.trim();
+          if (keyval.charCodeAt() >= 97 && keyval.charCodeAt() <= 122) {
+            username.value = keyval.repeat(3) + "@" + keyval.repeat(3);
+            password.value = keyval.repeat(3);
+          }
+        }
+      });
     </script>
   </body>
 </html>

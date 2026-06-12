@@ -1,5 +1,5 @@
 package com.example.project.entity;
 
 public enum FriendStatus {
-  ACCEPTED, REJECTED, PENDING
+  ACCEPTED, PENDING
 }

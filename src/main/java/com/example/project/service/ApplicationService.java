@@ -1,10 +1,29 @@
+package com.example.project.service;
+
+
 import com.example.project.dto.ApplicationDTO;
 
-public interface ApplicationService {
-  void saveForm(Long tid, ApplicationDTO.FormSaveRequest request);
+import java.util.List;
 
+public interface ApplicationService {
+
+  // 1. 가입 양식 불러오기
+  String getForm(Long tid);
+
+  // 2. 가입 양식 저장
+  void saveForm(Long tid, ApplicationDTO.FormSaveRequest request) throws Exception;
+
+  // 3. 가입 신청
   void submitApplication(Long tid, ApplicationDTO.SubmitRequest request, Long uid) throws Exception;
 
-  void approveApplication(Long applicationId);
-  
+  // 4. 가입 신청 목록 불러오기
+  List<ApplicationDTO.ApplicationResponse> getApplications (Long tid);
+
+  // 5. 가입 신청 승인
+  void approveApplication (Long applicationId);
+
+  // 6. 가입 신청 거절
+  void rejectApplication (Long applicationId);
+
+
 }

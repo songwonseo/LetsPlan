@@ -4,6 +4,7 @@ import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.Planners;
 import com.example.project.entity.PlannersUser;
 import com.example.project.entity.User;
@@ -43,8 +44,10 @@ public interface PlannersService {
 
   ResponsePlannersDTO getPlannersById(Long tid);
 
+  List<ResponseUserDTO> getPreviewMembers(Long tid);
+
   // Map<String, List<Object>> getPlannersUserByTid(Long tid);
-  Map<String, Object>  getPlannersUserByTid(Long tid);
+  Map<String, Object>  getPlannersUserByTid(Long tid, int memberPage);
 
   Long inviteUser(Long uid, Long tid, String email);
 

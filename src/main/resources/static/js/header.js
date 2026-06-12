@@ -208,6 +208,7 @@ function loadPopularPlanners() {
             flex-wrap: wrap;
           "
         >
+        <img src="/img/noResult.png" style="width: 200px;">
           <h3 style="width: 100%; text-align: center; color: var(--sub)">결과를 찾을 수 없습니다.</h3>
         </div>`;
         popularPlanners.innerHTML = str;
@@ -224,39 +225,46 @@ function loadRecommendedPlanners() {
     fetch(url, { method: "GET" })
       .then((res) => res.json())
       .then((data) => {
-        for (let i = 0; i < data.length; i++) {
-          str += `<article class="planner-card planner-list-card" onclick="goReadMain(${data[i].tid})">
-        <div class="card-image">
-          ${
-            isAuthenticated
-              ? `
-          <button type="button"
-                  onclick="event.stopPropagation(); favorite(${data[i].tid})"
-                  class="heart-btn ${data[i].favorite ? "active" : ""}">
-            <svg viewBox="0 0 24 24" class="heart-icon" aria-hidden="true">
-              <path
-                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.53L12 21.35z"/>
-            </svg>
-          </button>
-          `
-              : ""
-          }
-          <img
-              src="${data[i].plannersThumbnail != null && data[i].plannersThumbnail !== "" ? data[i].plannersThumbnail : "/img/thumbnail.png"}"
-              alt="${data[i].name}">
-        </div>
-
-        <div class="card-body">
-          <h3>${data[i].name}</h3>
-          <p>${data[i].description}</p>
-
-          <div class="card-meta">
-            <span class="members">${data[i].population}/${data[i].maxPopulation}</span>
-            <span class="place">${data[i].location}</span>
-            <span class="category-tag">${data[i].category}</span>
+        if (data.length > 0) {
+          for (let i = 0; i < data.length; i++) {
+            str += `<article class="planner-card planner-list-card" onclick="goReadMain(${data[i].tid})">
+          <div class="card-image">
+            ${
+              isAuthenticated
+                ? `
+            <button type="button"
+                    onclick="event.stopPropagation(); favorite(${data[i].tid})"
+                    class="heart-btn ${data[i].favorite ? "active" : ""}">
+              <svg viewBox="0 0 24 24" class="heart-icon" aria-hidden="true">
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.53L12 21.35z"/>
+              </svg>
+            </button>
+            `
+                : ""
+            }
+            <img
+                src="${data[i].plannersThumbnail != null && data[i].plannersThumbnail !== "" ? data[i].plannersThumbnail : "/img/thumbnail.png"}"
+                alt="${data[i].name}">
           </div>
-        </div>
-      </article>`;
+  
+          <div class="card-body">
+            <h3>${data[i].name}</h3>
+            <p>${data[i].description}</p>
+  
+            <div class="card-meta">
+              <span class="members">${data[i].population}/${data[i].maxPopulation}</span>
+              <span class="place">${data[i].location}</span>
+              <span class="category-tag">${data[i].category}</span>
+            </div>
+          </div>
+        </article>`;
+          }
+        } else {
+          str += `<div class="inform-login" style="display:flex;justify-content: center;align-content: center; flex-wrap:wrap;">
+          <img src="/img/noResult.png" style="width: 200px;">
+              <h3 style="width:100%; text-align: center; color: var(--sub)">결과를 찾을 수 없습니다.</h3>
+            </div>`;
         }
         recommendPlanners.innerHTML = str;
       });

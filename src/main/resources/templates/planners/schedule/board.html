@@ -8,196 +8,1394 @@
     <meta charset="UTF-8" />
     <title>플래너즈 :: 일정 보기</title>
     <!-- <link rel="icon" href="/favicon.ico" />-->
-    <link rel="stylesheet" th:href="@{/css/header.css}" />
-    <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
-    <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-    />
-    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<div th:replace="~{layout/chat_socket}"></div>
+<link rel="stylesheet" th:href="@{/css/header.css}" />
+  <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
+  <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <style>
-      /* 폰트 및 기본 스타일 리셋 */
-      @import url("https://googleapis.com");
 
-      /*body {*/
-      /*    font-family: 'Montserrat', 'Noto Sans KR', sans-serif;*/
-      /*    background-color: #0a0a0c;*/
-      /*    color: #ffffff;*/
-      /*    min-height: 100vh;*/
-      /*    display: flex;*/
-      /*    justify-content: center;*/
-      /*    align-items: center;*/
-      /*    overflow: hidden;*/
-      /*    position: relative;*/
-      /*}*/
+/* =========================
+   WRAPPER
+========================= */
 
-      /*!* 쌈뽕한 움직이는 그라디언트 배경 오버레이 *!*/
-      /*body::before {*/
-      /*    content: '';*/
-      /*    position: absolute;*/
-      /*    width: 150%;*/
-      /*    height: 150%;*/
-      /*    background: radial-gradient(circle at 30% 30%, #6366f1 0%, transparent 40%),*/
-      /*    radial-gradient(circle at 70% 60%, #d946ef 0%, transparent 40%);*/
-      /*    z-index: 1;*/
-      /*    opacity: 0.6;*/
-      /*    filter: blur(80px);*/
-      /*    animation: floatBg 10s ease-in-out infinite alternate;*/
-      /*}*/
+.schedule-wrapper{
+    width:100%;
+}
 
-      @keyframes floatBg {
-        0% {
-          transform: translate(0, 0) rotate(0deg);
-        }
-        100% {
-          transform: translate(-5%, -5%) rotate(10deg);
-        }
-      }
+/* =========================
+   DETAIL PANEL
+========================= */
 
-      /* 메인 컨텐츠 컨테이너 */
-      .container {
-        background: var(--blue);
-        box-shadow:
-          15px 15px 8px #fff inset,
-          -15px -15px 8px #fff inset;
-        margin: 0 auto;
-        position: relative;
-        z-index: 2;
-        text-align: center;
-        padding: 2rem;
-        max-width: 600px;
-        width: 100%;
-      }
+.schedule-detail-panel{
 
-      /* 배지 스타일 */
-      .badge {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border-radius: 99px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 2px;
-        color: #a5b4fc;
-        margin-bottom: 2rem;
-        text-transform: uppercase;
-      }
+    position:sticky;
 
-      /* 메인 타이틀 (그라디언트 + 네온) */
-      h1 {
-        font-size: clamp(2.5rem, 8vw, 4.5rem);
-        font-weight: 900;
-        letter-spacing: -1px;
-        line-height: 1.1;
-        margin-bottom: 1.5rem;
-        background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
+    top:120px; /* 헤더 높이에 맞게 조정 */
 
-      /* 서브 텍스트 */
-      p {
-        font-size: clamp(1rem, 3vw, 1.2rem);
-        color: #94a3b8;
-        line-height: 1.6;
-        margin-bottom: 3rem;
-        word-break: keep-all;
-      }
+    z-index:50;
 
-      /* 뉴스레터 구독 폼 (유리창 효과) */
-      .input-group {
-        display: flex;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(20px);
-        padding: 0.5rem;
-        border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-      }
+    overflow:hidden;
 
-      input[type="email"] {
-        flex: 1;
-        background: transparent;
-        border: none;
-        outline: none;
-        padding: 1rem 1.5rem;
-        color: #ffffff;
-        font-size: 1rem;
-      }
+    margin-bottom:24px;
 
-      input[type="email"]::placeholder {
-        color: #64748b;
-      }
+    height:72px;
 
-      button {
-        background: #ffffff;
-        color: #0a0a0c;
-        border: none;
-        outline: none;
-        padding: 1rem 2rem;
-        border-radius: 12px;
-        font-size: 1rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.3s ease;
-      }
+    border-radius:20px;
 
-      button:hover {
-        background: #6366f1;
-        color: #ffffff;
-        box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
-      }
+    background:#fff;
 
-      /* 반응형 모바일 최적화 */
-      @media (max-width: 480px) {
-        .input-group {
-          flex-direction: column;
-          background: transparent;
-          border: none;
-          padding: 0;
-          gap: 1rem;
-        }
-        input[type="email"] {
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 12px;
-          padding: 1.2rem;
-        }
-        button {
-          padding: 1.2rem;
-        }
-      }
-    </style>
+    border:
+        1px solid rgba(255,255,255,.35);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.7),
+        0 8px 24px rgba(0,0,0,.06),
+        0 20px 40px rgba(0,0,0,.04);
+
+    transition:
+        height .25s ease,
+        box-shadow .25s ease,
+        top 0.2s ease;
+}
+
+.schedule-detail-panel.active{
+
+    height:220px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.75),
+        0 14px 32px rgba(0,0,0,.10),
+        0 24px 56px rgba(0,0,0,.14);
+}
+
+/* =========================
+   BACKGROUND
+========================= */
+
+.detail-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    background-size:cover;
+    background-position:center;
+
+    opacity:0;
+
+    transition:
+        opacity .35s ease;
+}
+
+.schedule-detail-panel.active .detail-overlay{
+    opacity:1;
+}
+
+.detail-overlay::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+        linear-gradient(
+            rgba(0,0,0,.15),
+            rgba(0,0,0,.50)
+        );
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.detail-content{
+
+    position:relative;
+
+    z-index:2;
+
+    height:100%;
+
+    padding:18px 24px;
+
+    display:flex;
+    flex-direction:column;
+
+    color:#fff;
+
+    text-shadow:
+        0 1px 3px rgba(0,0,0,.55);
+
+    transition:
+        opacity .25s ease,
+        transform .25s ease;
+}
+
+.detail-content.fading{
+
+    opacity:0;
+
+    transform:translateY(8px);
+}
+
+.detail-header{
+
+    display:flex;
+
+    justify-content:space-between;
+    align-items:flex-start;
+
+    gap:24px;
+}
+
+.detail-title-group{
+
+    display:flex;
+
+    align-items:flex-end;
+
+    gap:10px;
+
+    min-width:0;
+}
+
+.detail-title-group h2{
+
+    margin:0;
+
+    font-size: 28px;
+
+    font-weight:800;
+
+    line-height:1;
+
+        padding: 20px;
+            max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#detailCreated{
+
+    font-size:12px;
+
+    opacity:.75;
+            margin-bottom: 15px;
+    margin-left: 10px;
+}
+
+.detail-period{
+
+       font-size: 16px;
+
+    font-weight:600;
+
+    opacity:.9;
+    padding-inline: 10px;
+    
+}
+
+.detail-body{
+
+    flex:1;
+
+    min-height:0;
+
+    margin-top:16px;
+
+    display:flex;
+
+    gap:24px;
+
+        padding: 30px 0 0 30px;
+}
+
+.detail-owner{
+
+    width:240px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+    max-width: 20%;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    min-height: 64px;
+    margin-top: -32px;
+}
+
+.detail-owner-img{
+
+    width:64px;
+    height:64px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    flex-shrink:0;
+
+    border:
+        2px solid rgba(255,255,255,.35);
+}
+
+.detail-owner-name{
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+
+    font-size:15px;
+
+    font-weight:600;
+}
+
+.detail-description{
+
+    flex:1;
+
+    max-height:95px;
+
+    overflow:auto;
+
+    line-height:1.7;
+
+    font-size: 15px;
+        min-height: 50px;
+    margin-top: -20px;
+}
+
+.detail-description::-webkit-scrollbar{
+    width:4px;
+}
+
+.detail-description::-webkit-scrollbar-track{
+    background:transparent;
+}
+
+.detail-description::-webkit-scrollbar-thumb{
+
+    background:
+        rgba(255,255,255,.35);
+
+    border-radius:999px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.detail-footer{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:12px;
+}
+
+/* =========================
+   JOIN BUTTON
+========================= */
+
+.join-btn{
+
+    width:120px;
+
+    height:40px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:rgb(220,220,220);
+
+    color:#222;
+
+    cursor:pointer;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    transition:
+        all .25s ease;
+       box-shadow: .1rem .1rem 0 slategray;
+}
+
+.schedule-detail-panel.active .join-btn{
+
+    opacity:1;
+
+    pointer-events:auto;
+}
+
+.join-btn:hover{
+
+    background:#111;
+
+    color:#fff;
+}
+
+/* =========================
+   CREATE BUTTON
+========================= */
+
+.create-schedule-btn{
+
+    width:140px;
+
+    height:40px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:var(--blue);
+
+    color:#fff;
+
+    cursor:pointer;
+
+    transition:
+        all .25s ease;
+        box-shadow: .1rem .1rem 0 slategray;
+}
+
+.create-schedule-btn:hover{
+
+    background:#f1f3f5;
+
+    color:#495057;
+}
+
+/* =========================
+   LIST
+========================= */
+
+.schedule-list{
+
+    list-style:none;
+
+    padding:0;
+
+    margin:0;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.schedule-item{
+
+    display:flex;
+    gap:16px;
+    min-height:130px;
+    padding:16px;
+    margin-bottom:16px;
+    border-radius:18px;
+    background:#f8fafc;
+    box-shadow:
+        0 4px 14px rgba(0,0,0,.04);
+    cursor:pointer;
+    transition:
+        all .25s ease;
+}
+
+.schedule-item:hover{
+
+    transform:translateY(-4px);
+}
+
+.schedule-item.selected{
+
+    background:#fff;
+
+    border:2px solid var(--blue);
+
+    box-shadow:
+        0 0 0 4px rgba(59,130,246,.12),
+        0 14px 32px rgba(0,0,0,.12);
+
+    transform:translateY(-2px);
+}
+
+
+.schedule-thumb{
+
+    position:relative;
+    width:28%;
+    min-width:180px;
+    border-radius:14px;
+    overflow:hidden;
+    background:#e5e7eb;
+    flex-shrink:0;
+}
+
+.schedule-thumb img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+}
+
+.badge-new{
+
+    position:absolute;
+    top:10px;
+    left:10px;
+    padding:4px 8px;
+    border-radius:999px;
+        font-size: 15px;
+    font-weight:700;
+    color:#fff;
+    background:var(--blue);
+}
+
+.schedule-content{
+
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-evenly;
+    min-width:0;
+        padding-inline: 20px
+}
+
+.top-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:flex-start;
+
+    gap:16px;
+}
+
+.top-row .title{
+
+        font-size: 20px;
+
+    font-weight:700;
+
+    color:#111827;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+}
+
+.owner{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    max-width:180px;
+    transform: translateY(-10px);
+
+}
+
+.owner-img{
+
+    width:32px;
+
+    height:32px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    flex-shrink:0;
+}
+
+.owner-name{
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+
+    font-size:13px;
+
+    color:#6b7280;
+}
+
+.bottom-row{
+
+    display:flex;
+
+    flex-direction:column;
+
+        gap: 20px;
+}
+
+.info-line{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    font-size:15px;
+
+    color:#4b5563;
+}
+
+.bottom-row .info-line:nth-of-type(1)::before{content:"📅";}
+.bottom-row .info-line:nth-of-type(2)::before{content:"👥";}
+
+.schedule-item:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:
+        0 10px 24px rgba(0,0,0,.08);
+}
+
+.schedule-item.selected{
+
+    background:#fff;
+
+    border:
+        2px solid var(--blue);
+
+    box-shadow:
+        0 0 0 4px rgba(59,130,246,.12),
+        0 14px 32px rgba(0,0,0,.12);
+
+    transform:translateY(-2px);
+}
+
+/* =========================
+   PAGINATION
+========================= */
+
+.schedule-pagination{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:18px;
+
+    margin-top:32px;
+}
+
+.page-btn{
+
+    width:38px;
+
+    height:38px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#fff;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,.05);
+
+    transition:
+        all .2s ease;
+}
+
+.page-btn:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 8px 18px rgba(0,0,0,.08);
+}
+
+.page-info{
+
+    min-width:80px;
+
+    text-align:center;
+
+    font-size:14px;
+
+    font-weight:700;
+
+    color:#6b7280;
+}
+
+.schedule-pagination .material-symbols-outlined{
+
+    font-size:22px;
+}
+
+/* =========================
+   INITIAL STATE
+========================= */
+
+.schedule-detail-panel:not(.active){
+    background:transparent;
+    box-shadow: none;
+    border:none;
+}
+
+.schedule-detail-panel:not(.active)
+.detail-owner,
+
+.schedule-detail-panel:not(.active)
+#detailCreated,
+
+.schedule-detail-panel:not(.active)
+#detailPeriod{
+
+    opacity:0;
+}
+
+.schedule-detail-panel:not(.active)
+.detail-description{
+
+    display:flex;
+
+    align-items:center;
+
+    height:100%;
+
+    color:#6b7280;
+
+    text-shadow:none;
+    min-height: 0;
+}
+
+.schedule-detail-panel:not(.active)>[class^=detail] *:not(.detail-footer,[class$="btn"],.btn-default) {
+    /* height: 0;
+    font-size: 0;
+    padding: 0;
+    margin: 0; */
+    display: none;
+}
+
+.schedule-detail-panel:not(.active) 
+.detail-footer{margin:0;}
+
+</style>
   </head>
   <body>
     <div th:replace="~{layout/header}"></div>
-    <main>
-      <div th:replace="~{layout/plannersTap}"></div>
-      <div class="container">
-        <div class="badge">We are coming soon</div>
-        <h1>새로운 경험을<br />준비 중입니다</h1>
-        <p>
-          더 멋진 모습으로 찾아뵙기 위해 열심히 단장하고 있습니다. 오픈 소식을
-          가장 먼저 받아보세요.
-        </p>
+    <th:block>
+            <main class="detail-main">
+        <div class="detail-shell">
+          <div th:replace="~{layout/plannersTap}"></div>
+      <div class="schedule-wrapper">
 
-        <!-- 이메일 수집 폼 (필요 없으면 제거 가능) -->
-        <form
-          class="input-group"
-          onsubmit="
-            event.preventDefault();
-            alert('준비 중인 기능입니다.');
-          "
+    <!-- 상세보기 패널 -->
+    <section
+    id="scheduleDetailPanel"
+    class="schedule-detail-panel"
+>
+
+    <div class="detail-overlay"></div>
+
+    <div class="detail-content">
+
+        <div class="detail-header">
+
+            <div class="detail-title-group">
+
+<h2 id="detailTitle"></h2>
+
+                <span id="detailCreated">
+                </span>
+
+            </div>
+
+            <div
+                id="detailPeriod"
+                class="detail-period"
+            >
+            </div>
+
+        </div>
+
+        <div class="detail-body">
+
+            <div class="detail-owner">
+
+                <img
+                    id="detailOwnerImg"
+                    class="detail-owner-img"
+                    src=""
+                    alt=""
+                >
+
+                <span
+                    id="detailOwnerName"
+                    class="detail-owner-name"
+                    title=""
+                >
+                </span>
+
+            </div>
+
+<div
+    id="detailDescription"
+    class="detail-description"
+></div>
+
+        </div>
+
+        <div class="detail-footer">
+
+            <button
+                id="joinBtn"
+                class="join-btn"
+            >
+                <span class="default-text">
+                    참가하기
+                </span>
+            </button>
+
+            <button
+                class="create-schedule-btn" onclick="location.href=location.origin+location.pathname+'/invite?'+location.href.split('?')[1]"
+            >
+                <span class="btn-default">
+                    새 일정 만들기
+                </span>
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+    <!-- 일정 목록 -->
+    <ul class="schedule-list">
+
+        <!-- 1 -->
+        <li
+    class="schedule-item"
+
+            data-title="부산 해맞이 여행"
+            data-created="2026-01-01"
+            data-period="26-01-01 ~ 26-01-03"
+            data-owner="김철수 운영위원장"
+            data-owner-image="https://i.pravatar.cc/100?img=12"
+            data-image="https://picsum.photos/1200/500?random=1"
+            data-description="부산 주요 해안 명소를 중심으로 새해를 맞이하는 일정입니다."
         >
-          <input type="email" placeholder="이메일 주소를 입력하세요" required />
-          <button type="submit">알림 받기</button>
-        </form>
+
+            <div class="schedule-thumb">
+                <img
+        src="https://picsum.photos/400/250?random=1"
+        alt=""
+    >
+                <span class="badge-new">
+                    신규
+                </span>
+            </div>
+
+            <div class="schedule-content">
+
+                <div class="top-row">
+
+                    <div class="title">
+                        부산 해맞이 여행
+                    </div>
+
+                    <div class="owner">
+
+                        <img
+                            class="owner-img"
+                            src="https://i.pravatar.cc/100?img=12"
+                            alt=""
+                        >
+
+                        <span
+                            class="owner-name"
+                            title="김철수 운영위원장"
+                        >
+                            김철수 운영위원장
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="bottom-row">
+
+                    <div class="info-line">
+                        기간 :
+                        2026.01.01 ~ 2026.01.03
+                    </div>
+
+                    <div class="info-line">
+                        참가자 8명 / 20명
+                    </div>
+
+                </div>
+
+            </div>
+
+        </li>
+
+
+
+        <!-- 2 -->
+        <li
+            class="schedule-item"
+
+            data-title="벚꽃 나들이"
+            data-created="2026-03-20"
+            data-period="26-03-28 ~ 26-03-29"
+            data-owner="이영희 총괄기획팀장"
+            data-owner-image="https://i.pravatar.cc/100?img=25"
+            data-image="https://picsum.photos/1200/500?random=2"
+            data-description="봄 시즌을 맞아 진행되는 벚꽃 관람 일정입니다."
+        >
+
+            <div class="schedule-thumb">
+                <img
+        src="https://picsum.photos/400/250?random=2"
+        alt=""
+    >
+                <span class="badge-new">
+                    신규
+                </span>
+            </div>
+
+            <div class="schedule-content">
+
+                <div class="top-row">
+
+                    <div class="title">
+                        벚꽃 나들이
+                    </div>
+
+                    <div class="owner">
+
+                        <img
+                            class="owner-img"
+                            src="https://i.pravatar.cc/100?img=25"
+                            alt=""
+                        >
+
+                        <span
+                            class="owner-name"
+                            title="이영희 총괄기획팀장"
+                        >
+                            이영희 총괄기획팀장
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="bottom-row">
+
+                    <div class="info-line">
+                        기간 :
+                        2026.03.28 ~ 2026.03.29
+                    </div>
+
+                    <div class="info-line">
+                        참가자 12명 / 30명
+                    </div>
+
+                </div>
+
+            </div>
+
+        </li>
+
+
+
+        <!-- 3 -->
+        <li
+            class="schedule-item"
+
+            data-title="주말 등산 번개"
+            data-created="2026-04-01"
+            data-period="26-04-12"
+            data-owner="박민수 산악회 운영자"
+            data-owner-image="https://i.pravatar.cc/100?img=33"
+            data-image="https://picsum.photos/1200/500?random=3"
+            data-description="주말 하루 동안 진행되는 가벼운 산행 모임입니다."
+        >
+
+            <div class="schedule-thumb">
+                <img
+        src="https://picsum.photos/400/250?random=3"
+        alt=""
+    >
+                <span class="badge-new">
+                    신규
+                </span>
+            </div>
+
+            <div class="schedule-content">
+
+                <div class="top-row">
+
+                    <div class="title">
+                        주말 등산 번개
+                    </div>
+
+                    <div class="owner">
+
+                        <img
+                            class="owner-img"
+                            src="https://i.pravatar.cc/100?img=33"
+                            alt=""
+                        >
+
+                        <span
+                            class="owner-name"
+                            title="박민수 산악회 운영자"
+                        >
+                            박민수 산악회 운영자
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="bottom-row">
+
+                    <div class="info-line">
+                        기간 :
+                        2026.04.12
+                    </div>
+
+                    <div class="info-line">
+                        참가자 5명 / 15명
+                    </div>
+
+                </div>
+
+            </div>
+
+        </li>
+
+
+
+        <!-- 4 -->
+        <li
+            class="schedule-item"
+
+            data-title="여름 바다 캠핑"
+            data-created="2026-06-01"
+            data-period="26-07-10 ~ 26-07-13"
+            data-owner="정하늘 프로젝트 리더"
+            data-owner-image="https://i.pravatar.cc/100?img=48"
+            data-image="https://picsum.photos/1200/500?random=4"
+            data-description="해변 인근 캠핑장에서 진행되는 3박 일정입니다."
+        >
+
+            <div class="schedule-thumb">
+                <img
+        src="https://picsum.photos/400/250?random=4"
+        alt=""
+    >
+                <span class="badge-new">
+                    신규
+                </span>
+            </div>
+
+            <div class="schedule-content">
+
+    <div class="top-row">
+
+        <div class="title">
+            여름 바다 캠핑
+        </div>
+
+        <div class="owner">
+
+            <img
+                class="owner-img"
+                src="https://i.pravatar.cc/100?img=48"
+                alt=""
+            >
+
+            <span
+                class="owner-name"
+                title="정하늘 프로젝트 리더"
+            >
+                정하늘 프로젝트 리더
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="bottom-row">
+
+        <div class="info-line">
+            기간 : 2026.07.10 ~ 2026.07.13
+        </div>
+
+        <div class="info-line">
+            참가자 18명 / 30명
+        </div>
+
+    </div>
+
+</div>
+
+        </li>
+
+
+
+        <!-- 5 -->
+        <li
+            class="schedule-item"
+
+            data-title="연말 송년회"
+            data-created="2026-12-01"
+            data-period="26-12-20 ~ 26-12-21"
+            data-owner="최지원 커뮤니티 매니저"
+            data-owner-image="https://i.pravatar.cc/100?img=57"
+            data-image="https://picsum.photos/1200/500?random=5"
+            data-description="한 해를 마무리하는 커뮤니티 송년 행사입니다."
+        >
+
+            <div class="schedule-thumb">
+                <img
+        src="https://picsum.photos/400/250?random=5"
+        alt=""
+    >
+                <span class="badge-new">
+                    신규
+                </span>
+            </div>
+
+            <div class="schedule-content">
+
+    <div class="top-row">
+
+        <div class="title">
+            연말 송년회
+        </div>
+
+        <div class="owner">
+
+            <img
+                class="owner-img"
+                src="https://i.pravatar.cc/100?img=57"
+                alt=""
+            >
+
+            <span
+                class="owner-name"
+                title="최지원 커뮤니티 매니저"
+            >
+                최지원 커뮤니티 매니저
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="bottom-row">
+
+        <div class="info-line">
+            기간 : 2026.12.20 ~ 2026.12.21
+        </div>
+
+        <div class="info-line">
+            참가자 24명 / 40명
+        </div>
+
+    </div>
+
+</div>
+
+        </li>
+
+    </ul>
+
+
+
+    <!-- 페이지네이션 -->
+    <div class="schedule-pagination">
+
+    <button class="page-btn">
+
+        <span class="material-symbols-outlined">
+            chevron_left
+        </span>
+
+    </button>
+
+    <span class="page-info">
+        01 / 05
+    </span>
+
+    <button class="page-btn">
+
+        <span class="material-symbols-outlined">
+            chevron_right
+        </span>
+
+    </button>
+
+</div>
+
+</div>
+
       </div>
     </main>
+
+<script>
+
+document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+
+        const detailPanel =
+            document.getElementById(
+                'scheduleDetailPanel'
+            );
+
+        const detailContent =
+            document.querySelector(
+                '.detail-content'
+            );
+
+        const detailTitle =
+            document.getElementById(
+                'detailTitle'
+            );
+
+        const detailCreated =
+            document.getElementById(
+                'detailCreated'
+            );
+
+        const detailPeriod =
+            document.getElementById(
+                'detailPeriod'
+            );
+
+        const detailDescription =
+            document.getElementById(
+                'detailDescription'
+            );
+
+        const detailOwnerName =
+            document.getElementById(
+                'detailOwnerName'
+            );
+
+        const detailOwnerImg =
+            document.getElementById(
+                'detailOwnerImg'
+            );
+
+        const detailOverlay =
+            document.querySelector(
+                '.detail-overlay'
+            );
+
+        const joinBtn =
+            document.getElementById(
+                'joinBtn'
+            );
+
+        const createBtn =
+            document.querySelector(
+                '.create-schedule-btn'
+            );
+
+
+
+        document
+        .querySelectorAll(
+            '.schedule-item'
+        )
+        .forEach(item => {
+
+            item.addEventListener(
+                'click',
+                () => {
+
+                    const selected =
+                        document.querySelector(
+                            '.schedule-item.selected'
+                        );
+
+                    if(selected === item){
+                        return;
+                    }
+
+                    document
+                    .querySelectorAll(
+                        '.schedule-item'
+                    )
+                    .forEach(el => {
+                        el.classList.remove(
+                            'selected'
+                        );
+                    });
+
+                    item.classList.add(
+                        'selected'
+                    );
+
+
+
+                    detailContent.classList.add(
+                        'fading'
+                    );
+
+
+
+                    setTimeout(() => {
+
+                        detailTitle.textContent =
+                            item.dataset.title || '';
+
+                        detailCreated.textContent =
+                            item.dataset.created
+                                ? `등록일 | ${item.dataset.created}`
+                                : '';
+
+                        detailPeriod.textContent =
+                            item.dataset.period || '';
+
+                        detailDescription.textContent =
+                            item.dataset.description || '';
+
+                        detailOwnerName.textContent =
+                            item.dataset.owner || '';
+
+                        detailOwnerName.title =
+                            item.dataset.owner || '';
+
+                        detailOwnerImg.src =
+                            item.dataset.ownerImage || '';
+
+                        detailOverlay.style.backgroundImage =
+                            `url('${item.dataset.image}')`;
+
+
+
+                        detailPanel.classList.add(
+                            'active'
+                        );
+
+
+
+                        requestAnimationFrame(
+                            () => {
+
+                                detailContent.classList.remove(
+                                    'fading'
+                                );
+
+                            }
+                        );
+
+                    }, 150);
+
+                }
+            );
+
+        });
+
+
+
+        if(joinBtn){
+
+            joinBtn.addEventListener(
+                'mouseenter',
+                () => {
+
+                    joinBtn.textContent =
+                        '참가하기 👤';
+
+                }
+            );
+
+            joinBtn.addEventListener(
+                'mouseleave',
+                () => {
+
+                    joinBtn.textContent =
+                        '참가하기';
+
+                }
+            );
+
+        }
+
+
+
+        if(createBtn){
+
+            createBtn.addEventListener(
+                'mouseenter',
+                () => {
+
+                    createBtn.textContent =
+                        '새 일정 만들기 +';
+
+                }
+            );
+
+            createBtn.addEventListener(
+                'mouseleave',
+                () => {
+
+                    createBtn.textContent =
+                        '새 일정 만들기';
+
+                }
+            );
+
+        }
+
+    }
+);
+////
+
+const schedule_detail_panel = document.querySelector('.schedule-detail-panel');
+
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 0) {
+        schedule_detail_panel.style.transform = 'translateY(-80px)';
+    } else {
+        schedule_detail_panel.style.transform = 'translateY(0)';
+    }
+});
+
+</script>
+  </th:block>
     <script th:inline="javascript">
       window.onload = () => {
         initPage();
@@ -206,6 +1404,5 @@
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>
     <div th:replace="~{layout/footer}"></div>
-    <div th:replace="~{layout/chat_app}"></div>
   </body>
 </html>

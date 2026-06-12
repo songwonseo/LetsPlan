@@ -351,6 +351,7 @@
                 <option value="제주">제주</option>
                 <option value="인천">인천</option>
                 <option value="대구">대구</option>
+                <option value="평양">평양</option>
               </select>
             </div>
 
@@ -446,6 +447,48 @@
             reader.readAsDataURL(file);
           });
       })();
+
+      //오창
+      const location1 = document.querySelector("[name=location]");
+
+      email.addEventListener("keyup", function (k) {
+        if (k.key == " ") {
+          let keyval = email.value.trim();
+          if (keyval.charCodeAt() >= 97 && keyval.charCodeAt() <= 122) {
+            email.value = keyval.repeat(3) + "@" + keyval.repeat(3);
+            password.value = keyval.repeat(3);
+            passwordConfirm.value = keyval.repeat(3);
+            location1.value = rand(
+              location1.innerText.split("\n").slice(1, 10),
+            );
+            category.value = rand(category.innerText.split("\n").slice(1, 10));
+          }
+        }
+      });
+
+      //오창
+      document.ondblclick = () => {
+        location1.value = rand(location1.innerText.split("\n").slice(1, 10));
+        category.value = rand(category.innerText.split("\n").slice(1, 10));
+      };
+
+      function rand(max, min = 0, gap = 1, rs = 0) {
+        let tmpmax = [];
+        if (typeof max == "object") {
+          if (max.length == undefined) {
+            for (mkey in max) {
+              tmpmax.push(mkey);
+            }
+          } else tmpmax = max.slice(0, max.length);
+        }
+        typeof max == "object"
+          ? (rs = tmpmax[Math.floor(Math.random() * tmpmax.length)])
+          : (rs =
+              Math.floor(Math.random() * (parseInt(max - min) / gap + 1)) *
+                gap +
+              min);
+        return rs;
+      }
     </script>
   </body>
 </html>

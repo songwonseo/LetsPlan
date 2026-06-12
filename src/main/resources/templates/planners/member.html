@@ -8,11 +8,8 @@
     <meta charset="UTF-8" />
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <div th:replace="~{layout/chat_socket}"></div>
     <title>플래너즈 :: 멤버 보기</title>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-    />
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
@@ -45,10 +42,19 @@
             <p th:if="${!isMember}" class="empty-message" style="margin: 32px">
               플래너즈에 가입된 회원만 확인 가능합니다
             </p>
+
+            <p
+              th:if="${isMember && memberList['members'].empty}"
+              class="empty-message"
+              style="margin: 32px"
+            >
+              현재 가입한 회원이 없습니다.
+            </p>
+
             <section
               class="info-section"
               sec:authorize="isAuthenticated()"
-              th:if="${isMember}"
+              th:if="${isMember && !memberList['members'].empty}"
             >
               <div class="title">
                 <h2 class="member-title">플래너 목록</h2>
@@ -73,6 +79,7 @@
                   </div>
                   <button
                     class="add-friend"
+                    sec:authorize="isAuthenticated()"
                     th:data-uid="${a_member.uid}"
                     th:data-name="${a_member.name}"
                     onclick="addFriend(this)"
@@ -87,7 +94,9 @@
               >
                 <li th:if="${!memberList['members'].first}">
                   <a
-                    th:href="@{/member/list(page=${memberList['members'].number})}"
+                    th:href="@{/planners/member(tid=${plannersDTO.tid}, memberPage=${memberList['members'].number}, 
+                    page=${pageRequestDTO.page}, keyword=${pageRequestDTO.keyword}, location=${pageRequestDTO.location},
+                    category=${pageRequestDTO.category}, sort=${pageRequestDTO.sort})}"
                     class="page-link"
                   >
                     이전
@@ -98,7 +107,9 @@
                   th:each="pageNum : ${#numbers.sequence(1, memberList['members'].totalPages)}"
                 >
                   <a
-                    th:href="@{/member/list(page=${pageNum})}"
+                    th:href="@{/planners/member(tid=${plannersDTO.tid}, memberPage=${pageNum}, page=${pageRequestDTO.page}, 
+                    keyword=${pageRequestDTO.keyword}, location=${pageRequestDTO.location}, category=${pageRequestDTO.category}, 
+                    sort=${pageRequestDTO.sort})}"
                     th:class="'page-link' + (${memberList['members'].number + 1 == pageNum} ? ' active' : '')"
                   >
                     [[${pageNum}]]
@@ -107,7 +118,9 @@
 
                 <li th:if="${!memberList['members'].last}">
                   <a
-                    th:href="@{/member/list(page=${memberList['members'].number + 2})}"
+                    th:href="@{/planners/member(tid=${plannersDTO.tid}, memberPage=${memberList['members'].number + 2}, 
+                    page=${pageRequestDTO.page}, keyword=${pageRequestDTO.keyword}, location=${pageRequestDTO.location}, 
+                    category=${pageRequestDTO.category}, sort=${pageRequestDTO.sort})}"
                     class="page-link"
                   >
                     다음

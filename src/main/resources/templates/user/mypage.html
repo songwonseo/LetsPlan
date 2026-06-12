@@ -21,7 +21,11 @@
       </div>
       <div id="accountSection">
         <div class="mypage-content">
-          <div class="page-path">마이페이지 &gt; 계정 관리</div>
+          <div class="page-path">
+            <a th:href="@{/user/mypage}">마이페이지</a>
+            <span>&gt;</span>
+            <a th:href="@{/user/mypage}">계정 관리</a>
+          </div>
 
           <section class="profile-section">
             <div class="profile-top">
@@ -139,9 +143,17 @@
           </section>
         </div>
       </div>
+
+      <!--  ================================ 소셜 페이지 ================================ -->
+
       <div id="socialSection" style="display: none">
         <div class="mypage-content">
-          <div class="page-path">마이페이지 &gt; 소셜 관리</div>
+          <div class="page-path">
+            <a th:href="@{/user/mypage}">마이페이지</a>
+            <span>&gt;</span>
+            <a th:href="@{/user/mypage#socialSection#}">소셜 관리</a>
+          </div>
+
           <section class="social-section">
             <h3>친구 목록</h3>
             <div class="social-card-box">
@@ -149,15 +161,15 @@
                 <div class="social-icon">👥</div>
                 <div class="social-text">
                   <strong>친구 관리</strong>
-                  <p>친구 목록을 확인하고 관리할 수 있어요.</p>
+                  <p>내 친구 목록을 확인할 수 있어요.</p>
                 </div>
                 <div class="social-arrow">›</div>
               </a>
-              <a href="/friends" class="social-item">
-                <div class="social-icon">🚫</div>
+              <a href="/friends?tab=request" class="social-item">
+                <div class="social-icon">👋</div>
                 <div class="social-text">
-                  <strong>차단한 멤버 관리</strong>
-                  <p>내가 차단한 멤버 목록을 확인할 수 있어요.</p>
+                  <strong>친구 요청 관리</strong>
+                  <p>나에게 온 친구 요청 목록을 확인할 수 있어요.</p>
                 </div>
                 <div class="social-arrow">›</div>
               </a>
@@ -204,6 +216,17 @@
             ele.parentElement.remove();
           }
         });
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const section = params.get("section");
+
+      if (section === "social") {
+        accountSection.style.display = "none";
+        socialSection.style.display = "block";
+
+        socialTab.classList.add("active");
+        accountTab.classList.remove("active");
       }
     </script>
     <script th:src="@{/js/header.js}"></script>

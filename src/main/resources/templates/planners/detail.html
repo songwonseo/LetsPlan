@@ -14,10 +14,7 @@
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-    />
+    <div th:replace="~{layout/chat_socket}"></div>
   </head>
   <body>
     <div th:replace="~{layout/header}"></div>
@@ -126,6 +123,7 @@
                 </div>
                 <button
                   class="add-friend"
+                  sec:authorize="isAuthenticated()"
                   th:data-uid="${memberList['owner'].uid}"
                   th:data-name="${memberList['owner'].name}"
                   onclick="addFriend(this)"
@@ -166,16 +164,12 @@
               class="member-list"
             >
               <p
-                th:if="${#lists.isEmpty(memberList['members'])}"
+                th:if="${memberList['members'].empty}"
                 class="empty-message no-member"
               >
                 현재 가입한 회원이 없습니다.
               </p>
-              <li
-                class="member-card"
-                th:each="a_member, stat : ${memberList['members']}"
-                th:if="${stat.index < 6}"
-              >
+              <li class="member-card" th:each="a_member : ${previewMembers}">
                 <img
                   class="member-avatar"
                   th:src="${a_member.profileImg != null && a_member.profileImg != '' ? a_member.profileImg : '/img/profile.png'}"
@@ -187,6 +181,7 @@
                 </div>
                 <button
                   class="add-friend"
+                  sec:authorize="isAuthenticated()"
                   th:data-uid="${a_member.uid}"
                   th:data-name="${a_member.name}"
                   onclick="addFriend(this)"

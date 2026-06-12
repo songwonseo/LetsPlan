@@ -9,13 +9,7 @@
     <title>Let's Plan</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-    />
-    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
-
+    <div th:replace="~{layout/chat_socket}"></div>
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
   </head>
@@ -94,6 +88,9 @@
                   </button>
                   <button type="button" class="dropdown-item" data-value="대구">
                     대구
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="평양">
+                    평양
                   </button>
                 </div>
               </div>
@@ -196,6 +193,5 @@
 
     <script th:src="@{/js/header.js}"></script>
     <div th:replace="~{layout/footer}"></div>
-    <div th:replace="~{layout/chat_app}"></div>
   </body>
 </html>

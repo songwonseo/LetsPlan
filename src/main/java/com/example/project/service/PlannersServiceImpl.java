@@ -4,6 +4,7 @@ import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.InvitationStatus;
 import com.example.project.entity.Notification;
 import com.example.project.entity.NotificationType;
@@ -48,6 +49,7 @@ public class PlannersServiceImpl implements PlannersService {
   private final PlannersUserRepository plannersUserRepository;
   private final PlannersInvitationRepository plannersInvitationRepository;
   private final NotificationRepository notificationRepository;
+  private final UserService userService;
 
   @Override
   public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
@@ -276,7 +278,14 @@ public class PlannersServiceImpl implements PlannersService {
     return null;
   }
 
-  public Map<String, Object> getPlannersUserByTid(Long tid) {
+  public List<ResponseUserDTO> getPreviewMembers(Long tid) {
+    List<PlannersUser> members = plannersUserRepository.getPreviewMembers(tid, PageRequest.of(0, 6));
+    List<User> result = members.stream().map(PlannersUser::getUser).toList();
+
+    return result.stream().map(userService::entityToDto).toList();
+  }
+
+  public Map<String, Object> getPlannersUserByTid(Long tid, int memberPage) {
     Optional<Planners> planners = plannersRepository.findById(tid);
     User owner = null;
     if (planners.isPresent()) {
@@ -284,9 +293,9 @@ public class PlannersServiceImpl implements PlannersService {
       owner = planners.get().getOwner();
     }
     Map<String, Object> members = new HashMap<>();
-    Pageable pageable = PageRequest.of(0, 10);
+    Pageable pageable = PageRequest.of(memberPage - 1, 10);
     Page<PlannersUser> page = plannersUserRepository.findByPlanners_Tid(tid, pageable);
-    Page<User> result = page.map(PlannersUser::getUser);
+    Page<ResponseUserDTO> result = page.map(PlannersUser::getUser).map(userService::entityToDto);
     members.put("owner", owner);
     members.put("members", result);
 

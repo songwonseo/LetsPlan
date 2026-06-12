@@ -42,7 +42,10 @@
         />
       </svg>
     </button>
-    <a th:href="@{/planners/join(tid=${plannersDTO.tid})}" class="create-btn"
+    <a
+      th:unless="${isMember}"
+      th:href="@{/planners/join(tid=${plannersDTO.tid})}"
+      class="create-btn"
       >가입하기</a
     >
     <button

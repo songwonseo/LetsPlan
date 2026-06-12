@@ -9,10 +9,7 @@
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <title>플래너즈 :: 관리자 페이지</title>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-    />
+<div th:replace="~{layout/chat_socket}"></div>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
@@ -495,6 +492,25 @@
           grid-template-columns: 1fr;
         }
       }
+
+      .question-btn {
+        padding:10px; 
+        margin-top:10px; 
+        border-radius:8px; 
+        border:1px solid #ccc; 
+        background:#fff; 
+        cursor:pointer;}
+
+      .form-btn {
+        padding:10px; 
+        margin-top:10px; 
+        border-radius:8px; 
+        border:none; 
+        background:#2563eb; 
+        color:#fff; 
+        cursor:pointer;
+        }
+
     </style>
   </head>
 
@@ -515,7 +531,7 @@
               <button class="interact-btn active" onclick="showTab('modify-planners')">플래너즈 수정</button>
               <button class="interact-btn" onclick="showTab('invite-planners')">플래너 초대</button>
               <button class="interact-btn" onclick="showTab('delete-planners')">플래너즈 삭제</button>
-              <button class="interact-btn" onclick="showTab('join-planners')">플래너즈 가입양식</button>
+              <button class="interact-btn" onclick="showTab('join-planners')">가입 양식</button>
             <button class="interact-btn" onclick="showTab('manage-applications')">가입 신청 관리</button>
             </div>
             <div class="display-box">
@@ -644,8 +660,8 @@
               <div id="form-builder" style="margin-top: 15px;">
               </div>
 
-              <button type="button" onclick="addQuestion()" style="padding:10px; margin-top:10px; border-radius:8px; border:1px solid #ccc; background:#fff; cursor:pointer;">+ 질문 추가하기</button>
-              <button type="button" onclick="saveForm()" style="padding:10px; margin-top:10px; border-radius:8px; border:none; background:#2563eb; color:#fff; cursor:pointer;">양식 저장하기</button>
+              <button type="button" onclick="addQuestion()" class="question-btn">+ 질문 추가하기</button>
+              <button type="button" onclick="saveForm()" class="form-btn">양식 저장하기</button>
             </div>
 
             <div id="manage-applications" class="tab-content" style="display: none;">

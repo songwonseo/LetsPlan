@@ -2,6 +2,7 @@
 <!--        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>-->
 <!--  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>-->
 <!--  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>-->
+
 <style>
   .chat-area,
   .chat-area * {
@@ -20,6 +21,7 @@
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     background: #fafafa;
+    scroll-behavior: smooth;
   }
 
   .chat-input {
@@ -176,6 +178,7 @@
       background: transparent;
       padding-inline: 25px;
       opacity: 0.8;
+      border: none;
   }
 
   .chat-area.close .chat-messages:hover {
@@ -441,10 +444,12 @@
       max-width: 500px;
       background: rgba(255, 255, 200, .9);
       visibility: hidden;
+      height: 100vh;
+      overflow-y: scroll;
   }
 
   .chat-area+.readme.view {
-    visibility: visible;
+      visibility: visible;
   }
 
   @media (pointer: coarse) {
@@ -474,6 +479,7 @@
           if (chatArea.classList.contains('close')) {
             chat_alarm.classList.remove('alarm');
             chatArea.classList.remove('close');
+            contentInput.focus();
           }
         "
         >chat</span
@@ -513,11 +519,20 @@
     <input
       type="text"
       id="content"
-      placeholder="메시지 입력"
+      placeholder="[Ctrl+스페이스바]로 활성화"
       autocomplete="off"
     />
     <button type="button" onclick="sendMessage()">전송</button>
-    <button type="button" onclick="chatMessages.innerHTML = ''">클린</button>
+    <button
+      type="button"
+      onclick="
+        chatMessages.innerHTML = '';
+        msgidx = -1;
+        cloudidx = -1;
+      "
+    >
+      클린
+    </button>
   </div>
 </div>
 <div class="readme" onclick="this.classList.remove('view')">
@@ -525,7 +540,11 @@
   0. 로그인한 유저만 대화에 참여 가능<br />
   * guest - 읽기모드<br />
   <br />
-  1. Ctrl+스페이스바를 누르면 입력란 자동활성화<br />
+  1. 입력란 컨트롤 - 입력란 활성화 : Ctrl+스페이스바<br />
+  - 줄바꿈 태그 입력 : Ctrl+Enter<br />
+  - 채팅창 스크롤 : PageUp/PageDown<br />
+  - 채팅창 처음-끝 스크롤 : (Shift) PageUp/PageDown<br />
+  - 이전 채팅 복사 : 위아래 화살표
   <br />
   2. 공지<br />
   - 새 유저 메인화면 입장시 (입장했습니다)<br />
@@ -561,18 +580,18 @@
   - 채팅창 우측 아래 모서리 드래그 : 채팅창 길이 조절<br />
   - 유저 프로필 클릭하면 프로필 확대
 </div>
-<script th:inline="javascript">
+<script class="chat_script" } th:inline="javascript">
   let MY_USER_ID = Number(
     /*[[${#authentication.principal == 'anonymousUser'
-      ? 0
-      : #authentication.principal.uid}]]*/ 0,
+        ? 0
+        : #authentication.principal.uid}]]*/ 0,
   );
   const user_id = String(MY_USER_ID);
 
   let MY_NAME =
     /*[[${#authentication.principal == 'anonymousUser'
-      ? 'guest'
-      : #authentication.principal.name}]]*/ "guest";
+        ? 'guest'
+        : #authentication.principal.name}]]*/ "guest";
 
   document.querySelector(".user-chip").innerText = MY_NAME;
   if (MY_NAME == "guest") {
@@ -588,9 +607,10 @@
     e.stopPropagation();
     chatArea.style.left = e.clientX - 30 + "px";
     chatArea.style.top = e.clientY - 30 + "px";
+    contentInput.focus();
   };
 </script>
-<script th:inline="javascript">
+<script th:inline="javascript" class="chat_script">
   let stompClient = null;
   let connected = false;
   let cursorQueue = [];
@@ -610,14 +630,16 @@
       });
 
       if (stompClient && connected) {
-        stompClient.send(
-          "/app/chat.send",
-          {},
-          JSON.stringify({
-            sender: "",
-            content: MY_NAME + "^님이 입장하셨습니다.",
-          }),
-        );
+        if (location.pathname == "/") {
+          stompClient.send(
+            "/app/chat.send",
+            {},
+            JSON.stringify({
+              sender: "",
+              content: MY_NAME + "^님이 메인에 강림하셨습니다.",
+            }),
+          );
+        }
         //프로필 사진을 변수 등록하려면 이 부분에서 해야 한다 --user_
       }
       startCursorBatchSender();
@@ -645,6 +667,127 @@
 
   const contentInput = document.getElementById("content");
 
+  //클린할 때마다 초기화되야 한다
+  let msgidx = -1;
+  let cloudidx = -1;
+  function msgRef(updown = 1) {
+    //대화창에 msg가 하나라도 있으면
+    if (chatMessages.querySelectorAll(".msg") != null) {
+      //입력된 메시지 0보다 크면 윗 번호, 번호가 없거나(-1) 0이면 마지막 번호(0)
+      //위로 가는 화살표(1), 아래로 가는 화살표(-1)
+      if (updown > 0)
+        msgidx =
+          msgidx > 0
+            ? --msgidx
+            : chatMessages.querySelectorAll(".msg").length - 1;
+      else
+        msgidx =
+          msgidx < 0
+            ? -1
+            : msgidx < chatMessages.querySelectorAll(".msg").length - 1
+              ? ++msgidx
+              : 0;
+      //입력된 메시지 번호가 없으면 그대로, 번호가 있는데 마지막 번호보다 작으면 더하고, 같으면 0
+      //그리고 번호가 있으면 메시지 추출
+      if (msgidx > -1)
+        contentInput.value = chatMessages
+          .querySelectorAll(".msg")
+          [msgidx].querySelector("span")
+          .innerHTML.split("<br><sub>오")[0];
+    }
+  }
+
+  //대화창 스크롤 자동 이동 함수
+  function scrollbyKey(updown = 1) {
+    //대화창에 msg가 하나라도 있으면
+    if (chatMessages.querySelectorAll(".msg") != null) {
+      //위로 가는 화살표(1), 아래로 가는 화살표(-1)
+      if (updown > 0)
+        // 위로 이동: -1이면 길이-1값, 그리고 0보다 클 때만 줄어들게,
+        cloudidx = cloudidx > 0 ? --cloudidx : 0;
+      else
+        // 아래로 이동: 아래거는 -1이면 그대로 두고, 길이-1값보다 작을 때만 커지게
+        cloudidx =
+          cloudidx < chatMessages.querySelectorAll(".msg").length - 1
+            ? ++cloudidx
+            : chatMessages.querySelectorAll(".msg").length - 1;
+      //그리고 번호가 있으면 메시지 추출
+
+      if (cloudidx > -1)
+        cloudidx == 0
+          ? (chatMessages.scrollTop = 0)
+          : (chatMessages.scrollTop =
+              chatMessages.querySelectorAll(".msg")[cloudidx].offsetTop);
+      else contentInput.focus();
+    }
+  }
+
+  //입력창 키 컨트롤
+  contentInput.addEventListener("keydown", (k) => {
+    switch (k.key) {
+      case "Enter":
+        k.preventDefault();
+        k.shiftKey ? (contentInput.value += "<br>") : sendMessage();
+        break;
+      case "ArrowUp":
+        k.preventDefault();
+        msgRef(1);
+        break;
+      case "ArrowDown":
+        k.preventDefault();
+        msgRef(-1);
+        break;
+      case "PageUp":
+        k.preventDefault();
+        k.shiftKey ? (chatMessages.scrollTop = 0) : scrollbyKey(1);
+        break;
+      case "PageDown":
+        k.preventDefault();
+        k.shiftKey
+          ? (chatMessages.scrollTop = chatMessages.scrollHeight)
+          : scrollbyKey(-1);
+        break;
+      // case "Backspace":
+      //   if (contentInput.value.length == 1)
+      //     custom_notice(
+      //       rand(
+      //         "님이 말을 꺼내다 말았습니다/님이 아무것도 아니랍니다/님이..아휴...아니다".split(
+      //           "/",
+      //         ),
+      //       ),
+      //       MY_NAME,
+      //     );
+      //   break;
+      // default:
+      //   if (contentInput.value.length == 0)
+      //     custom_notice(
+      //       rand(
+      //         "님이 뭔가를 치려고 합니다../님이 할 말이 있답니다/님이 노가리를 까기로 하셨습니다".split(
+      //           "/",
+      //         ),
+      //       ),
+      //       MY_NAME,
+      //     );
+    }
+  });
+
+  function rand(max, min = 0, gap = 1, rs = 0) {
+    let tmpmax = [];
+    if (typeof max == "object") {
+      if (max.length == undefined) {
+        for (mkey in max) {
+          tmpmax.push(mkey);
+        }
+      } else tmpmax = max.slice(0, max.length);
+    }
+    typeof max == "object"
+      ? (rs = tmpmax[Math.floor(Math.random() * tmpmax.length)])
+      : (rs =
+          Math.floor(Math.random() * (parseInt(max - min) / gap + 1)) * gap +
+          min);
+    return rs;
+  }
+
   //다시 살리기 Ctrl+스페이스바
   document.addEventListener("keydown", function (k) {
     if (k.ctrlKey == true && k.key == " ") {
@@ -656,29 +799,40 @@
     }
   });
 
-  function custom_notice() {
-    if (contentInput.value.trim().split("/공지 ")[1] != undefined) {
-      stompClient.send(
-        "/app/chat.send",
-        {},
-        JSON.stringify({
-          sender: "",
-          content: "^" + contentInput.value.trim().split("/공지 ")[1],
-          senderId: Number(0),
-        }),
-      );
-    }
+  //셀프 공지
+  function custom_notice(gongji, membername = "") {
+    stompClient.send(
+      "/app/chat.send",
+      {},
+      JSON.stringify({
+        sender: "",
+        content: membername + "^" + gongji,
+        senderId: Number(0),
+      }),
+    );
   }
 
   //예약어로 저장된 이미지
   const savedImg = {
-    답답해:
-      "https://mblogthumb-phinf.pstatic.net/20160927_129/hj9064_1474984197115ldM4i_JPEG/NaverBlog_20160927_225829_03.jpg",
+    빵야: "https://www.limedent.com:9006/upload/notice/limi_051.jpg",
+    배고파:
+      "https://wimg.heraldcorp.com/content/default/2013/03/15/20130315000247_1.jpg",
+    시무룩:
+      "https://img.animalplanet.co.kr/news/2019/12/02/700/f581g2dfmgm3zdppjz60.jpg",
+    하이요:
+      "https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyMTA3MjZfNjgg%2FMDAxNjI3MjY2ODMxNzY0.Z6WEi4FpR1vVK8ZlhUSS7AMeRUvwg3fbL5JueTk4e8cg.t5C66HOYqmJoSDpMchYAadwirPx4Tim5XoYDdZhLAuwg.PNG.oh-kamui%2Fimage.png",
+    안녕: "https://i.pinimg.com/736x/98/69/5d/98695dcfd333147a56195f887aeaf20b.jpg",
+    푸슝: "https://image.imnews.imbc.com/news/2025/politics/article/__icsFiles/afieldfile/2025/11/07/cyj_20251107_28.jpg",
+    쓰레기다:
+      "https://i.namu.wiki/i/AMxn0lFlJYJYGxzo150hgUU3TEWIhhny70Slor9FJMLj-jxKTJtmoauZO4UD-vxoJQxBB-Vd8XodrOWpbvmYoQ.webp",
+    집에가고싶다:
+      "https://i.namu.wiki/i/8dGsCBfEbo_raXvMheBc4kmblgSDXJatOG9z04qin1Urp7bH7tDY2UhO0vx2I6B2udXJGj8EEmSFxVVI3N3Vxw.webp",
   };
 
   //대화방에 (저장된) 이미지 보내기
   function sendImgChat(saved_imglink, addtitle = "", adddescription = "") {
-    console.log(saved_imglink);
+    if (savedImg[saved_imglink] != undefined)
+      saved_imglink = savedImg[saved_imglink];
     stompClient.send(
       "/app/chat.send",
       {},
@@ -694,16 +848,17 @@
 
   //명령(예약)어 목록
   const orderlist =
-    "클린/c/clear/clean/공지/notice/note/left/l/right/r/mini/fix/m/최소화/숨기기/hide/ban/free".split(
+    "클린/c/clear/clean/공지/notice/note/left/l/right/rp/mini/fix/m/r/최소화/숨기기/hide/ban/free/공격".split(
       "/",
     );
-
+  //이미지 태그도 모두 오더리스트에 저장
   for (let reserv_img in savedImg) orderlist.push(reserv_img);
 
   //메시지 보내기 : 채팅창에 나오는 부분은 따로 있음
   function sendMessage() {
     const content = contentInput.value.trim();
-    if (contentInput.readOnly != true) contentInput.placeholder = "";
+    if (contentInput.readOnly != true)
+      contentInput.placeholder = "[Ctrl+스페이스바]로 활성화";
     if (!content || !stompClient || !connected) return;
     //예약어와 구분
     if (
@@ -717,11 +872,14 @@
         case "/clean":
         case "/c":
           chatMessages.innerHTML = "";
+          msgidx = -1;
+          cloudidx = -1;
           break;
         case "/공지":
         case "/note":
         case "/notice":
-          custom_notice();
+          if (content.split(" ")[1] != undefined)
+            custom_notice(content.replace(content.split(" ")[0] + " ", ""));
           break;
         case "/left":
         case "/l":
@@ -736,6 +894,14 @@
           chatArea.style.height = "60vh";
           break;
           chatMessages.scrollTop = chatMessages.scrollHeight;
+        case "/rp":
+          if (content.split(" ")[1] != undefined) {
+            contentInput.value = content
+              .replace("/rp ", "")
+              .repeat(Math.floor(Math.random() * 9) + 2);
+            sendMessage();
+          }
+          break;
         case "/m":
         case "/mini":
         case "/최소화":
@@ -751,10 +917,25 @@
         case "/free":
           banuser(contentInput.value.trim().split("/free ")[1], 1);
           break;
+        case "/공격":
+          custom_notice(
+            "님이 " +
+              contentInput.value.replace(contentInput.value.split(" ")[0], "") +
+              "님을 공격 중입니다",
+            MY_NAME,
+          );
+          sendImgChat(rand(["푸슝", "빵야"]));
+          break;
         default:
           //예약어에 따라 저장된 짤 보내기
           if (savedImg[content.split(" ")[0].replace("/", "")] != undefined)
-            sendImgChat(savedImg[content.split(" ")[0].replace("/", "")]);
+            sendImgChat(
+              content.split(" ")[0].replace("/", ""),
+              content.split(" ")[0].replace("/", ""),
+              content.split(" ")[1] != undefined
+                ? content.replace(content.split(" ")[0] + " ", "")
+                : "",
+            );
       }
     } else {
       stompClient.send(
@@ -768,6 +949,9 @@
       );
     }
     contentInput.value = "";
+    msgidx = "";
+    if (chatMessages.querySelector(".msg") != null)
+      cloudidx = chatMessages.querySelectorAll(".msg").length - 1;
     contentInput.focus();
   }
 
@@ -793,21 +977,53 @@
   }
 
   [].forEach.call(
-    document.querySelectorAll(
-      'a,button:not([onclick*="Message()"],#menuBtn,.heart-btn),[onclick*="goRead"]',
+    document.body.querySelectorAll(
+      ':not(.chat-area) button, :not(.chat-area) [onclick], :not(.chat-area) [href], :not(.chat-area) [type="submit"], img, p, svg',
     ),
     (linktag) => {
+      ////
       linktag.addEventListener("click", function () {
+        console.log(linktag.tagName);
+        let taginfo = linktag.outerHTML.split("><")[0];
+        let rt_str = "님이 ";
         if (user_id != "0" && MY_NAME != "guest") {
-          stompClient.send(
-            "/app/chat.send",
-            {},
-            JSON.stringify({
-              sender: "",
-              content: MY_NAME + "^님이 채팅을 떠났습니다.",
-            }),
-          );
+          switch (true) {
+            case taginfo.includes("/planners/create"):
+              rt_str += "새 플래너즈를 만드는 중입니다";
+              break;
+            // case taginfo.includes('favorite(')&&
+            // !location.href.includes('tid='):
+            //   rt_str+='플래너즈 ['+linktag.children[1].children[0].innerText+']에 관심을 보입니다';
+            //   break;
+            case taginfo.includes("notifBtn"):
+              rt_str += "알림을 힐끗거립니다.<br>그러나 친구가 없습니다.";
+              break;
+            case taginfo.includes('type="submit"'):
+            case taginfo.includes("/planners/list"):
+              switch (linktag.innerText) {
+                case "검색":
+                case "더보기":
+                case "플래너즈 찾아보기":
+                  rt_str += "플래너즈를 검색하고 있습니다";
+                  break;
+              }
+              break;
+            case taginfo.includes("☰"):
+              rt_str += "메뉴를 열어봅니다";
+              break;
+            case taginfo.includes("/user/mypage"):
+              rt_str += "혼자만의 공간으로 떠났습니다";
+              break;
+            case taginfo.includes("로그아웃"):
+              rt_str += "다른 계정으로 온답니다";
+              break;
+          }
         }
+        if (taginfo.includes("로그인"))
+          rt_str = rt_str.replace("님이 ", "누군가 로그인하려고 합니다");
+        if (rt_str != "님이 ")
+          custom_notice(rt_str, MY_NAME == "guest" ? "" : MY_NAME);
+        // custom_notice(linktag.tagName, taginfo);
       });
     },
   );
@@ -1002,7 +1218,7 @@
       //이미지인지 식별
       for (imgsrc of ["jpg", "jpeg", "png", "gif", "webp", "svg"]) {
         if (separated_link.endsWith("." + imgsrc)) {
-          link_to_tag = `<img src="${separated_link}" /><br>`;
+          link_to_tag = `<img src="${separated_link}" alt="지원되지 않는 이미지" /><br>`;
           break;
         }
       }
@@ -1027,7 +1243,8 @@
     mText = `${chat.userMsg.content}`,
   ) {
     //당사자 입장멘트는 거른다
-    if (uName.length == 0 && mText == MY_NAME + "^님이 입장하셨습니다.") return;
+    if (uName.length == 0 && mText == MY_NAME + "^님이 메인에 강림하셨습니다.")
+      return;
     //true일 경우 알림 메시지 양식, false일 경우 일반 메시지 양식
     //false인데 가지고 있는 MY_USER_ID(=session)체크해서 메시지 받아온 uid와 같을 경우 자기 말풍선 (관리자 식별시도 사용가능)
     //*uid는 프로필 사진 식별시에도 쓴다
@@ -1052,16 +1269,16 @@
 
         //사후 경고 : 길이
         switch (true) {
-          case mText.length >= 120:
+          case !mText.includes("http") && mText.length >= 120:
             chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>도배·지나친 장문 채팅</mark>은 다른 플래너에게 불편을 줄 수 있습니다.</div>`;
             break;
           case reText(mText).includes("<i>"):
             chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>혐오·표현</mark>은 커뮤니티 규정을 위반합니다.</div>`;
             break;
-          case "윤석열/이재명/홍준표/안철수/심상정/김일성/김정일/김정은/김여정/시진핑/트럼프/이명박/각하/문재인/박근혜/전두환/노무현/김대중/이관언/신창섭/권오창/손원서/이규훈"
+          case "윤석열/이재명/홍준표/안철수/심상정/김일성/김정일/김정은/김여정/시진핑/트럼프/이명박/각하/문재인/박근혜/전두환/노무현/김대중/이관언/신창섭/권오창/송원서/이규훈/송용팔"
             .split("/")
             .includes(uName):
-            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>인물 사칭</mark>이 의심되는 플래너입니다. 금융사기에 주의하세요.</div>`;
+            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>인물 사칭</mark>이 의심되는 플래너입니다. 금스타크래프트 립버전 1.16.1의하세요.</div>`;
             break;
         }
       }
@@ -1093,13 +1310,13 @@
         }
       }
 
-      chatMessages.scrollTop = chatMessages.scrollHeight;
       if (
         chatArea.classList.contains("close") ||
         chatArea.classList.contains("minimize")
       )
         chat_alarm.classList.add("alarm");
     }
+    chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
   //채팅 최소화 상태에서 알림이 울리는데 확인시 사라짐
@@ -1109,8 +1326,6 @@
 
   let bantimer;
   function ban() {
-    console.log("이름:" + MY_NAME);
-    console.log("아이디:" + MY_USER_ID);
     //신고로 ban당한 상태 => showMessage 에서 선처리
     if (MY_USER_ID + MY_NAME == "0guest") {
       clearTimeout(bantimer);
@@ -1128,16 +1343,7 @@
         contentInput.focus();
       }, 60000);
     }
-    console.log("이름:" + MY_NAME);
-    console.log("아이디:" + MY_USER_ID);
   }
-
-  contentInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
 
   //클래스 토글러 (적용할 태그, 클래스명)
   function toggleClass(ele, classN) {
@@ -1152,5 +1358,15 @@
   if ((isTouchDevice = navigator.maxTouchPoints == 0)) {
     chatArea.classList.add("close");
     chatArea.style.removeProperty("height");
+  }
+</script>
+<script>
+  if (
+    !document.head.innerHTML.includes("sockjs") ||
+    !document.head.innerHTML.includes("stomp.min.js")
+  ) {
+    document.querySelector(".chat-area+div").remove();
+    document.querySelector(".chat-area").remove();
+    [].forEach.call(document.querySelectorAll(".chat-area"), (c) => c.remove);
   }
 </script>

@@ -9,6 +9,7 @@
     <title>Let's Plan</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
+    <div th:replace="~{layout/chat_socket}"></div>
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
   </head>
@@ -99,6 +100,9 @@
                 </button>
                 <button type="button" class="dropdown-item" data-value="대구">
                   대구
+                </button>
+                <button type="button" class="dropdown-item" data-value="평양">
+                  평양
                 </button>
               </div>
             </div>
@@ -199,6 +203,22 @@
 
     <div class="planners-container">
       <div class="planners-list">
+        <div
+          th:if="${#lists.isEmpty(pageResultDTO.dtoList)}"
+          class="inform-login"
+          style="
+            display: flex;
+            justify-content: center;
+            align-content: center;
+            flex-wrap: wrap;
+          "
+        >
+          <img th:src="@{/img/noResult.png}" style="width: 200px" />
+          <h3 style="width: 100%; text-align: center; color: var(--sub)">
+            결과를 찾을 수 없습니다.
+          </h3>
+        </div>
+
         <article
           class="planner-card planner-list-card"
           th:each="planners : ${pageResultDTO.dtoList}"

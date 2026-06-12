@@ -28,4 +28,8 @@ public class Friend extends BasicEntity {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private FriendStatus status;
+
+  public void changeStatus(FriendStatus status) {
+    this.status = status;
+  }
 }
