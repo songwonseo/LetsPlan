@@ -38,6 +38,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Function;
 
+
 @Service
 @Log4j2
 @RequiredArgsConstructor
@@ -55,8 +56,7 @@ public class PlannersServiceImpl implements PlannersService {
   public PageResultDTO<ResponsePlannersDTO, Planners> getPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
     Page<Planners> page = plannersRepository.searchPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(),
-        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
-    );
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort())));
 
     return toPageResult(page, uid);
   }
@@ -65,8 +65,7 @@ public class PlannersServiceImpl implements PlannersService {
   public PageResultDTO<ResponsePlannersDTO, Planners> getMyPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
     Page<Planners> page = plannersRepository.searchMyPlannersPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
-        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
-    );
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort())));
 
     return toPageResult(page, uid);
   }
@@ -75,8 +74,7 @@ public class PlannersServiceImpl implements PlannersService {
   public PageResultDTO<ResponsePlannersDTO, Planners> getInvitedPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
     Page<Planners> page = plannersRepository.searchInvitedPlannersPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
-        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
-    );
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort())));
 
     return toPageResult(page, uid);
   }
@@ -85,8 +83,7 @@ public class PlannersServiceImpl implements PlannersService {
   public PageResultDTO<ResponsePlannersDTO, Planners> getCreatedPlannersList(PageRequestDTO pageRequestDTO, Long uid) {
     Page<Planners> page = plannersRepository.searchCreatedPlannersPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
-        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
-    );
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort())));
 
     return toPageResult(page, uid);
   }
@@ -95,8 +92,7 @@ public class PlannersServiceImpl implements PlannersService {
   public PageResultDTO<ResponsePlannersDTO, Planners> getFavoritePlannersList(PageRequestDTO pageRequestDTO, Long uid) {
     Page<Planners> page = plannersRepository.searchFavoritePlannersPage(
         pageRequestDTO.getKeyword(), pageRequestDTO.getLocation(), pageRequestDTO.getCategory(), uid,
-        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort()))
-    );
+        pageRequestDTO.getPageable(getPlannersSort(pageRequestDTO.getSort())));
 
     return toPageResult(page, uid);
   }
@@ -106,7 +102,7 @@ public class PlannersServiceImpl implements PlannersService {
       ResponsePlannersDTO dto = entityToDto(planners);
 
       if (uid != null) {
-        dto.setFavorite(favoriteRepository.existsByUidAndTid(uid, planners.getTid()));    // 해당 플래너즈의 찜하기 여부 확인
+        dto.setFavorite(favoriteRepository.existsByUidAndTid(uid, planners.getTid())); // 해당 플래너즈의 찜하기 여부 확인
       }
 
       return dto;
@@ -115,7 +111,7 @@ public class PlannersServiceImpl implements PlannersService {
     return new PageResultDTO<>(page, fn);
   }
 
-  private Sort getPlannersSort(String sort) {   // 정렬 옵션
+  private Sort getPlannersSort(String sort) { // 정렬 옵션
     if ("name".equalsIgnoreCase(sort)) {
       return Sort.by(Sort.Order.asc("name"), Sort.Order.desc("tid"));
     }
@@ -129,8 +125,8 @@ public class PlannersServiceImpl implements PlannersService {
 
   @Override
   public Long createPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
-                             MultipartFile plannersThumbnail, MultipartFile plannersBanner,
-                             String uploadPath) throws IOException {
+      MultipartFile plannersThumbnail, MultipartFile plannersBanner,
+      String uploadPath) throws IOException {
     if (plannersRepository.existsByName(registerPlannersDTO.getName())) {
       throw new IllegalArgumentException("이미 사용 중인 이름입니다.");
     }
@@ -168,7 +164,8 @@ public class PlannersServiceImpl implements PlannersService {
   }
 
   @Override
-  public Long modifyPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid, MultipartFile plannersThumbnail, MultipartFile plannersBanner, String uploadPath) throws IOException {
+  public Long modifyPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid, MultipartFile plannersThumbnail,
+      MultipartFile plannersBanner, String uploadPath) throws IOException {
     Optional<Planners> result = plannersRepository.findById(registerPlannersDTO.getTid());
     if (result.isEmpty()) {
       throw new IllegalArgumentException("존재하지 않는 플래너즈입니다.");
@@ -271,11 +268,35 @@ public class PlannersServiceImpl implements PlannersService {
     return dto;
   }
 
+  @Override
+  @Transactional(readOnly = true)
   public ResponsePlannersDTO getPlannersById(Long tid) {
     Optional<Planners> result = plannersRepository.findById(tid);
-    if (result.isPresent()) return entityToDto(result.get());
+    if (result.isPresent())
+      return entityToDto(result.get());
 
     return null;
+  }
+  
+  @Override
+  public ResponseUserDTO getOwner(Long tid) {
+    PlannersUser result = plannersUserRepository.getOwner(tid);
+    ResponseUserDTO user = userService.entityToDto(result.getUser());
+    
+    return user; 
+  }
+
+  @Override
+  public int getMemberCount(Long tid) {
+    return plannersUserRepository.getMemberList(tid).size();
+  }
+
+  @Override
+  public List<ResponseUserDTO> getMemberList(Long tid) {
+    List<PlannersUser> result = plannersUserRepository.getMemberList(tid);
+    List<User> user = result.stream().map(r -> r.getUser()).toList();
+    
+    return user.stream().map(userService::entityToDto).toList();
   }
 
   public List<ResponseUserDTO> getPreviewMembers(Long tid) {
@@ -287,40 +308,43 @@ public class PlannersServiceImpl implements PlannersService {
 
   public Map<String, Object> getPlannersUserByTid(Long tid, int memberPage) {
     Optional<Planners> planners = plannersRepository.findById(tid);
-    User owner = null;
+    ResponseUserDTO ownerDTO = null;
     if (planners.isPresent()) {
       // 방장 추출
-      owner = planners.get().getOwner();
+      User owner = planners.get().getOwner();
+      ownerDTO = userService.entityToDto(owner);
     }
     Map<String, Object> members = new HashMap<>();
     Pageable pageable = PageRequest.of(memberPage - 1, 10);
     Page<PlannersUser> page = plannersUserRepository.findByPlanners_Tid(tid, pageable);
     Page<ResponseUserDTO> result = page.map(PlannersUser::getUser).map(userService::entityToDto);
-    members.put("owner", owner);
+    members.put("owner", ownerDTO);
     members.put("members", result);
 
     return members;
   }
 
   // public Map<String, List<Object>> getPlannersUserByTid(Long tid) {
-  //   List<PlannersUser> result = plannersUserRepository.findByPlanners_Tid(tid);
-  //   // result.get(0).getMid();
-  //   User o = result.get(0).getPlanners().getOwner();
-  //   Map<String, List<Object>> members = new HashMap<>();
-  //   //방장 추출
-  //   members.put("owner", Arrays.asList(o.getUid(), o.getName(), o.getProfileImg()));
-  //   //멤버 추출
-  //   List<Object> notowner = new ArrayList<>();
-  //   result.forEach(m -> {
-  //       if (m.getRole().equals(PlannersRole.USER)) {
-  //       Object[] arr = {m.getUser().getUid(), m.getUser().getName(), m.getUser().getProfileImg()};
-  //       notowner.add(arr);
-  //     }
-  //   });
-  //   members.put("members", notowner);
+  // List<PlannersUser> result = plannersUserRepository.findByPlanners_Tid(tid);
+  // // result.get(0).getMid();
+  // User o = result.get(0).getPlanners().getOwner();
+  // Map<String, List<Object>> members = new HashMap<>();
+  // //방장 추출
+  // members.put("owner", Arrays.asList(o.getUid(), o.getName(),
+  // o.getProfileImg()));
+  // //멤버 추출
+  // List<Object> notowner = new ArrayList<>();
+  // result.forEach(m -> {
+  // if (m.getRole().equals(PlannersRole.USER)) {
+  // Object[] arr = {m.getUser().getUid(), m.getUser().getName(),
+  // m.getUser().getProfileImg()};
+  // notowner.add(arr);
+  // }
+  // });
+  // members.put("members", notowner);
 
-  //   if (!result.isEmpty()) return members;
-  //   return null;
+  // if (!result.isEmpty()) return members;
+  // return null;
   // }
 
   @Override
@@ -330,15 +354,15 @@ public class PlannersServiceImpl implements PlannersService {
     Optional<User> invitee = userRepository.findByEmail(email);
 
     if (planners.isEmpty() || inviter.isEmpty() || invitee.isEmpty()) {
-      return -2L;   // 값이 존재하지 않음
+      return -2L; // 값이 존재하지 않음
     }
 
     if (plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, invitee.get().getUid())) {
-      return -1L;   // 이미 플래너즈에 가입되어 있음
+      return -1L; // 이미 플래너즈에 가입되어 있음
     }
 
     if (plannersInvitationRepository.existsByPlanners_TidAndInvitee_Uid(tid, invitee.get().getUid())) {
-      return 0L;    // 이미 초대를 보낸 상태임
+      return 0L; // 이미 초대를 보낸 상태임
     }
 
     PlannersInvitation invitation = PlannersInvitation.builder()
@@ -352,6 +376,7 @@ public class PlannersServiceImpl implements PlannersService {
     Notification notification = Notification.builder()
         .user(invitee.get())
         .title(planners.get().getName() + " 플래너즈로부터 초대 받았습니다!")
+        .url("/planners/invited/list")
         .type(NotificationType.ACTIVITY)
         .build();
     notificationRepository.save(notification);
@@ -361,7 +386,8 @@ public class PlannersServiceImpl implements PlannersService {
   @Override
   @Transactional
   public Long acceptInvitation(Long uid, Long tid) {
-    Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid, InvitationStatus.PENDING);
+    Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid,
+        InvitationStatus.PENDING);
     if (temp.isPresent()) {
       PlannersInvitation invitation = temp.get();
       Planners planners = invitation.getPlanners();
@@ -369,7 +395,7 @@ public class PlannersServiceImpl implements PlannersService {
 
       if (!plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, uid)) {
         if (planners.getPopulation() >= planners.getMaxPopulation()) {
-          return 0L;  // 정원 초과
+          return 0L; // 정원 초과
         }
 
         PlannersUser plannersUser = PlannersUser.builder()
@@ -391,7 +417,8 @@ public class PlannersServiceImpl implements PlannersService {
   @Override
   @Transactional
   public Long declineInvitation(Long uid, Long tid) {
-    Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid, InvitationStatus.PENDING);
+    Optional<PlannersInvitation> temp = plannersInvitationRepository.findByPlanners_TidAndInvitee_UidAndStatus(tid, uid,
+        InvitationStatus.PENDING);
     if (temp.isPresent()) {
       PlannersInvitation invitation = temp.get();
       plannersInvitationRepository.delete(invitation);

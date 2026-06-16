@@ -11,9 +11,17 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface PlannersUserRepository extends JpaRepository<PlannersUser, Long> {
-  // 플래너즈에 가입된 멤버 목록 조회(페이지)
+  // 플래너즈 운영자 조회
+  @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role = 'ADMIN'")
+  PlannersUser getOwner(@Param("tid") Long tid);
+  
+  // 플래너즈에 멤버 목록 조회(페이지)
   @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role = 'USER'")
   Page<PlannersUser> findByPlanners_Tid(@Param("tid") Long tid, Pageable pageable);
+  
+  // 플래너즈 멤버 조회
+  @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role = 'USER'")
+  List<PlannersUser> getMemberList(@Param("tid") Long tid);
 
   // 플래너즈에 가입된 멤버 6명 조회
   @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role <> 'ADMIN'")

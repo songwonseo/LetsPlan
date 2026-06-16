@@ -15,4 +15,6 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long>, Searc
   // 그룹아이디로 스케쥴 찾기 쿼리
   @EntityGraph(attributePaths = {"planners"}, type = EntityGraph.EntityGraphType.LOAD)
   Page<Schedule> findByPlanners_Tid(Long tid, Pageable pageable);
+
+  boolean existsByTitle(String title);
 }

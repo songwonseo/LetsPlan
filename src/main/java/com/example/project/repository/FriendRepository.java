@@ -20,20 +20,21 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
   @Query("select f from Friend f where f.status = 'ACCEPTED' and (f.requester.uid = :uid or f.receiver.uid = :uid)")
   List<Friend> findFriends(@Param("uid") Long uid);
 
-    @Query("select f from Friend f where f.status = 'BLOCKED' and " +
-      "((f.requester.uid = :uid and lower(f.receiver.name) like lower(concat('%', :keyword, '%'))) or " +
-      "(f.receiver.uid = :uid and lower(f.requester.name) like lower(concat('%', :keyword, '%'))))")
-    List<Friend> findBlockedByNameContaining(@Param("uid") Long uid, @Param("keyword") String keyword);
+  @Query("select f from Friend f where f.status = 'BLOCKED' and " +
+    "((f.requester.uid = :uid and lower(f.receiver.name) like lower(concat('%', :keyword, '%'))) or " +
+    "(f.receiver.uid = :uid and lower(f.requester.name) like lower(concat('%', :keyword, '%'))))")
+  List<Friend> findBlockedByNameContaining(@Param("uid") Long uid, @Param("keyword") String keyword);
 
-    @Query("select f from Friend f where f.status = 'PENDING' and f.receiver.uid = :uid and lower(f.requester.name) like lower(concat('%', :keyword, '%'))")
-    List<Friend> findFriendRequestsByNameContaining(@Param("uid") Long uid, @Param("keyword") String keyword);
+  @Query("select f from Friend f where f.status = 'PENDING' and f.receiver.uid = :uid and lower(f.requester.name) like lower(concat('%', :keyword, '%'))")
+  List<Friend> findFriendRequestsByNameContaining(@Param("uid") Long uid, @Param("keyword") String keyword);
 
   // 친구 요청 조회
   @Query("select f from Friend f where f.status = 'PENDING' and (f.requester.uid = :requesterUid and f.receiver.uid = :receiverUid)")
   Friend findFriend(@Param("requesterUid") Long requesterUid, @Param("receiverUid") Long receiverUid);
 
   // 친구 요청을 이미 보냈는지 여부 확인
-  boolean existsByRequesterAndReceiver(User requester, User receiver);
+  @Query("select count(f) > 0 from Friend f where (f.requester.uid = :requesterUid and f.receiver.uid = :receiverUid) or (f.requester.uid = :receiverUid and f.receiver.uid = :requesterUid)")
+  boolean existsByRequesterAndReceiver(@Param("requesterUid") Long requesterUid, @Param("receiverUid") Long receiverUid);
 
   // 친구 요청 목록 조회
   @Query("select f from Friend f where f.status = 'PENDING' and f.receiver.uid = :uid")

@@ -112,7 +112,7 @@ public class FriendServiceImpl implements FriendService {
     Optional<User> receiver = userRepository.findById(receiverUid);
 
     if (requester.isPresent() && receiver.isPresent()) {
-      if (friendRepository.existsByRequesterAndReceiver(requester.get(), receiver.get())) {
+      if (friendRepository.existsByRequesterAndReceiver(requester.get().getUid(), receiver.get().getUid())) {
         return -2L;
       }
       Friend friend = Friend.builder()
@@ -125,6 +125,7 @@ public class FriendServiceImpl implements FriendService {
       Notification notification = Notification.builder()
                                     .user(receiver.get())
                                     .title(requester.get().getName() + " 님으로부터 친구 요청이 왔습니다.")
+                                    .url("/friends?tab=request")
                                     .type(NotificationType.ACTIVITY)
                                     .build();
       notificationRepository.save(notification);

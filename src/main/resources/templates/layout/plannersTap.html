@@ -63,4 +63,8 @@
       목록으로
     </button>
   </div>
+
+  <div th:if="${toastMessage}" class="custom-toast" id="customToast">
+    <span th:text="${toastMessage}"></span>
+  </div>
 </nav>

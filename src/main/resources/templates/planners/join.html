@@ -44,13 +44,12 @@
         padding: 96px 24px 56px;
       }
 
-      .create-panel {
-        display: grid;
-        grid-template-columns: 190px minmax(320px, 620px);
-        gap: 38px;
-        width: min(100%, 940px);
-        align-items: start;
-        padding: 34px;
+      .join-panel {
+        display: flex;
+        flex-direction: column;
+        width: min(100%, 700px);
+        margin: 0 auto;
+        padding: 40px;
         border: 1px solid rgba(255, 255, 255, 0.72);
         border-radius: 26px;
         background: rgba(255, 255, 255, 0.9);
@@ -68,103 +67,6 @@
         line-height: 1.2;
         text-align: center;
         text-shadow: 0 1px 12px rgba(255, 255, 255, 0.76);
-      }
-
-      .media-column {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-      }
-
-      .upload-block h2,
-      .visibility-title {
-        margin: 0 0 10px;
-        color: #10203f;
-        font-size: 22px;
-        font-weight: 800;
-        line-height: 1.2;
-      }
-
-      .required {
-        color: #ff2f2f;
-        font-weight: 800;
-      }
-
-      .image-preview {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        width: 100%;
-        border: 1px solid rgba(148, 163, 184, 0.82);
-        border-radius: 18px;
-        background: rgba(248, 250, 252, 0.88);
-        cursor: pointer;
-        transition:
-          transform 0.2s,
-          border-color 0.2s,
-          box-shadow 0.2s;
-      }
-
-      .image-preview img {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
-        opacity: 0.72;
-      }
-
-      .thumbnail-preview {
-        aspect-ratio: 1 / 1;
-      }
-
-      .banner-preview {
-        aspect-ratio: 3 / 2;
-      }
-
-      .image-size {
-        margin: 8px 0 6px;
-        text-align: center;
-        font-size: 12px;
-        color: #64748b;
-        font-weight: 700;
-      }
-
-      .file-trigger {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 34px;
-        margin: 0 auto;
-        border: 1px solid rgba(148, 163, 184, 0.8);
-        border-radius: 999px;
-        background: #ffffff;
-        cursor: pointer;
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-        transition:
-          background 0.2s,
-          border-color 0.2s,
-          transform 0.2s;
-      }
-
-      .file-trigger:hover {
-        transform: translateY(-1px);
-        border-color: #2563eb;
-        background: #eff6ff;
-      }
-
-      .file-trigger svg {
-        width: 18px;
-        height: 18px;
-        stroke: #111;
-        stroke-width: 1.8;
-        fill: none;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .upload-block input[type="file"] {
-        display: none;
       }
 
       .form-column {
@@ -185,12 +87,6 @@
         font-size: 22px;
         font-weight: 800;
         line-height: 1.2;
-      }
-
-      .form-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
       }
 
       .form-group input,
@@ -229,104 +125,10 @@
 
       .form-group input:focus,
       .form-group select:focus,
-      .form-group textarea:focus,
-      .visibility-card:has(input:focus-visible) {
+      .form-group textarea:focus {
         border-color: #2563eb;
         background: #ffffff;
         box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
-      }
-
-      .field-help {
-        margin: 0;
-        color: #64748b;
-        font-size: 12px;
-        font-weight: 700;
-        line-height: 1.4;
-      }
-
-      .visibility-group {
-        margin-bottom: 22px;
-      }
-
-      .visibility-options {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-      }
-
-      .visibility-card {
-        position: relative;
-        display: grid;
-        grid-template-columns: 52px 1fr;
-        gap: 10px;
-        min-height: 92px;
-        border: 1px solid rgba(148, 163, 184, 0.92);
-        border-radius: 18px;
-        padding: 14px;
-        background: rgba(255, 255, 255, 0.9);
-        cursor: pointer;
-        transition:
-          transform 0.2s,
-          border-color 0.2s,
-          background 0.2s,
-          box-shadow 0.2s;
-      }
-
-      .visibility-card:hover {
-        transform: translateY(-2px);
-        border-color: #2563eb;
-        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.11);
-      }
-
-      .visibility-card input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .visibility-card:has(input:checked) {
-        border-color: #2563eb;
-        background: linear-gradient(180deg, #ffffff, #eff6ff);
-        box-shadow:
-          inset 0 0 0 1px #2563eb,
-          0 14px 28px rgba(37, 99, 235, 0.14);
-      }
-
-      .visibility-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .visibility-icon svg {
-        width: 44px;
-        height: 44px;
-        stroke: #1e3a8a;
-        stroke-width: 1.5;
-        fill: none;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .visibility-text {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        min-width: 0;
-      }
-
-      .visibility-name {
-        font-size: 16px;
-        font-weight: 800;
-        color: #10203f;
-      }
-
-      .visibility-desc {
-        font-size: 12px;
-        line-height: 1.35;
-        color: #64748b;
-        font-weight: 700;
       }
 
       .button-row {
@@ -334,8 +136,7 @@
         gap: 12px;
       }
 
-      .submit-btn,
-      .cancel-btn {
+      .submit-btn {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -350,9 +151,6 @@
           transform 0.2s,
           box-shadow 0.2s,
           background 0.2s;
-      }
-
-      .submit-btn {
         border: none;
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
         color: #fff;
@@ -364,83 +162,44 @@
         background: linear-gradient(135deg, #1d4ed8, #1e40af);
       }
 
-      .cancel-btn {
-        border: 1px solid rgba(148, 163, 184, 0.9);
-        background: rgba(255, 255, 255, 0.84);
-        color: #10203f;
-      }
-
-      .cancel-btn:hover {
-        transform: translateY(-1px);
-        background: #fff;
-        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
-      }
-
       @media (max-width: 760px) {
         .page-container {
           padding: 88px 18px 40px;
         }
-
-        .create-panel {
-          grid-template-columns: 1fr;
-          gap: 28px;
-          padding: 24px;
-        }
-
-        .media-column {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 18px;
-        }
-
-        .visibility-options {
-          grid-template-columns: 1fr;
-          gap: 12px;
-        }
-
-        .form-row {
-          grid-template-columns: 1fr;
-          gap: 0;
-        }
-      }
-
-      @media (max-width: 480px) {
-        .media-column {
-          grid-template-columns: 1fr;
-        }
       }
     </style>
   </head>
+
   <body>
-    <div th:replace="~{layout/header :: header}"></div>
-
-    <h2>그룹 가입 신청서</h2>
-
-    <form
-      id="application-form"
-      onsubmit="
-        event.preventDefault();
-        submitApplication();
-      "
-    >
-      <div
-        id="questions-container"
-        style="
-          display: flex;
-          flex-direction: column;
-          gap: 15px;
-          margin-bottom: 20px;
+    <div th:replace="~{layout/header}"></div>
+    <main class="page-container" sec:authorize="isAuthenticated()">
+      <form
+        id="application-form"
+        class="join-panel"
+        onsubmit="
+          event.preventDefault();
+          submitApplication();
         "
-      ></div>
-      <button type="submit" class="submit-btn" style="margin-top: 20px">
-        가입 신청하기
-      </button>
-    </form>
+      >
+        <h1 class="page-title">그룹 가입 신청서</h1>
+
+        <!-- 질문 항목들이 들어갈 공간 -->
+        <div id="questions-container" class="form-column"></div>
+
+        <!-- 제출 버튼 영역 -->
+        <div class="button-row" style="margin-top: 30px">
+          <button type="submit" class="submit-btn">가입 신청하기</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- 헤더 메뉴 및 알림 버튼 동작을 위한 JS 추가 -->
+    <script th:src="@{/js/header.js}"></script>
 
     <script th:inline="javascript">
       const tid = /*[[${tid}]]*/ "tid";
 
-      window.onload = function () {
+      document.addEventListener("DOMContentLoaded", function () {
         fetch(`/planners/join/${tid}/form`)
           .then((res) => res.json())
           .then((serverData) => {
@@ -451,18 +210,23 @@
                 "<p>등록된 가입 양식이 없습니다.</p>";
             }
           });
-      };
+      });
 
       function renderForm(schema) {
         const container = document.getElementById("questions-container");
         container.innerHTML = "";
         schema.forEach((item, index) => {
           const div = document.createElement("div");
+
+          div.className = "form-group";
           div.innerHTML = `
-                        <p style="margin-bottom: 5px;"><strong>${index + 1}. ${item.question}</strong></p>
-                        <input type="hidden" class="answer-question" value="${item.question}">
-                        <textarea class="answer-input" rows="3" cols="50" style="width: 100%; border-radius: 8px; border: 1px solid #ccc; padding: 10px;" required></textarea>
-                    `;
+      <label class="question-label"></label>
+      <input type="hidden" class="answer-question">
+      <textarea class="answer-input" required placeholder="답변을 입력해주세요"></textarea>
+    `;
+          div.querySelector(".question-label").textContent =
+            `${index + 1}. ${item.question}`;
+          div.querySelector(".answer-question").value = item.question;
           container.appendChild(div);
         });
       }

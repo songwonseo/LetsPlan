@@ -14,8 +14,8 @@ public class RegisterPlannersDTO {
   private String description;
   private int maxPopulation;
   private int population;
-  private String PlannersThumbnail;
-  private String PlannersBanner;
+  private String plannersThumbnail;
+  private String plannersBanner;
   private PlannersStatus status;
   private String location;
   private String category;

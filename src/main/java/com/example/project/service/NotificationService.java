@@ -10,4 +10,6 @@ public interface NotificationService {
   int getNotificationsCount(Long uid);
 
   void removeNotification(Long nid);
+
+  void markAsRead(Long nid);
 }

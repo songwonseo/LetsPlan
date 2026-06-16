@@ -110,22 +110,18 @@
               <li class="member-card">
                 <img
                   class="member-avatar"
-                  th:src="${memberList['owner'].profileImg != null && memberList['owner'].profileImg != '' ? memberList['owner'].profileImg : '/img/profile.png'}"
+                  th:src="${owner.profileImg != null && owner.profileImg != '' ? owner.profileImg : '/img/profile.png'}"
                   alt="운영자 프로필"
                 />
                 <div class="member-info">
-                  <span class="name" th:text="${memberList['owner'].name}"
-                    >운영자 이름</span
-                  >
-                  <span class="email" th:text="${memberList['owner'].email}"
-                    >이메일</span
-                  >
+                  <span class="name" th:text="${owner.name}">운영자 이름</span>
+                  <span class="email" th:text="${owner.email}">이메일</span>
                 </div>
                 <button
                   class="add-friend"
                   sec:authorize="isAuthenticated()"
-                  th:data-uid="${memberList['owner'].uid}"
-                  th:data-name="${memberList['owner'].name}"
+                  th:data-uid="${owner.uid}"
+                  th:data-name="${owner.name}"
                   onclick="addFriend(this)"
                 >
                   친구 추가 +
@@ -141,11 +137,7 @@
                   >group</span
                 >
                 플래너
-                <span
-                  class="count"
-                  th:text="${memberList['members'].totalElements}"
-                  >0</span
-                >
+                <span class="count" th:text="${memberCount}">0</span>
               </h2>
               <a
                 th:href="@{/planners/member?(tid=${plannersDTO.tid})}"
@@ -163,10 +155,7 @@
               th:if="${isMember}"
               class="member-list"
             >
-              <p
-                th:if="${memberList['members'].empty}"
-                class="empty-message no-member"
-              >
+              <p th:if="${memberCount == 0}" class="empty-message no-member">
                 현재 가입한 회원이 없습니다.
               </p>
               <li class="member-card" th:each="a_member : ${previewMembers}">
@@ -194,15 +183,6 @@
         </article>
       </div>
     </main>
-
-    <div class="mobile-action-bar">
-      <button type="button" class="mobile-share-btn" onclick="sharePlanner()">
-        <span class="material-symbols-outlined" aria-hidden="true"
-          >ios_share</span
-        >
-        공유하기
-      </button>
-    </div>
     <script th:inline="javascript">
       window.onload = () => {
         initPage();

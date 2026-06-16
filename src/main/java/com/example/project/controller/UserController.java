@@ -105,6 +105,8 @@ public class UserController {
       if (user != null) {
         user.setName(updatedUser.getName());
         user.setProfileImg(updatedUser.getProfileImg());
+        user.setLocation(updatedUser.getLocation());
+        user.setCategory(updatedUser.getCategory());
       }
 
       return "redirect:/user/mypage";

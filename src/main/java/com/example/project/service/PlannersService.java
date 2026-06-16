@@ -46,8 +46,14 @@ public interface PlannersService {
 
   List<ResponseUserDTO> getPreviewMembers(Long tid);
 
+  int getMemberCount(Long tid);
+
+  ResponseUserDTO getOwner(Long tid);
+
+  List<ResponseUserDTO> getMemberList(Long tid);
+
   // Map<String, List<Object>> getPlannersUserByTid(Long tid);
-  Map<String, Object>  getPlannersUserByTid(Long tid, int memberPage);
+  Map<String, Object> getPlannersUserByTid(Long tid, int memberPage);
 
   Long inviteUser(Long uid, Long tid, String email);
 

@@ -41,6 +41,8 @@ public interface UserService {
         .email(user.getEmail())
         .name(user.getName())
         .profileImg(user.getProfileImg())
+        .location(user.getLocation())
+        .category(user.getCategory())
         .build();
   }
 }

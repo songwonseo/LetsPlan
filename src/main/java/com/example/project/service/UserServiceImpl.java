@@ -48,12 +48,9 @@ public class UserServiceImpl implements UserService {
       throw new IllegalArgumentException("이미 사용 중인 이름입니다.");
     }
 
-    if (profileImage != null &&
-    !profileImage.isEmpty() &&
-    !profileImage.getContentType().startsWith("image")) {
-
-  throw new IllegalArgumentException("이미지 형식이 올바르지 않습니다.");
-}
+    if (profileImage != null && !profileImage.isEmpty() && !profileImage.getContentType().startsWith("image")) {
+      throw new IllegalArgumentException("이미지 형식이 올바르지 않습니다.");
+    }
 
     registerUserDTO.setProfileImg("/img/profile.png");
 
@@ -81,11 +78,11 @@ public class UserServiceImpl implements UserService {
     User user = userRepository.save(dtoToEntity(registerUserDTO));
 
     System.out.println("회원가입 service 진입");
-System.out.println("email = " + registerUserDTO.getEmail());
+    System.out.println("email = " + registerUserDTO.getEmail());
 
-User savedUser = userRepository.save(user);
+    User savedUser = userRepository.save(user);
 
-System.out.println("저장된 uid = " + savedUser.getUid());
+    System.out.println("저장된 uid = " + savedUser.getUid());
 
     return user.getUid();
   }
@@ -125,9 +122,12 @@ System.out.println("저장된 uid = " + savedUser.getUid());
         user.changePassword(passwordEncoder.encode(registerUserDTO.getPassword()));
       }
 
+      user.changeLocation(registerUserDTO.getLocation());
+      user.changeCategory(registerUserDTO.getCategory());
+
       // 프로필 이미지 수정
       if (profileFile != null && !profileFile.isEmpty()) {
-        if(!profileFile.getContentType().startsWith("image")){
+        if(!profileFile.getContentType().startsWith("image")) {
           throw new IllegalArgumentException("이미지 파일만 업로드할 수 있습니다.");
         }
 

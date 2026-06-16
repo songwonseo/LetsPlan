@@ -323,11 +323,40 @@ function favorite(tid) {
         throw new Error("예기치 못한 오류 발생");
       }
       if (res.status === 201) {
-        for (co_heart of hearts) co_heart.classList.add("active");
+        for (co_heart of hearts) {
+          co_heart.classList.add("active");
+          co_heart.classList.add("animate");
+          setTimeout(() => co_heart.classList.remove("animate"), 400);
+        }
       }
       if (res.status === 200) {
         for (co_heart of hearts) co_heart.classList.remove("active");
       }
     });
   }
+}
+
+// 알림 클릭 핸들러 (헤더용)
+function handleNotificationClick(nid, url) {
+  // 스프링 시큐리티의 CSRF 토큰을 가져옵니다. (로그아웃 폼에 있는 input 값을 활용)
+  const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
+  // 1. 읽음 처리 API 호출
+  fetch(`/notification/${nid}/read`, {
+    method: "PUT",
+    headers: {
+      "X-CSRF-TOKEN": csrfToken,
+    },
+  })
+    .then((res) => {
+      // 2. 처리가 성공하면 지정된 URL로 이동
+      if (res.status === 200) {
+        if (url && url.trim() !== "" && url.trim() !== "null") {
+          window.location.href = url;
+        } else {
+          // 지정된 url이 없다면 화면을 새로고침해서 알림창에서 없앱니다.
+          window.location.reload();
+        }
+      }
+    })
+    .catch((error) => console.error("알림 읽음 처리 실패:", error));
 }

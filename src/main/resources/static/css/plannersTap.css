@@ -86,19 +86,60 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  background: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .detail-favorite-btn .heart-icon {
-  width: 24px;
-  height: 24px;
-  stroke: #ffffff;
+  width: 22px;
+  height: 22px;
+  stroke: #111827;
+  fill: transparent;
+  stroke-width: 1.5;
   filter: none;
+  transition:
+    transform 0.2s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease;
+}
+
+.detail-favorite-btn:hover .heart-icon {
+  transform: scale(1.15);
+}
+
+@keyframes heartShake {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  25% {
+    transform: scale(1.3) rotate(-15deg);
+  }
+
+  50% {
+    transform: scale(1.3) rotate(15deg);
+  }
+
+  75% {
+    transform: scale(1.3) rotate(-15deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 .detail-favorite-btn.active .heart-icon {
   fill: #ef4444;
   stroke: #ef4444;
+}
+
+.detail-favorite-btn.animate .heart-icon {
+  animation: heartShake 0.4s ease;
 }
 
 .back-btn {
@@ -464,9 +505,25 @@ body {
     background: #ffffff;
     box-shadow: 0 -8px 22px rgba(15, 23, 42, 0.08);
   }
+}
 
-  .mobile-share-btn {
-    flex: 1;
-    min-height: 46px;
-  }
+.custom-toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgb(255, 0, 0);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  opacity: 1;
+  transition: opacity 0.5s ease-in-out;
+  pointer-events: none;
+}
+
+.custom-toast.hide {
+  opacity: 0;
 }

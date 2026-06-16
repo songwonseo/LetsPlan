@@ -80,3 +80,15 @@ function addFriend(btn) {
     });
   }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  const toast = document.getElementById("customToast");
+  if (toast) {
+    setTimeout(() => {
+      // 2.5초 뒤에 hide 클래스를 추가해 투명해지게 (페이드아웃 애니메이션 발동)
+      toast.classList.add("hide");
+      // 투명해지는 애니메이션(0.5초)이 끝난 뒤에 HTML 상에서 완전히 제거
+      setTimeout(() => toast.remove(), 500);
+    }, 2500);
+  }
+});

@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -36,6 +38,17 @@ public class Schedule extends BasicEntity {
   @Column(nullable = false, length = 255)
   private String description;
 
+  // 인원 제한
+  @Column(nullable = false)
+  private int maxPopulation;
+
+  // 현재 인원 수
+  @Column(nullable = false)
+  private int population;
+
+  // 썸네일
+  private String scheduleThumbnail;
+
   // 스케줄 완료 상태
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
@@ -51,4 +64,8 @@ public class Schedule extends BasicEntity {
   @Column(nullable = false)
   @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
   private LocalDateTime endDate;
+
+  @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<ScheduleParticipant> participants = new ArrayList<>();
 }

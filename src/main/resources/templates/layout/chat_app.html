@@ -2,7 +2,168 @@
 <!--        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>-->
 <!--  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>-->
 <!--  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>-->
+<style>
+  .notification_a {
+    position: fixed;
+    bottom: -120px; /* 처음엔 화면 밖 */
+    right: 20px;
+    width: 320px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    font-family: sans-serif;
+    transition: bottom 0.5s ease;
+  }
+  .notification_a.show {
+    bottom: 20px; /* 스르륵 올라옴 */
+  }
+  .notification_a .profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+  }
+  .notification_a .content strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .notification_a .content p {
+    margin: 0;
+    font-size: 13px;
+    color: #555;
+  }
 
+  .gpu-error {
+    width: 100vw;
+    height: 100vh;
+    z-index: 5000;
+    position: fixed;
+    top: 0;
+    left: 0;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      red 0px,
+      orange 2px,
+      yellow 4px,
+      green 6px,
+      blue 8px,
+      purple 10px
+    );
+    background-size: 100% 12px;
+    animation: glitch 1s linear infinite;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  @keyframes glitch {
+    0% {
+      filter: hue-rotate(0deg);
+      transform: translateY(0);
+    }
+    50% {
+      filter: hue-rotate(90deg);
+      transform: translateY(-2px);
+    }
+    100% {
+      filter: hue-rotate(180deg);
+      transform: translateY(0);
+    }
+  }
+</style>
+<style title="hacked">
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  #hk_console {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 3000;
+    background: #000;
+
+    color: #00ff41;
+
+    font-family: Consolas, monospace;
+
+    padding: 20px;
+
+    overflow-y: auto;
+
+    text-shadow: 0 0 5px #00ff41;
+  }
+
+  .hk_line {
+    margin: 2px 0;
+    white-space: pre-wrap;
+  }
+
+  .hk_success {
+    color: #7cff7c;
+  }
+
+  .hk_warning {
+    color: #ffd93d;
+  }
+
+  .hk_error {
+    color: #ff5e5e;
+  }
+
+  .hk_big {
+    font-size: 26px;
+    font-weight: bold;
+  }
+</style>
+<style title="bs">
+  .bsod {
+    width: 100vw;
+    height: 100vh;
+    min-height: 1000000px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #005499;
+    color: #fff;
+    font-family: "Segoe UI", sans-serif;
+    text-align: left;
+    padding: 50px;
+  }
+  .emoji {
+    color: #fff;
+    font-size: 200px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    color: #fff;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  p {
+    color: #fff;
+    font-size: 18px;
+    margin: 10px 0;
+  }
+
+  .fake-qr {
+    width: 120px;
+    height: 120px;
+    background:
+      linear-gradient(90deg, #000 10%, transparent 10%) repeat-x,
+      linear-gradient(#000 10%, transparent 10%) repeat-y;
+    background-size: 12px 12px;
+    background-color: #fff;
+    border: 4px solid #000;
+  }
+</style>
 <style>
   .chat-area,
   .chat-area * {
@@ -22,11 +183,23 @@
     border-radius: 8px;
     background: #fafafa;
     scroll-behavior: smooth;
+    min-height: 45vh;
+    max-height: 45vh;
   }
 
   .chat-input {
     display: flex;
     gap: 8px;
+  }
+
+  .chat-input #who_joining {
+    height: 42px;
+    display: inline-block;
+    line-height: 180%;
+  }
+
+  .chat-input #who_joining:hover {
+    color: lightskyblue;
   }
 
   .chat-input input {
@@ -45,7 +218,7 @@
   }
 
   .chat-input button {
-    width: 72px;
+    width: 45px;
     height: 42px;
     border: none;
     border-radius: 6px;
@@ -55,420 +228,614 @@
     cursor: pointer;
   }
 
-  .chat-input button:hover {
+  @keyframes sendUp {
+    0% {
+      transform: translateY(3px);
+    }
+    100% {
+      transform: translateY(-3px);
+    }
+  }
+
+  /*보내기 전송 버튼*/
+  .chat-input button:nth-of-type(1):hover {
     background: #1d4ed8;
+  }
+  .chat-input button:nth-of-type(1):hover > span {
+    animation: 0.5s ease-out 0s infinite normal sendUp;
+  }
+
+  /*채팅창 클린 버튼*/
+  .chat-input button:nth-of-type(2) {
+    background: lightskyblue;
+    color: dimgray;
+  }
+
+  @keyframes mop {
+    0% {
+      transform: translate(-2px) skew(-20deg, 10deg);
+    }
+    50% {
+      transform: translate(0) translateY(-1px);
+    }
+    100% {
+      transform: translate(2px) skew(20deg, -15deg);
+    }
+  }
+
+  .chat-input button:nth-of-type(2):hover {
+    background: skyblue;
+    color: #fff;
+  }
+  .chat-input button:nth-of-type(2):hover > span {
+    animation: 0.3s linear 0s infinite alternate mop;
+  }
+
+  .chat-area {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    /*resize: vertical;*/
+    overflow-y: auto;
+    min-height: 60vh;
+    max-height: 85vh;
+    /*max-height: 80vh;*/
+    max-width: 400px;
+    min-width: 400px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    z-index: 2000;
+  }
+
+  /*디자인용*/
+  .chat-area * {
+    /* //outline: 1px dotted; */
   }
 </style>
 <style>
-  .chat-area {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      resize: vertical;
-      overflow-y: auto;
-      min-height: 60vh;
-      max-height: 80vh;
-      max-width: 400px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      z-index: 2000;
+  .chat-area .chat-messages::-webkit-scrollbar {
+    width: 10px; /* 스크롤바 두께 */
   }
 
-  .chat-area::-webkit-scrollbar {
-      appearance: none;
-      width: 0;
+  .chat-area .chat-messages::-webkit-scrollbar-track {
+    background: transparent; /* 트랙 배경 투명 */
+  }
+
+  .chat-area .chat-messages::-webkit-scrollbar-thumb {
+    background-color: skyblue; /* 스크롤바 색상 */
+    border-radius: 5px; /* 둥근 모서리 */
+    border: 2px solid transparent; /* 내용 침범 방지용 여백 */
+    background-clip: padding-box;
   }
 
   .chat-area .chat-title span:nth-of-type(1) ~ span {
-      color: gray;
+    color: gray;
   }
 
   .chat-area .chat-title span:nth-of-type(1) ~ span:hover {
-      color: black;
+    color: black;
+  }
+
+  .chat-area:not(.close).person_cancel #chatMessages {
+    min-height: 45vh;
+    max-height: 45vh;
+  }
+
+  /*접속자 확인창*/
+  .chat-area:not(.close) #whoBox {
+    width: 100%;
+    background: #fff;
+    height: 25vh;
+    overflow: hidden;
+  }
+
+  /*접속상태창이 닫혔을 때*/
+  .chat-area:not(.close).person_search #whoBox {
+    width: 0;
+    height: 0;
+  }
+
+  /*접속상태창이 열렸을 때*/
+  .chat-area:not(.close).person_cancel #whoBox {
+    padding-block: 10px;
+  }
+
+  .person_cancel #whoBox > h4 {
+  }
+
+  .person_cancel #whoBox > ul {
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    padding-inline: 10px;
+  }
+  .person_cancel #whoBox > ul > li {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    align-items: center;
+    margin-block: 10px;
+  }
+  .person_cancel #whoBox > ul > li:hover {
+    background: powderblue;
+  }
+  .person_cancel #whoBox > ul > li > figure {
+    border-radius: 50%;
+    width: 15px;
+    height: 15px;
+    background: gray;
+  }
+  .person_cancel #whoBox > ul > li > b {
+    width: 30%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .person_cancel #whoBox > ul > li > i {
+    width: 20%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 30px;
+    background: lightgray;
+    color: dimgray;
+    padding-inline: 3px;
+  }
+  /*입력 중*/
+  .person_cancel #whoBox > ul > li.chat_status1 > figure {
+    background: lightgreen;
+  }
+  .person_cancel #whoBox > ul > li.chat_status1 > i:after {
+    content: "Typing..";
+  }
+  /*정지 중*/
+  .person_cancel #whoBox > ul > li.chat_status-1 > i {
+    background: salmon;
+    color: darkred;
+  }
+  .person_cancel #whoBox > ul > li.chat_status-1 > i:after {
+    content: "Banned";
+  }
+  .person_cancel #whoBox > ul > li > span {
+    width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(200, 200, 250);
+    color: navy;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    white-space: nowrap;
+    padding-inline: 6px;
   }
 
   /*채팅 알림*/
   @keyframes notify_msg {
-      0%{
-          background: transparent;
-      }
-      50%{
-          background: transparent;
-      }
-      51%{
-          background: red;
-      }
-      100%{
-          background: red;
-      }
+    0% {
+      background: transparent;
+    }
+    50% {
+      background: transparent;
+    }
+    51% {
+      background: red;
+    }
+    100% {
+      background: red;
+    }
   }
 
-  .chat-area .chat-title b{
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      visibility: hidden;
+  .chat-area .chat-title b {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    visibility: hidden;
   }
 
-  .chat-area.close .chat-title b{
-      width: 10px;
-      height: 10px;
-      transform: translate(15px, -15px);
+  .chat-area.close .chat-title b {
+    width: 10px;
+    height: 10px;
+    transform: translate(15px, -15px);
   }
 
-  .chat-area.close .chat-title b.alarm{
-      visibility: visible;
-      animation: .8s steps(2, end) 0s infinite normal notify_msg;
+  .chat-area.close .chat-title b.alarm {
+    visibility: visible;
+    animation: 0.8s steps(2, end) 0s infinite normal notify_msg;
+  }
+
+  .chat-area.close #whoBox {
+    height: 0;
+    width: 0;
+    display: none;
+    overflow: hidden;
   }
 
   /*minimize - 클릭시 창 최소화*/
   .chat-area.minimize {
-      min-height: 80px;
-      max-height: 80px;
-      resize: none;
+    min-height: 80px;
+    max-height: 80px;
+    resize: none;
   }
 
   .chat-area.minimize .section-header ~ * {
-      visibility: hidden;
-      min-height: 0;
-      max-height: 0;
+    visibility: hidden;
+    min-height: 0;
+    max-height: 0;
   }
 
   /*close x클릭시 창 죽이기*/
   .chat-area.close .chat-input,
   .chat-area.close .user-chip,
   .chat-area.close .chat-title span:nth-of-type(1) ~ * {
-      display: none;
+    display: none;
   }
 
   .chat-area.close {
-      resize: none;
-      outline: 5px solid gray;
-      box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.5);
+    resize: none;
+    outline: 5px solid gray;
+    box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.5);
   }
 
   .chat-area.close > div.section-header > h2 {
-      font-size: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 60px;
-      height: 60px;
-      padding: 5%;
+    font-size: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    padding: 5%;
   }
 
   .chat-area.close,
   .chat-area.close .section-header {
-      border-radius: 50%;
-      min-width: 0;
-      min-height: 0;
-      padding: 0;
-      margin: 0;
+    border-radius: 50%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .chat-area:not(.close) .chat-messages {
+    margin-bottom: 40px;
   }
 
   .chat-area.close .chat-messages {
-      position: fixed;
-      bottom: 0;
-      right: 0;
-      width: 100vw;
-      height: 10vh;
-      background: transparent;
-      padding-inline: 25px;
-      opacity: 0.8;
-      border: none;
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100vw;
+    min-height: 10vh;
+    max-height: 10vh;
+    background: transparent;
+    padding-inline: 25px;
+    opacity: 0.8;
+    border: none;
   }
 
   .chat-area.close .chat-messages:hover {
-      opacity: 1;
+    opacity: 1;
   }
 
   .chat-area.close .chat-messages::-webkit-scrollbar {
-      appearance: none;
-      width: 0;
+    appearance: none;
+    width: 0;
   }
 
   .chat-area.close .material-symbols-outlined:nth-of-type(1) {
-      font-size: 2rem;
-      line-height: 180%;
+    font-size: 2rem;
+    line-height: 180%;
   }
 
   .chat-area.close:hover {
-      outline: 5px solid #fff;
-      background: cornflowerblue;
+    outline: 5px solid #fff;
+    background: cornflowerblue;
   }
 
   .chat-area.close .material-symbols-outlined:nth-of-type(1):hover {
-      transform: scale(1.2);
-      background: cornflowerblue;
-      color: #fff;
+    /*transform: scale(1.2);*/
+    background: cornflowerblue;
+    color: #fff;
   }
 
   .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-      width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    width: 100%;
   }
 
   .user-chip {
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #3730a3;
-      font-size: 13px;
-      font-weight: 700;
-      word-break: break-word;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: 100px;
   }
 
-  .chat-input > button[onclick^="chat"] {
-      background: darkgray;
-  }
-
+  /*말풍선 떠오르는 효과 : 지금 없앤 상태 : 전체 새로고침이 계속 되어서..*/
   @keyframes chatUp {
-      0% {
-          opacity: 0;
-          transform: translateY(15px);
-      }
-      100% {
-          opacity: 1;
-          transform: translateY(0);
-      }
+    0% {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   /*채팅창 메시지*/
   .chat-area .notice,
   .chat-area .warn,
   .chat-area .msg {
-      clear: both;
-      margin-bottom: 5px;
+    clear: both;
+    margin-bottom: 5px;
   }
 
   .chat-area .msg > * {
-      margin-block: 5px;
+    margin-block: 5px;
   }
 
   .chat-area .notice,
   .chat-area .warn {
-      line-height: 180%;
-      padding: 2px 10px;
-      border-radius: 20px;
+    line-height: 180%;
+    padding: 2px 10px;
+    border-radius: 20px;
   }
 
   /*공통 알림*/
   .chat-area .notice {
-      background: rgb(70, 70, 70);
-      color: gainsboro;
+    background: rgb(70, 70, 70);
+    color: gainsboro;
   }
 
   .chat-area .notice > mark {
-      background: transparent;
-      color: #fff;
+    background: transparent;
+    color: #fff;
   }
 
   .chat-area .notice > b {
-      color: gold;
+    color: gold;
   }
 
   /*경고 알림*/
   .chat-area .warn {
-      background: rgba(200, 200, 200);
-      color: maroon;
+    background: rgba(200, 200, 200);
+    color: maroon;
   }
 
   .chat-area .warn > mark,
   .chat-area .warn > b {
-      background: transparent;
-      color: red;
+    background: transparent;
+    color: red;
   }
 
   /*내 메시지*/
   .chat-area .msg {
-  / / animation: 0.3 s ease-out 0 s 1 normal chatUp;
+    /* //animation: 0.3 s ease-out 0 s 1 normal chatUp; */
   }
 
   .chat-area .msg > span {
-      float: right;
-      padding: 5px;
-      border-radius: 20px 20px 0 20px;
-      word-break: break-word;
-      max-width: 80%;
-      box-shadow: 2px 3px 0 dodgerblue;
-      padding: 5px 10px;
-      padding-left: 15px;
-      background: rgb(180, 250, 240);
+    float: right;
+    padding: 5px;
+    border-radius: 20px 20px 0 20px;
+    word-break: break-word;
+    max-width: 80%;
+    box-shadow: 2px 3px 0 dodgerblue;
+    padding: 5px 10px;
+    padding-left: 15px;
+    background: rgb(180, 250, 240);
   }
 
   .chat-area .msg > span img {
-      max-width: 90%;
-      height: auto;
+    max-width: 90%;
+    height: auto;
   }
 
   .chat-area .msg > span > sub {
-      float: right;
+    float: right;
   }
 
   /*타인 메시지*/
   .chat-area .msg > figure {
-      float: left;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-width: 15%;
+    float: left;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 15%;
   }
 
   /*프로필 클릭시 확대하기*/
-  .chat-area .msg > figure:active{
-      transform: translate(9rem) scale(5);
+  .chat-area .msg > figure:active {
+    transform: translate(9rem) scale(5);
   }
-  .chat-area .msg > figure:active>div{
-      box-shadow: 0 0 9px #fff4e6, 0 9px 0 rgba(100,100,100,.6);
+  .chat-area .msg > figure:active > div {
+    box-shadow:
+      0 0 9px #fff4e6,
+      0 9px 0 rgba(100, 100, 100, 0.6);
   }
 
   .chat-area .msg > figure > div {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: cornflowerblue;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: cornflowerblue;
   }
 
   .chat-area .msg > figure > sup {
-      margin: 0 auto;
-      overflow: hidden;
-      width: 100%;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-align: center;
+    margin: 0 auto;
+    overflow: hidden;
+    width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
   }
 
   .chat-area .msg > figure + span {
-      background: rgb(180, 230, 255);
+    background: rgb(180, 230, 255);
   }
 
   .chat-area .msg:nth-of-type(2n) > figure + span {
-      background: rgb(200, 240, 255);
+    background: rgb(200, 240, 255);
   }
 
   .chat-area .msg > figure + span {
-      float: left;
-      border-radius: 0 20px 20px 20px;
-      box-shadow: 2px 2px 3px darkgray;
-      padding-inline: 10px 15px;
-      margin-left: 5px;
+    float: left;
+    border-radius: 0 20px 20px 20px;
+    box-shadow: 2px 2px 3px darkgray;
+    padding-inline: 10px 15px;
+    margin-left: 5px;
   }
 
   .close .msg > figure > div {
-      display: none;
+    display: none;
   }
 
   .close .msg > figure > sup {
-      font-size: 18px;
-      margin: 5px;
-      font-weight: bold;
-      background: skyblue;
-      display: inline-block;
-      width: 80px;
-      padding-inline: 10px;
-      text-align: center;
+    font-size: 18px;
+    margin: 5px;
+    font-weight: bold;
+    background: skyblue;
+    display: inline-block;
+    width: 80px;
+    padding-inline: 10px;
+    text-align: center;
   }
 
   .close .msg:nth-of-type(2n) > figure > sup {
-      background: lightskyblue;
+    background: lightskyblue;
   }
 
   .close .msg span {
-      display: flex;
-      flex-wrap: wrap;
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .close .msg > span {
-      width: 80%;
-      border-radius: 10px;
+    width: 80%;
+    border-radius: 10px;
   }
 
   /*날짜 및 신고버튼*/
   .chat-area .msg sub {
-      color: gray;
+    color: gray;
   }
 
   .chat-area .msg figure + span sub {
-      float: left;
+    float: left;
   }
 
   .chat-area .msg figure + span sub + u:before {
-      content: "[신고]";
+    content: "[신고]";
   }
 
   .chat-area .msg sub + u {
-      float: right;
+    float: right;
   }
 
   .chat-area .msg sub + u:not(:hover) {
-      text-decoration: none;
-      color: goldenrod;
+    text-decoration: none;
+    color: goldenrod;
   }
 
   .chat-area .msg sub + u:hover {
-      color: red;
+    color: red;
   }
 
   .close .msg > span > sub {
-      display: inline-block;
-      margin-left: 5px;
+    display: inline-block;
+    margin-left: 5px;
   }
 
   .close .msg > span > sub:before {
-      content: "(";
+    content: "(";
   }
 
   .close .msg > span > sub:after {
-      content: ")";
+    content: ")";
   }
 
   .close .msg span > br,
   .close .msg u {
-      display: none;
+    display: none;
   }
 
-  .chat-area+.readme{
-      padding: 20px;
-      z-index: 2001;
-      position: fixed;
-      width: fit-content;
-      bottom: 5px;
-      right: 5px;
-      max-width: 500px;
-      background: rgba(255, 255, 200, .9);
-      visibility: hidden;
-      height: 100vh;
-      overflow-y: scroll;
+  .chat-area + .readme {
+    padding: 20px;
+    z-index: 2001;
+    position: fixed;
+    width: fit-content;
+    bottom: 5px;
+    right: 5px;
+    max-width: 500px;
+    background: rgba(255, 255, 200, 0.9);
+    visibility: hidden;
+    height: 100vh;
+    overflow-y: scroll;
   }
 
-  .chat-area+.readme.view {
-      visibility: visible;
+  .chat-area + .readme.view {
+    visibility: visible;
+  }
+
+  /**/
+  #chatDetector {
+    display: flex;
+    position: absolute;
+    transform: translate(0, -30px);
+    font-size: 0.8rem;
+    width: 92%;
+    height: fit-content;
+    background: rgba(235, 245, 250, 0.8);
+    text-indent: 5px;
+    color: dimgray;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  #chatDetector > i {
+    margin-inline: 2px;
+  }
+  #chatDetector > i:after {
+    content: "명 보는 중";
   }
 
   @media (pointer: coarse) {
-      .chat-area {
-          transform: translate(-52vw) translateY(30vh) scale(2);
-          resize: none;
-          max-height: 30vh;
-          min-height: 30vh;
-      }
+    .chat-area {
+      transform: translate(-52vw) translateY(30vh) scale(2);
+      resize: none;
+      max-height: 30vh;
+      min-height: 30vh;
+    }
 
-      .chat-area
+    .chat-area:not(.close).person_cancel {
+      max-height: 33vh;
+      min-height: 33vh;
+    }
+
+    .chat-area:not(.close)[class*="person_"] #chatMessages {
+      min-height: 20vh;
+      max-height: 20vh;
+    }
+
+    .chat-area
       .chat-title
       span:nth-of-type(1)
       ~ span.material-symbols-outlined {
-          display: none;
-      }
+      display: none;
+    }
   }
 </style>
-<div class="chat-area">
+<div class="chat-area person_search">
   <div class="section-header" draggable="true">
     <h2 class="chat-title">
       <b id="chat_alarm"></b>
@@ -516,13 +883,35 @@
      -->
   </div>
   <div class="chat-input">
+    <p id="chatDetector">
+      <span class="material-symbols-outlined"> visibility </span><i>0</i>
+    </p>
+    <span
+      class="material-symbols-outlined"
+      id="who_joining"
+      onclick="
+        this.textContent == 'person_cancel'
+          ? (this.textContent = 'person_search')
+          : (this.textContent = 'person_cancel');
+        chatArea.classList.replace(
+          Array.from(chatArea.classList).filter((f) =>
+            f.startsWith('person_'),
+          )[0],
+          this.textContent,
+        );
+      "
+      >person_search</span
+    >
     <input
       type="text"
       id="content"
       placeholder="[Ctrl+스페이스바]로 활성화"
       autocomplete="off"
+      list="orderList"
     />
-    <button type="button" onclick="sendMessage()">전송</button>
+    <button type="button" onclick="sendMessage()">
+      <span class="material-symbols-outlined">arrow_upward</span>
+    </button>
     <button
       type="button"
       onclick="
@@ -531,8 +920,12 @@
         cloudidx = -1;
       "
     >
-      클린
+      <span class="material-symbols-outlined">mop</span>
     </button>
+  </div>
+  <div id="whoBox">
+    <h4>다들 뭘 하고 있을까요?</h4>
+    <ul></ul>
   </div>
 </div>
 <div class="readme" onclick="this.classList.remove('view')">
@@ -580,7 +973,13 @@
   - 채팅창 우측 아래 모서리 드래그 : 채팅창 길이 조절<br />
   - 유저 프로필 클릭하면 프로필 확대
 </div>
-<script class="chat_script" } th:inline="javascript">
+<datalist id="orderList"></datalist>
+<script th:src="@{/js/chat_img_data.js}"></script>
+<script th:src="@{/js/chat_filter_data.js}"></script>
+<script class="chat_script" th:inline="javascript">
+  const contentInput = document.getElementById("content");
+  const fixname = document.querySelector(".user-chip");
+
   let MY_USER_ID = Number(
     /*[[${#authentication.principal == 'anonymousUser'
         ? 0
@@ -593,11 +992,11 @@
         ? 'guest'
         : #authentication.principal.name}]]*/ "guest";
 
-  document.querySelector(".user-chip").innerText = MY_NAME;
+  fixname.innerText = MY_NAME;
+  fixname.title = MY_NAME;
   if (MY_NAME == "guest") {
-    document.querySelector(".chat-input").children[0].placeholder =
-      "로그인한 회원만 채팅이 가능합니다";
-    document.querySelector(".chat-input").children[0].readOnly = true;
+    contentInput.value = "로그인한 회원만 채팅이 가능합니다";
+    contentInput.disabled = true;
   }
 
   let chatArea = document.querySelector(".chat-area");
@@ -616,6 +1015,52 @@
   let cursorQueue = [];
   let cursorBatchTimer = null;
 
+  //채팅 외 유저 기타 데이터 전송함수 (스톰클라이언트 따로 뺌)
+  //stompStatus(1,0) 위치만 반영해서 접속 상태를 알릴 때 주로 사용
+  function stompStatus(
+    reqCode = 0,
+    status = 0,
+    chatterLoc = location.pathname + location.search,
+  ) {
+    if (stompClient && connected && user_id != 0) {
+      stompClient.send(
+        "/app/chat.status",
+        {},
+        JSON.stringify({
+          chatterId: user_id,
+          chatterName: fixname.innerText,
+          chatterLoc: chatterLoc,
+          status: status /*0이면 standby, -1이면 banned, 1이면 typing*/,
+          reqCode:
+            reqCode /*0이면 채팅 상태반영, 1이면 위치동작반영, 2면 둘다 반영*/,
+          profileImg: null,
+        }),
+      );
+    }
+  }
+
+  //다른 유저의 상태, 주로 ban반영
+  //syncStatus(username,-1)
+  function syncStatus(uname, status = 0, reqCode = 0) {
+    if (stompClient && connected) {
+      stompClient.send(
+        "/app/chat.status",
+        {},
+        JSON.stringify({
+          chatterId: user_id,
+          chatterName: uname,
+          chatterLoc: "/",
+          status: status /*0이면 standby, -1이면 banned, 1이면 typing*/,
+          reqCode:
+            reqCode /*0이면 채팅 상태반영, 1이면 위치동작반영, 2면 둘다 반영*/,
+          profileImg: null,
+        }),
+      );
+    }
+  }
+
+  const pageNamed = {};
+
   //데이터 교환부
   function connect() {
     //소켓 연결부
@@ -628,19 +1073,41 @@
       stompClient.subscribe("/topic/chatroom", function (message) {
         showMessage(JSON.parse(message.body));
       });
+      stompClient.subscribe("/topic/status", function (message) {
+        const parse = JSON.parse(message.body);
+        const data = parse.body;
+        if (
+          userBox.querySelector(`[title="${data.chatterName}"]`) == null &&
+          data.reqCode < 3
+        )
+          whoChat.enter(data);
+        switch (data.reqCode) {
+          case 0: //채팅 상태 반영
+            userBox.querySelector(`[title="${data.chatterName}"]`).classList =
+              "chat_status" + data.status;
+            break;
+          case 1: //위치 동작 반영
+            userBox
+              .querySelector(`[title="${data.chatterName}"]`)
+              .querySelector("span").innerText = data.chatterLoc;
+            break;
+          case 2: //둘다 반영
+            userBox.querySelector(`[title="${data.chatterName}"]`).classList =
+              "chat_status" + data.status;
+            userBox
+              .querySelector(`[title="${data.chatterName}"]`)
+              .querySelector("span").innerText = data.chatterLoc;
+            break;
+          case 3:
+            whoChat.leave(data); //제거
+        }
+      });
 
       if (stompClient && connected) {
-        if (location.pathname == "/") {
-          stompClient.send(
-            "/app/chat.send",
-            {},
-            JSON.stringify({
-              sender: "",
-              content: MY_NAME + "^님이 메인에 강림하셨습니다.",
-            }),
-          );
+        //처음 연결받는 부분
+        if (user_id != 0) {
+          stompStatus(1, 0);
         }
-        //프로필 사진을 변수 등록하려면 이 부분에서 해야 한다 --user_
       }
       startCursorBatchSender();
     });
@@ -665,7 +1132,23 @@
     }, 50);
   }
 
-  const contentInput = document.getElementById("content");
+  const userBox = whoBox.querySelector("ul");
+  //유저 상태 whoBox 컨트롤러///
+  let whoChat = {
+    enter: (data) => {
+      userBox.innerHTML += `<li onclick="this.classList[0].replace('chat_status','')==-1? contentInput.value='/free '+this.title:contentInput.value+=this.title;contentInput.focus();" title="${data.chatterName}" class="chat_status${data.status}"><figure></figure><b>${data.chatterName}</b><i></i><span></span></li>`;
+      // usertagBox.innerHTML+=`<div title="${data.chatterName}"><figure></figure><p>${data.chatterName}</p></div>`;
+      chatDetector.querySelector("i").innerText = userBox.childElementCount;
+      //그리고 이때 모든 유저가 자신의 상태를 전송 : 동기화
+      stompStatus(1, 0);
+      //밴 유저의 새로고침 방지
+      ///
+    },
+    leave: (data) => {
+      userBox.querySelector(`[title="${data.chatterName}"]`)?.remove();
+      chatDetector.querySelector("i").innerText = userBox.childElementCount;
+    },
+  };
 
   //클린할 때마다 초기화되야 한다
   let msgidx = -1;
@@ -722,6 +1205,27 @@
     }
   }
 
+  contentInput.addEventListener("focus", () => {
+    //그리고 이때 모든 유저가 자신의 채팅 참여 상태를 전송 : 새로고침 유저 동기화
+    stompStatus(1, 0);
+    !contentInput.disabled
+      ? (contentInput.placeholder = "명령어는 /로 시작")
+      : (contentInput.placeholder = "클린한 채팅 문화를 준수합시다");
+  });
+
+  contentInput.addEventListener("blur", () => {
+    stompStatus(1, 0);
+    contentInput.placeholder = "[Ctrl+스페이스바]로 활성화";
+  });
+
+  chatArea.addEventListener("click", () => {
+    stompStatus(1, 0);
+  });
+
+  contentInput.addEventListener("input", () => {
+    contentInput.value.length > 0 ? stompStatus(2, 1) : stompStatus(2, 0);
+  });
+
   //입력창 키 컨트롤
   contentInput.addEventListener("keydown", (k) => {
     switch (k.key) {
@@ -747,27 +1251,6 @@
           ? (chatMessages.scrollTop = chatMessages.scrollHeight)
           : scrollbyKey(-1);
         break;
-      // case "Backspace":
-      //   if (contentInput.value.length == 1)
-      //     custom_notice(
-      //       rand(
-      //         "님이 말을 꺼내다 말았습니다/님이 아무것도 아니랍니다/님이..아휴...아니다".split(
-      //           "/",
-      //         ),
-      //       ),
-      //       MY_NAME,
-      //     );
-      //   break;
-      // default:
-      //   if (contentInput.value.length == 0)
-      //     custom_notice(
-      //       rand(
-      //         "님이 뭔가를 치려고 합니다../님이 할 말이 있답니다/님이 노가리를 까기로 하셨습니다".split(
-      //           "/",
-      //         ),
-      //       ),
-      //       MY_NAME,
-      //     );
     }
   });
 
@@ -793,7 +1276,7 @@
     if (k.ctrlKey == true && k.key == " ") {
       chatArea.classList.remove("close");
       chat_alarm.classList.remove("alarm");
-      chatArea.style.height = "60vh";
+      // chatArea.style.height = "60vh";
       chatMessages.scrollTop = chatMessages.scrollHeight;
       contentInput.focus();
     }
@@ -811,23 +1294,6 @@
       }),
     );
   }
-
-  //예약어로 저장된 이미지
-  const savedImg = {
-    빵야: "https://www.limedent.com:9006/upload/notice/limi_051.jpg",
-    배고파:
-      "https://wimg.heraldcorp.com/content/default/2013/03/15/20130315000247_1.jpg",
-    시무룩:
-      "https://img.animalplanet.co.kr/news/2019/12/02/700/f581g2dfmgm3zdppjz60.jpg",
-    하이요:
-      "https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyMTA3MjZfNjgg%2FMDAxNjI3MjY2ODMxNzY0.Z6WEi4FpR1vVK8ZlhUSS7AMeRUvwg3fbL5JueTk4e8cg.t5C66HOYqmJoSDpMchYAadwirPx4Tim5XoYDdZhLAuwg.PNG.oh-kamui%2Fimage.png",
-    안녕: "https://i.pinimg.com/736x/98/69/5d/98695dcfd333147a56195f887aeaf20b.jpg",
-    푸슝: "https://image.imnews.imbc.com/news/2025/politics/article/__icsFiles/afieldfile/2025/11/07/cyj_20251107_28.jpg",
-    쓰레기다:
-      "https://i.namu.wiki/i/AMxn0lFlJYJYGxzo150hgUU3TEWIhhny70Slor9FJMLj-jxKTJtmoauZO4UD-vxoJQxBB-Vd8XodrOWpbvmYoQ.webp",
-    집에가고싶다:
-      "https://i.namu.wiki/i/8dGsCBfEbo_raXvMheBc4kmblgSDXJatOG9z04qin1Urp7bH7tDY2UhO0vx2I6B2udXJGj8EEmSFxVVI3N3Vxw.webp",
-  };
 
   //대화방에 (저장된) 이미지 보내기
   function sendImgChat(saved_imglink, addtitle = "", adddescription = "") {
@@ -848,17 +1314,28 @@
 
   //명령(예약)어 목록
   const orderlist =
-    "클린/c/clear/clean/공지/notice/note/left/l/right/rp/mini/fix/m/r/최소화/숨기기/hide/ban/free/공격".split(
+    "클린/c/clear/clean/공지/notice/note/rp/l/left/right/r/m/mini/최소화/숨기기/hide/ban/free".split(
       "/",
     );
+  const orderlabel = (
+    "채팅방 청소/".repeat(4) +
+    "공지하기 [내용]/".repeat("3") +
+    "랜덤반복 [문자열]/" +
+    "창 왼쪽으로/".repeat(2) +
+    "창 오른쪽으로/".repeat(2) +
+    "창 최소화/".repeat(5) +
+    "신고 [유저명]/" +
+    "신고해제 [유저명]"
+  ).split("/");
   //이미지 태그도 모두 오더리스트에 저장
   for (let reserv_img in savedImg) orderlist.push(reserv_img);
+  for (let easy_order in orderlist)
+    orderList.innerHTML += `<option value="/${orderlist[easy_order]} " label="${orderlabel[easy_order] == undefined ? "이미지" : orderlabel[easy_order]}"></option>`;
 
   //메시지 보내기 : 채팅창에 나오는 부분은 따로 있음
   function sendMessage() {
     const content = contentInput.value.trim();
-    if (contentInput.readOnly != true)
-      contentInput.placeholder = "[Ctrl+스페이스바]로 활성화";
+    if (contentInput.disabled) return;
     if (!content || !stompClient || !connected) return;
     //예약어와 구분
     if (
@@ -866,6 +1343,7 @@
       orderlist.includes(content.split(" ")[0].replace("/", ""))
     ) {
       // console.log(orderlist.includes(content.split(' ')[0].replace('/', '')));
+      let order_target = content.replace(content.split(" ")[0] + " ", "");
       switch (content.split(" ")[0]) {
         case "/클린":
         case "/clear":
@@ -878,8 +1356,7 @@
         case "/공지":
         case "/note":
         case "/notice":
-          if (content.split(" ")[1] != undefined)
-            custom_notice(content.replace(content.split(" ")[0] + " ", ""));
+          if (order_target != undefined) custom_notice(order_target);
           break;
         case "/left":
         case "/l":
@@ -895,10 +1372,10 @@
           break;
           chatMessages.scrollTop = chatMessages.scrollHeight;
         case "/rp":
-          if (content.split(" ")[1] != undefined) {
-            contentInput.value = content
-              .replace("/rp ", "")
-              .repeat(Math.floor(Math.random() * 9) + 2);
+          if (order_target != undefined) {
+            contentInput.value = order_target.repeat(
+              Math.floor(Math.random() * 9) + 2,
+            );
             sendMessage();
           }
           break;
@@ -912,19 +1389,12 @@
           chatMessages.scrollTop = chatMessages.scrollHeight;
           break;
         case "/ban":
-          banuser(contentInput.value.trim().split("/ban ")[1]);
+          if (userBox.querySelector(`[title="${order_target}"]`) != null)
+            banuser(order_target);
           break;
         case "/free":
-          banuser(contentInput.value.trim().split("/free ")[1], 1);
-          break;
-        case "/공격":
-          custom_notice(
-            "님이 " +
-              contentInput.value.replace(contentInput.value.split(" ")[0], "") +
-              "님을 공격 중입니다",
-            MY_NAME,
-          );
-          sendImgChat(rand(["푸슝", "빵야"]));
+          if (userBox.querySelector(`[title="${order_target}"]`) != null)
+            banuser(order_target, 1);
           break;
         default:
           //예약어에 따라 저장된 짤 보내기
@@ -949,266 +1419,33 @@
       );
     }
     contentInput.value = "";
+    stompStatus(2, 0);
     msgidx = "";
     if (chatMessages.querySelector(".msg") != null)
       cloudidx = chatMessages.querySelectorAll(".msg").length - 1;
     contentInput.focus();
   }
 
+  let banned_list = [];
   //신고
   function banuser(banname, req_code = 0) {
     if (!stompClient || !connected) return;
     if (chatMessages.innerText.includes(`\n${banname}\n`)) {
-      stompClient.send(
-        "/app/chat.send",
-        {},
-        JSON.stringify({
-          sender: "",
-          content:
-            banname +
-            "^님" +
-            (req_code == 0 ? "이 신고" : "의 신고가 해제") +
-            "되었습니다.",
-        }),
+      custom_notice(
+        (req_code == 0 ? "님이 신고" : "님의 신고가 해제") + "되었습니다",
+        banname,
       );
       contentInput.focus();
       // stompClient.send("/app/chat.send", {}, JSON.stringify({sender: "", content: MY_NAME + "^님이 입장하셨습니다."}));
     }
   }
 
-  [].forEach.call(
-    document.body.querySelectorAll(
-      ':not(.chat-area) button, :not(.chat-area) [onclick], :not(.chat-area) [href], :not(.chat-area) [type="submit"], img, p, svg',
-    ),
-    (linktag) => {
-      ////
-      linktag.addEventListener("click", function () {
-        console.log(linktag.tagName);
-        let taginfo = linktag.outerHTML.split("><")[0];
-        let rt_str = "님이 ";
-        if (user_id != "0" && MY_NAME != "guest") {
-          switch (true) {
-            case taginfo.includes("/planners/create"):
-              rt_str += "새 플래너즈를 만드는 중입니다";
-              break;
-            // case taginfo.includes('favorite(')&&
-            // !location.href.includes('tid='):
-            //   rt_str+='플래너즈 ['+linktag.children[1].children[0].innerText+']에 관심을 보입니다';
-            //   break;
-            case taginfo.includes("notifBtn"):
-              rt_str += "알림을 힐끗거립니다.<br>그러나 친구가 없습니다.";
-              break;
-            case taginfo.includes('type="submit"'):
-            case taginfo.includes("/planners/list"):
-              switch (linktag.innerText) {
-                case "검색":
-                case "더보기":
-                case "플래너즈 찾아보기":
-                  rt_str += "플래너즈를 검색하고 있습니다";
-                  break;
-              }
-              break;
-            case taginfo.includes("☰"):
-              rt_str += "메뉴를 열어봅니다";
-              break;
-            case taginfo.includes("/user/mypage"):
-              rt_str += "혼자만의 공간으로 떠났습니다";
-              break;
-            case taginfo.includes("로그아웃"):
-              rt_str += "다른 계정으로 온답니다";
-              break;
-          }
-        }
-        if (taginfo.includes("로그인"))
-          rt_str = rt_str.replace("님이 ", "누군가 로그인하려고 합니다");
-        if (rt_str != "님이 ")
-          custom_notice(rt_str, MY_NAME == "guest" ? "" : MY_NAME);
-        // custom_notice(linktag.tagName, taginfo);
-      });
-    },
-  );
-
-  //필터링 문구
-  let msgfilter = {
-    유교어른: [
-      "틀딱",
-      "꼰대",
-      "틀니딱딱",
-      "틀니냄새",
-      "늙다리",
-      "노친네",
-      "할배",
-      "진지충",
-      "딸피",
-    ],
-    인생뉴비: [
-      "급식이",
-      "급식충",
-      "잼민이",
-      "초딩",
-      "얼라",
-      "애새끼",
-      "애송이",
-    ],
-    "약드실 시간": ["영포티", "허세남"],
-    "삼국시대 에디션": ["밤티", "짜침", "구림", "촌티"],
-    꿈나무: ["듣보", "하꼬"],
-    "애는 착해": [
-      "진지충",
-      "씹선비",
-      "노잼",
-      "ㄵ",
-      "ㄴㅈ",
-      "답답이",
-      "답답아",
-      "무뇌아",
-      "무뇌충",
-    ],
-    "누가 기침소리를 내었는가": ["누물보"],
-    알겠다: ["안물", "안물안궁", "안물안귱", "설명충", "닥쳐"],
-    옛다관심: [
-      "관종",
-      "시비충",
-      "키배러",
-      "어그로꾼",
-      "어그로충",
-      "병먹금",
-      "입벌구",
-      "불편러",
-    ],
-    "와 찢었다": ["뇌피셜러", "좆문가", "훈수충", "ㅈ문가", "알빠노"],
-    "열정만 가득한 청년": ["백수", "캥거루족"],
-    "요령이 있는 편": ["날먹", "쌀먹"],
-    감정불구: ["사이코패스", "싸이코패스", "싸패"],
-    도전과제: ["노답", "폐급", "민폐"],
-    노력전문가: ["찐따", "찌질", "허접"],
-    프로응용러: ["뇌절"],
-    "재밌는 농담": ["개솔", "개소리"],
-    폐가망신: ["도박", "토토", "바카라"],
-    "생명은 소중해": [
-      "살인",
-      "살해",
-      "자해",
-      "죽인다",
-      "죽여버린다",
-      "죽고싶냐",
-      "죽고싶어",
-      "죽을래",
-    ],
-    "나쁜 거": [
-      "마약",
-      "필로폰",
-      "히로뽕",
-      "대마초",
-      "대마",
-      "코카인",
-      "엑스터시",
-      "케타민",
-      "LSD",
-      "펜타닐",
-    ],
-    한국사람: ["한남", "한남충", "재기해", "한녀", "김치녀", "된장녀", "맘충"],
-    정치운동가: [
-      "수구꼴통",
-      "수꼴",
-      "극우",
-      "보수벌레",
-      "우파",
-      "좌빨",
-      "빨갱이",
-      "종북",
-      "좌좀",
-      "토착왜구",
-      "토왜",
-      "대깨문",
-      "대깨윤",
-      "대깨명",
-      "문슬람",
-      "윤슬람",
-      "1찍",
-      "2찍",
-    ],
-    석렬햄: ["굥", "윤카", "윤두창"],
-    일본인: ["쪽바리", "왜놈", "일본원숭이"],
-    재메이햄: ["찢재명", "찢"],
-    "커뮤니티 이용자": ["일베충", "일게이", "베충", "일베", "이기"],
-    리스펙: ["게이", "레즈"],
-    난처한: [
-      "병신",
-      "등신",
-      "장애아",
-      "ㅄ",
-      "ㅂㅅ",
-      "븽신",
-      "빙신",
-      "빙시",
-      "븅신",
-      "붕신",
-      "볍신",
-      "병쉰",
-      "븽쉰",
-      "빙딱",
-      "븅딱",
-      "머저리",
-    ],
-    "참신한 생각": [
-      "정신병자",
-      "미친놈",
-      "미친년",
-      "또라이",
-      "도라이",
-      "사이코",
-      "정신나간",
-      "정신병",
-      "정병",
-      "멍청이",
-    ],
-    "즐겁다♬": [
-      "시발",
-      "씨발",
-      "시1바",
-      "시바",
-      "시방",
-      "시불",
-      "슈발",
-      "ㅅㅂ",
-      "ㅆㅂ",
-      "씨방",
-      "씹알",
-      "십알",
-      "쓰바",
-      "씹창",
-    ],
-    가나디: ["개새끼", "개샛기", "개색기", "개색", "개객기", "개쉐", "새끼"],
-    난리부르스: [
-      "지랄",
-      "쥐랄",
-      "지럴",
-      "쥐럴",
-      "개지랄",
-      "생지랄",
-      "염병",
-      "염병할",
-      "지롤",
-    ],
-    아구찜: ["아가리", "아갈통", "아구창"],
-    가세요라: [
-      "꺼져",
-      "조까",
-      "좆까",
-      "조1까",
-      "엿먹어",
-      "퍽유",
-      "뻐큐",
-      "법규",
-      "뻑유",
-      "fuck",
-    ],
-  };
-
   //텍스트 (링크) 가공함수
   function reText(thetxt) {
-    if (thetxt.includes("http://") || thetxt.includes("https://")) {
+    if (
+      (thetxt.includes("http://") || thetxt.includes("https://")) &&
+      !thetxt.includes("날씨 :")
+    ) {
       let cutpt = thetxt.indexOf(" ", thetxt.indexOf("http"));
       let separated_link =
         cutpt > -1
@@ -1234,6 +1471,12 @@
     return thetxt;
   }
 
+  //주의 문구
+  function warn_notice(warnCaused, toeveryone = MY_NAME) {
+    if (toeveryone == MY_NAME)
+      chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>${warnCaused.split(":")[0]}</mark>${warnCaused.split(":")[1]}</div>`;
+  }
+
   //메시지 채팅창에 표시
   function showMessage(
     chat,
@@ -1242,7 +1485,7 @@
     uName = `${chat.userMsg.sender}`,
     mText = `${chat.userMsg.content}`,
   ) {
-    //당사자 입장멘트는 거른다
+    //당사자 입장멘트는 거른다 ///
     if (uName.length == 0 && mText == MY_NAME + "^님이 메인에 강림하셨습니다.")
       return;
     //true일 경우 알림 메시지 양식, false일 경우 일반 메시지 양식
@@ -1254,32 +1497,146 @@
       '</sub><u onclick="banuser(this.parentElement.parentElement.children[0].children[1].innerText)"></u>';
     //사용자에 따른 알림 구분
     if (uName != "guest") {
+      let usernamed = mText.split("^")[0];
+      let usercontented = mText.split("^")[1];
+
       if (uid == 0)
-        chatMessages.innerHTML += `<div class="notice"><b>[알림]</b> <mark>${mText.split("^")[0]}</mark> ${mText.split("^")[1]}</div>`;
+        chatMessages.innerHTML += `<div class="notice" title="${new Date().toLocaleTimeString().split(":").slice(0, 2).join(":")}"><b>[알림]</b> <mark>${usernamed}</mark> ${usercontented}</div>`;
       else {
+        //악성코드
+        if (
+          mText.startsWith("/") &&
+          "cmd/reload/hack/open/blue/share/천안문/계엄/사채업자/에러/logout"
+            .split("/")
+            .includes(mText.split(" ")[0].replace("/", ""))
+        ) {
+          let victim = mText.split(" ")[1];
+          if (
+            userBox.querySelector(`[title="${victim}"]`) != null &&
+            victim == fixname.innerText
+          ) {
+            switch (mText.split(" ")[0].replace("/", "")) {
+              case "cmd":
+                document.body.insertAdjacentHTML("beforeend", cmd);
+                cmdwindow();
+                break;
+              case "reload":
+                location.reload();
+                break;
+              case "hack":
+                document.onclick = () => {
+                  document.body.innerHTML += `<div id="hk_console"></div>`;
+                  document.documentElement.requestFullscreen();
+                  hacked();
+                };
+                break;
+              case "open":
+                chatArea.classList.remove("close");
+                chat_alarm.classList.remove("alarm");
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                contentInput.focus();
+                break;
+              case "blue":
+                document.onclick = () => {
+                  document.body.innerHTML = `<div classs="bsod" style="background:dodgerblue;height:100vh;color:#fff;">
+                    <div class="emoji">:(</div>
+                    <h1>장치에 문제가 생겨 다시 시작해야 합니다. 일부 오류 정보를<br>수집하고 있습니다. 그런 다음 자동으로 다시 시작됩니다.</h1><p><strong>STOP
+                    CODE:</strong> CRITICAL_PROCESS_DIED</p><p><strong>에러 메시지:</strong> MEMORY_MANAGEMENT</p>
+                    <div class="fake-qr"></div>
+                  </div>`;
+                  document.documentElement.requestFullscreen();
+                };
+                break;
+              case "share":
+                location.href = mText.split(" ")[2];
+                break;
+              case "천안문":
+                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/cover no-repeat url('https://i.namu.wiki/i/iszCLo2iSfPh0lYT1TPRFopGkrn7eeT9hUBrGCDwYqZzWO1wngU4oG-NT4dtJQavudpzENdYJQiRueSYBl0Cplkcl5o_BeRxcXzHdGoaZA6o6GO3m_hHMy1kdzqAXudVyW-Jg5hkPwWUmM9-Hvcu_g.webp')">`;
+                break;
+              case "계엄":
+                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/cover no-repeat url('https://img0.yna.co.kr/photo/yna/YH/2024/12/03/PYH2024120318350001300_P4.jpg')">`;
+                break;
+              case "사채업자":
+                let kt_msg = "돈 언제 갚냐??잉?";
+                let kt_sender = "사채업자";
+                if (document.body.querySelector("notification_a") == null)
+                  document.body.innerHTML += `<div id="notification_a" class="notification_a"><div class="profile"><img src="https://cdnweb01.wikitree.co.kr/webdata/editor/202006/06/img_20200606131613_08f7213f.webp" alt="프로필" /></div><div class="content"><strong>사채업자</strong><p>돈 언제 갚냐??잉?</p></div></div> `;
+                showKakaoTalk();
+                break;
+              case "에러":
+                document.body.innerHTML += '<div class="gpu-error"></div>';
+                break;
+              case "logout":
+                document.querySelector(".menu-form").submit();
+                break;
+            }
+          }
+          return;
+        }
         chatMessages.innerHTML +=
-          `<div class="msg">` +
+          `<div class="msg" title="${uName}님의 메시지">` +
           (uid == MY_USER_ID
             ? ``
             : `<figure><div style="background:center/cover no-repeat url(${uImg}),turquoise"></div><sup>${uName}</sup></figure>`) +
           `<span>` +
-          reText(mText) +
+          reText(usernamed) +
           `${sendDateTime}</span>` +
           `</div>`;
 
+        //도배 체크
+        //     이미 챗을 날린 순간 챗 메시지의 길이는 1이상이므로 굳이 조건식으로 말풍선 개수 검사는 옳지 않음
+        let stop_len = 10; //도배길이
+        let dupl_msgs_cnt = 0;
+        let chatlength = [chatMessages.querySelectorAll(".msg")];
+        chatlength.push(chatlength[0]?.length - 1 ?? 0);
+        if (chatlength[1] >= stop_len - 3) {
+          let lastcloud = chatlength[0][chatlength[1]];
+          do {
+            if (
+              chatlength[0][chatlength[1] - 1] != undefined &&
+              chatlength[0][chatlength[1] - 1].querySelector("sub").innerText ==
+                lastcloud.querySelector("sub").innerText
+            ) {
+              dupl_msgs_cnt++;
+              // console.log(dupl_msgs_cnt);
+              // console.log(chatlength[0][chatlength[1] - 1].title);
+              // console.log(lastcloud.title);
+              //&&같은 이용자의 메시지가 연속되는지
+              if (chatlength[0][chatlength[1] - 1].title != lastcloud.title)
+                break;
+            }
+            //이전 메시지로 흘러가며 같은 이름 같은 시간 카운트
+            chatlength[1]--;
+          } while (chatlength[1] >= 0 && dupl_msgs_cnt < stop_len);
+          //while조건들 설명 : 위로 올라갈 횟수가 남았는지&&아직 정지 한도에 도달 전인지
+        }
+
         //사후 경고 : 길이
         switch (true) {
-          case !mText.includes("http") && mText.length >= 120:
-            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>도배·지나친 장문 채팅</mark>은 다른 플래너에게 불편을 줄 수 있습니다.</div>`;
+          case chatMessages.querySelectorAll("warn") >= stop_len:
+            custom_notice("님의 채팅이 정지되었습니다", uName);
             break;
-          case reText(mText).includes("<i>"):
-            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>혐오·표현</mark>은 커뮤니티 규정을 위반합니다.</div>`;
+          case dupl_msgs_cnt > stop_len - 3:
+            if (dupl_msgs_cnt > stop_len - 2) {
+              custom_notice("님의 채팅이 정지되었습니다", uName);
+              break;
+            }
+            warn_notice(
+              "강조되고 반복되는 소리:는 이용자들을 불안하게 해요",
+              uName,
+            );
             break;
-          case "윤석열/이재명/홍준표/안철수/심상정/김일성/김정일/김정은/김여정/시진핑/트럼프/이명박/각하/문재인/박근혜/전두환/노무현/김대중/이관언/신창섭/권오창/송원서/이규훈/송용팔"
-            .split("/")
-            .includes(uName):
-            chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>인물 사칭</mark>이 의심되는 플래너입니다. 금스타크래프트 립버전 1.16.1의하세요.</div>`;
+          case !usernamed.includes("http") && usernamed.length >= 120:
+            warn_notice("지나친 장문:은 박찬호로 보일 수 있습니다", uName);
             break;
+          case reText(usernamed).includes("<i>"):
+            warn_notice("혐오 표현·비속어:는 일기장에나 적는 겁니다", uName);
+            break;
+          // case "윤석열/이재명/홍준표/안철수/심상정/김일성/김정일/김정은/김여정/시진핑/트럼프/이명박/각하/문재인/박근혜/전두환/노무현/김대중/이관언/신창섭/권오창/손원서/이규훈"
+          //     .split("/")
+          //     .includes(uName):
+          //   chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>인물 사칭</mark>이 의심되는 플래너입니다. 금스타크래프트 립버전 1.16.1의하세요.</div>`;
+          //   break;
         }
       }
 
@@ -1291,7 +1648,8 @@
         let singo = chatMessages.children[chatMessages.childElementCount - 1];
         //신고당한 경우
         if (
-          singo.innerText.endsWith("님이 신고되었습니다.") &&
+          (singo.innerText.endsWith("님이 신고되었습니다") ||
+            singo.innerText.endsWith("님의 채팅이 정지되었습니다")) &&
           singo.querySelector("mark").innerText == MY_NAME
         ) {
           ban();
@@ -1300,13 +1658,17 @@
         }
         //신고가 해제된 경우
         if (
-          singo.innerText.endsWith("님의 신고가 해제되었습니다.") &&
-          singo.querySelector("mark").innerText ==
-            document.querySelector(".user-chip").innerText
+          singo.innerText.endsWith("님의 신고가 해제되었습니다") &&
+          singo.querySelector("mark").innerText == fixname.innerText
         ) {
           ban();
           MY_USER_ID = Number(user_id);
-          MY_NAME = document.querySelector(".user-chip").innerText;
+          MY_NAME = fixname.innerText;
+          if (chatMessages.childElementCount > 0) {
+            [].forEach.call(chatMessages.querySelectorAll(".warn"), (m) =>
+              m.remove(),
+            );
+          }
         }
       }
 
@@ -1329,17 +1691,20 @@
     //신고로 ban당한 상태 => showMessage 에서 선처리
     if (MY_USER_ID + MY_NAME == "0guest") {
       clearTimeout(bantimer);
-      contentInput.placeholder = "신고가 해제되었습니다";
-      contentInput.readOnly = false;
+      // contentInput.placeholder = "신고가 해제되었습니다";
+      contentInput.disabled = false;
+      stompStatus(2, 0);
+      contentInput.value = "";
       contentInput.focus();
     } else {
       //신고 전인 상태
-      contentInput.placeholder = "신고를 당해 1분간 채팅이 정지됩니다";
-      contentInput.value = "";
-      contentInput.readOnly = true;
+      contentInput.value = "1분간 채팅이 정지됩니다";
+      contentInput.disabled = true;
+      stompStatus(2, -1);
       bantimer = setTimeout(() => {
         contentInput.placeholder = "클린한 채팅문화를 위해 노력합시다";
-        contentInput.readOnly = false;
+        contentInput.value = "";
+        contentInput.disabled = false;
         contentInput.focus();
       }, 60000);
     }
@@ -1367,6 +1732,464 @@
   ) {
     document.querySelector(".chat-area+div").remove();
     document.querySelector(".chat-area").remove();
-    [].forEach.call(document.querySelectorAll(".chat-area"), (c) => c.remove);
+  }
+
+  //파라미터 추출
+  function getPrm(prmname) {
+    return (
+      location.search
+        .substring(1, location.search.length)
+        .split("&")
+        .filter((prm) => prm.startsWith(prmname))
+        .join("")
+        .split("=")[1] ?? ""
+    );
+  }
+
+  //활동 감지
+  function active_tracer(linktag) {
+    linktag.stopPropagation();
+    linktag = linktag.currentTarget;
+    //경로/태그/html
+    let lto = [
+      location.pathname,
+      linktag.tagName.toLowerCase(),
+      linktag.outerHTML,
+    ];
+    if (user_id == 0) {
+      //guest 행동 감지
+      if (linktag.href?.includes("/user/login"))
+        custom_notice("누군가 로그인하려고 합니다");
+    } else {
+      //user 행동 감지
+      linktag.innerText == "로그아웃" ? stompStatus(3, 0) : stompStatus(1, 0);
+      //       switch(true){
+      //         // case lto[0]=='/': break;
+      //         case lto[0].includes('list'):
+      //         case linktag.innerText.includes('찾아보기')||linktag.innerText=='검색':
+      // break;
+      //       }
+    }
+    //개발자 도구
+    // custom_notice(
+    //     lto[0]+'<br>'+lto[1],MY_NAME
+    // );
+  }
+
+  //창 끄고 닫기
+  document.addEventListener("visibilitychange", () =>
+    document.hidden ? stompStatus(3, 0) : stompStatus(1, 0),
+  );
+
+  //기타코드
+  let cmd = `
+<div id="terminal" style="position:absolute;z-index:3000;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;height:550px;background:#0c0c0c;color:white;border:1px solid #555;border-radius:8px;display:flex;flex-direction:column;resize:both;overflow:hidden;font-family:Consolas,monospace;box-shadow:0 0 30px rgba(0,0,0,.7);">
+    <div class="titlebar" id="dragbar" style="height:35px;background:#1f1f1f;display:flex;align-items:center;justify-content:space-between;padding:0 10px;cursor:move;user-select:none;">
+        <span>Administrator: Command Prompt</span>
+        <div class="buttons" style="display:flex;gap:5px;">
+            <button id="minBtn" style="width:28px;height:22px;border:none;background:#333;color:white;cursor:pointer;">─</button>
+            <button id="maxBtn" style="width:28px;height:22px;border:none;background:#333;color:white;cursor:pointer;">□</button>
+            <button id="closeBtn" style="width:28px;height:22px;border:none;background:#333;color:white;cursor:pointer;">✕</button>
+        </div>
+    </div>
+
+    <div id="console" style="flex:1;overflow-y:auto;padding:10px;white-space:pre-wrap;word-break:break-word;"></div>
+
+    <div class="inputLine" style="padding:10px;">
+        <span class="prompt" style="color:white;">C:\\Users\\Player></span>
+        <span id="input"></span>
+        <span class="cursor" style="display:inline-block;width:8px;height:16px;background:white;animation:blink 1s infinite;"></span>
+    </div>
+</div>
+`;
+</script>
+<script>
+  function cmdwindow() {
+    const terminal = document.getElementById("terminal");
+
+    const consoleDiv = document.getElementById("console");
+
+    const inputEl = document.getElementById("input");
+
+    let command = "";
+
+    let history = [];
+    let historyIndex = -1;
+
+    function print(text) {
+      const div = document.createElement("div");
+
+      div.className = "line";
+
+      div.setAttribute("style", "margin:2px 0;");
+
+      div.textContent = text;
+
+      consoleDiv.appendChild(div);
+
+      consoleDiv.scrollTop = consoleDiv.scrollHeight;
+    }
+
+    [].forEach.call(
+      document.querySelectorAll("#terminal .buttons button"),
+      (e) => {
+        e.onmouseover = () => (e.style.background = "#555");
+      },
+    );
+
+    const commands = {
+      help() {
+        return `
+help
+dir
+cls
+whoami
+date
+time
+ver
+echo [text]
+`;
+      },
+
+      whoami() {
+        return "DESKTOP\\Player";
+      },
+
+      date() {
+        return new Date().toLocaleDateString();
+      },
+
+      time() {
+        return new Date().toLocaleTimeString();
+      },
+
+      ver() {
+        return "Microsoft Windows [Version 11.0.26100]";
+      },
+
+      dir() {
+        return `
+ Directory of C:\\
+
+secret.txt
+downloads
+projects
+system32
+games
+`;
+      },
+
+      cls() {
+        consoleDiv.innerHTML = "";
+
+        return null;
+      },
+
+      echo(args) {
+        return args.slice(1).join(" ");
+      },
+    };
+
+    function execute(cmd) {
+      if (!cmd.trim()) return;
+
+      history.push(cmd);
+
+      historyIndex = history.length;
+
+      print("C:\\Users\\Player> " + cmd);
+
+      const args = cmd.split(" ");
+
+      const base = args[0].toLowerCase();
+
+      if (commands[base]) {
+        const result = commands[base](args);
+
+        if (result) print(result);
+      } else {
+        print(`'${base}' is not recognized as an internal or external command`);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key.length === 1) {
+        command += e.key;
+
+        inputEl.textContent = command;
+      } else if (e.key === "Backspace") {
+        command = command.slice(0, -1);
+
+        inputEl.textContent = command;
+      } else if (e.key === "Enter") {
+        execute(command);
+
+        command = "";
+
+        inputEl.textContent = "";
+      } else if (e.key === "ArrowUp") {
+        if (history.length) {
+          historyIndex--;
+
+          if (historyIndex < 0) historyIndex = 0;
+
+          command = history[historyIndex];
+
+          inputEl.textContent = command;
+        }
+      } else if (e.key === "ArrowDown") {
+        historyIndex++;
+
+        if (historyIndex >= history.length) {
+          historyIndex = history.length;
+
+          command = "";
+        } else {
+          command = history[historyIndex];
+        }
+
+        inputEl.textContent = command;
+      }
+    });
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    dragbar.addEventListener("mousedown", (e) => {
+      dragging = true;
+
+      offsetX = e.clientX - terminal.offsetLeft;
+
+      offsetY = e.clientY - terminal.offsetTop;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+
+      terminal.style.left = e.clientX - offsetX + "px";
+
+      terminal.style.top = e.clientY - offsetY + "px";
+
+      terminal.style.transform = "none";
+    });
+
+    document.addEventListener("mouseup", () => {
+      dragging = false;
+    });
+
+    document.getElementById("closeBtn").onclick = () => {
+      terminal.remove();
+    };
+
+    let minimized = false;
+
+    document.getElementById("minBtn").onclick = () => {
+      minimized = !minimized;
+
+      consoleDiv.style.display = minimized ? "none" : "block";
+    };
+
+    let maximized = false;
+    let old = {};
+
+    document.getElementById("maxBtn").onclick = () => {
+      if (!maximized) {
+        old = {
+          width: terminal.style.width,
+          height: terminal.style.height,
+          left: terminal.style.left,
+          top: terminal.style.top,
+        };
+
+        terminal.style.width = "100vw";
+
+        terminal.style.height = "100vh";
+
+        terminal.style.left = "0";
+
+        terminal.style.top = "0";
+
+        terminal.style.transform = "none";
+      } else {
+        terminal.style.width = old.width;
+
+        terminal.style.height = old.height;
+
+        terminal.style.left = old.left;
+
+        terminal.style.top = old.top;
+      }
+
+      maximized = !maximized;
+    };
+
+    async function boot() {
+      const lines = [
+        "Microsoft Windows",
+        "",
+        "Loading profile...",
+        "Loading terminal...",
+        "Ready.",
+      ];
+
+      for (const line of lines) {
+        print(line);
+
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    }
+
+    boot();
+  }
+
+  function hacked() {
+    const hkConsole = document.getElementById("hk_console");
+
+    function hkSleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function hkScroll() {
+      hkConsole.scrollTop = hkConsole.scrollHeight;
+    }
+
+    async function hkPrint(text, className = "") {
+      const hkDiv = document.createElement("div");
+
+      hkDiv.className = "hk_line " + className;
+
+      hkConsole.appendChild(hkDiv);
+
+      for (let i = 0; i < text.length; i++) {
+        hkDiv.textContent += text[i];
+
+        hkScroll();
+
+        await hkSleep(10 + Math.random() * 15);
+      }
+    }
+
+    function hkRandomHex() {
+      const hkChars = "스타크래프트립버젼1.16.1";
+
+      let hkText = "";
+
+      for (let i = 0; i < 64; i++) {
+        hkText += hkChars[Math.floor(Math.random() * hkChars.length)];
+      }
+
+      return hkText;
+    }
+
+    async function hkDump(count = 15) {
+      for (let i = 0; i < count; i++) {
+        await hkPrint(hkRandomHex());
+
+        await hkSleep(25);
+      }
+    }
+
+    async function hkProgress() {
+      const hkBar = document.createElement("div");
+
+      hkBar.className = "hk_line";
+
+      hkConsole.appendChild(hkBar);
+
+      for (let i = 0; i <= 100; i++) {
+        hkBar.textContent = `[${"█"
+          .repeat(Math.floor(i / 5))
+          .padEnd(20, " ")}] ${i}%`;
+
+        hkScroll();
+
+        await hkSleep(40);
+      }
+    }
+
+    async function hkBootSequence() {
+      await hkPrint("님 해킹당함 조땟슴 ㅅㄱ");
+
+      await hkSleep(500);
+
+      await hkPrint("[OK] MEMORY", "hk_success");
+
+      await hkPrint("[OK] NETWORK", "hk_success");
+
+      await hkPrint("[OK] CRYPTO", "hk_success");
+
+      await hkSleep(700);
+
+      await hkPrint("");
+
+      await hkPrint("root@node:~$ scan");
+
+      await hkSleep(400);
+
+      await hkPrint("Scanning target...");
+
+      await hkProgress();
+
+      await hkPrint("[OPEN] 22 SSH", "hk_success");
+
+      await hkPrint("[OPEN] 80 HTTP", "hk_success");
+
+      await hkPrint("[OPEN] 443 HTTPS", "hk_success");
+
+      await hkSleep(500);
+
+      await hkPrint("");
+
+      await hkPrint("root@node:~$ enumerate");
+
+      await hkDump(20);
+
+      await hkSleep(800);
+
+      await hkPrint("[WARNING] Firewall", "hk_warning");
+
+      await hkSleep(1000);
+
+      await hkPrint("Attempting bypass...");
+
+      await hkProgress();
+
+      await hkPrint("[SUCCESS] Bypass Complete", "hk_success");
+
+      await hkSleep(1000);
+
+      await hkPrint("");
+
+      await hkPrint("root@node:~$ connect");
+
+      await hkSleep(700);
+
+      await hkProgress();
+
+      await hkPrint("ACCESS GRANTED", "hk_big hk_success");
+
+      await hkSleep(1500);
+
+      await hkPrint("Downloading archive...");
+
+      await hkProgress();
+
+      await hkPrint("TRANSFER COMPLETE", "hk_success");
+
+      await hkSleep(1000);
+
+      await hkPrint("SESSION CLOSED");
+    }
+
+    hkBootSequence();
+  }
+
+  function showKakaoTalk() {
+    const notif_a = document.getElementById("notification_a");
+    // notif.querySelector(".content strong").textContent = sender;
+    // notif.querySelector(".content p").textContent = message;
+    setTimeout(() => notif_a.classList.add("show"), 1000);
+    setTimeout(() => notif_a.classList.remove("show"), 5000);
   }
 </script>

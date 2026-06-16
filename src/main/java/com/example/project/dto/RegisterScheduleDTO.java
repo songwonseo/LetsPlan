@@ -11,6 +11,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class RegisterScheduleDTO {
   private String title, description;
+  private String scheduleThumbnail;
+  private int maxPopulation, population;
   @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
   private LocalDateTime startDate, endDate;
 }

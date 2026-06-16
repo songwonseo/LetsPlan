@@ -15,9 +15,12 @@ import java.time.LocalDateTime;
 public class ResponseScheduleDTO {
   private long sid;
   private String title, description;
-  public User creator;
+  private String creator;
+  private String creatorProfile;
+  private int maxPopulation, population;
+  private String scheduleThumbnail;
   private LocalDateTime startDate, endDate;
-  private Planners planners;
+  private String plannersName;
   private ScheduleStatus status;
   private LocalDateTime regdate;
 }

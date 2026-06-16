@@ -60,6 +60,14 @@ public class User extends BasicEntity {
     this.profileImg = profileImg;
   }
 
+  public void changeLocation(String location) {
+    this.location = location;
+  }
+
+  public void changeCategory(String category) {
+    this.category = category;
+  }
+
   public void addMemberRole(UserRole role) {
     roleSet.add(role);
   }

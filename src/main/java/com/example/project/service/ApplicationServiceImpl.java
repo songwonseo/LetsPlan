@@ -76,7 +76,8 @@ public class ApplicationServiceImpl implements ApplicationService {
     Notification notification = Notification.builder()
         .user(targetUser)
         .type(NotificationType.GROUP)
-        .title(user.getName() + "님이 " + planners.getName() + "에 들어오고 싶대요.")
+        .title(user.getName() + " 님이 " + planners.getName() + " 에 들어오고 싶대요.")
+        .url("/planners/admin?tid=" + planners.getTid() + "&tab=manage-applications")
         .build();
     notificationRepository.save(notification);
 
@@ -118,7 +119,8 @@ public class ApplicationServiceImpl implements ApplicationService {
     Notification notification = Notification.builder()
         .user(targetUser)
         .type(NotificationType.GROUP)
-        .title(planners.getName() + "에 어서오고")
+        .title(planners.getName() + "에 어서와")
+        .url("/planners?tid=" + planners.getTid())
         .build();
     notificationRepository.save(notification);
   }
@@ -136,6 +138,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         .user(targetUser)
         .type(NotificationType.GROUP)
         .title(planners.getName() + "의 단호한 거절의사표시")
+        .url("/planners?tid=" + planners.getTid())
         .build();
     notificationRepository.save(notification);
   }

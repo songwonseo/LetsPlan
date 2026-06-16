@@ -38,6 +38,9 @@ dependencies {
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
+	//json api해석을 위한 jackson의존성 추가
+	implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+	// implementation 'org.springframework:spring-web:6.1.0'
 
 	// Querydsl Settings
 	implementation 'com.querydsl:querydsl-jpa:5.1.0:jakarta'

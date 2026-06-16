@@ -87,7 +87,7 @@
         <div
           class="notif-content active"
           id="activityContent"
-          th:with="activityNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).ACTIVITY]}"
+          th:with="activityNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).ACTIVITY and !isRead]}"
         >
           <div
             class="notif-list"
@@ -96,6 +96,15 @@
             <div
               class="notif-item"
               th:each="notification : ${activityNotifications}"
+              th:data-nid="${notification.nid}"
+              th:data-url="${notification.url != null ? notification.url : ''}"
+              onclick="
+                handleNotificationClick(
+                  this.getAttribute('data-nid'),
+                  this.getAttribute('data-url'),
+                )
+              "
+              style="cursor: pointer"
             >
               <div class="dot activity"></div>
               <div class="content">
@@ -114,7 +123,7 @@
         <div
           class="notif-content"
           id="scheduleContent"
-          th:with="scheduleNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).SCHEDULE]}"
+          th:with="scheduleNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).SCHEDULE and !isRead]}"
         >
           <div
             class="notif-list"
@@ -123,6 +132,15 @@
             <div
               class="notif-item"
               th:each="notification : ${scheduleNotifications}"
+              th:data-nid="${notification.nid}"
+              th:data-url="${notification.url != null ? notification.url : ''}"
+              onclick="
+                handleNotificationClick(
+                  this.getAttribute('data-nid'),
+                  this.getAttribute('data-url'),
+                )
+              "
+              style="cursor: pointer"
             >
               <div class="dot schedule"></div>
               <div class="content">
@@ -141,7 +159,7 @@
         <div
           class="notif-content"
           id="groupContent"
-          th:with="groupNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).GROUP]}"
+          th:with="groupNotifications=${notifications.?[type == T(com.example.project.entity.NotificationType).GROUP and !isRead]}"
         >
           <div
             class="notif-list"
@@ -150,6 +168,15 @@
             <div
               class="notif-item"
               th:each="notification : ${groupNotifications}"
+              th:data-nid="${notification.nid}"
+              th:data-url="${notification.url != null ? notification.url : ''}"
+              onclick="
+                handleNotificationClick(
+                  this.getAttribute('data-nid'),
+                  this.getAttribute('data-url'),
+                )
+              "
+              style="cursor: pointer"
             >
               <div class="dot group"></div>
               <div class="content">
@@ -166,7 +193,7 @@
         </div>
 
         <a th:href="@{/user/mypage#activity-section}" class="notif-more"
-          >모든 알림 보기</a
+          >지난 알림 보기</a
         >
       </div>
     </div>

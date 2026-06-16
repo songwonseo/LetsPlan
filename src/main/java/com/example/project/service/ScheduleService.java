@@ -13,13 +13,17 @@ public interface ScheduleService {
   /*플래너즈 안에서 일정 목록 조회*/
   PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, PageRequestDTO pageRequestDTO);
   /*일정 등록*/
-  Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO) throws IOException;
+  Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO, MultipartFile scheduleThumbnail, String uploadPath) throws IOException;
+
   ResponseScheduleDTO get(Long sid);
 
   default Schedule dtoToEntity(RegisterScheduleDTO registerScheduleDTO) {
     return Schedule.builder()
         .title(registerScheduleDTO.getTitle())
         .description(registerScheduleDTO.getDescription())
+        .maxPopulation(registerScheduleDTO.getMaxPopulation())
+        .population(1)
+        .scheduleThumbnail(registerScheduleDTO.getScheduleThumbnail())
         .startDate(registerScheduleDTO.getStartDate())
         .endDate(registerScheduleDTO.getEndDate())
         .build();
@@ -28,10 +32,14 @@ public interface ScheduleService {
   default ResponseScheduleDTO entityToDto(Schedule schedule) {
     return ResponseScheduleDTO.builder()
         .sid(schedule.getSid())
-        .planners(schedule.getPlanners())
-        .creator(schedule.getCreator())
+        .plannersName(schedule.getPlanners().getName())
+        .creator(schedule.getCreator().getName())
+        .creatorProfile(schedule.getCreator().getProfileImg())
         .title(schedule.getTitle())
         .description(schedule.getDescription())
+        .maxPopulation(schedule.getMaxPopulation())
+        .population(schedule.getPopulation())
+        .scheduleThumbnail(schedule.getScheduleThumbnail())
         .status(schedule.getScheduleStatus())
         .startDate(schedule.getStartDate())
         .endDate(schedule.getEndDate())

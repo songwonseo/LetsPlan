@@ -18,5 +18,8 @@ public class WebConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/plannersBanner/**")
                 .addResourceLocations("file:///C:/uploads/planners/banner/");
+
+        registry.addResourceHandler("/scheduleThumbnail/**")
+                .addResourceLocations("file:///C:/uploads/schedule/thumbnail/");
     }
 }

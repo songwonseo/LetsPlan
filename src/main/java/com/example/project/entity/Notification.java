@@ -27,4 +27,16 @@ public class Notification extends BasicEntity {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private NotificationType type;
+
+  @Column(length = 255)
+  private String url;
+
+  @Column(columnDefinition = "boolean default false")
+  @Builder.Default
+  private boolean isRead = false;
+
+  public void markAsRead() {
+    this.isRead = true;
+  }
+
 }

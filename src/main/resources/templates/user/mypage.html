@@ -54,6 +54,16 @@
             <div class="edit-row">
               <label>비밀번호</label>
               <input type="password" value="******" readonly />
+            </div>
+
+            <div class="edit-row">
+              <label>거주 지역</label>
+              <input type="text" th:value="${user.location}" readonly />
+            </div>
+
+            <div class="edit-row">
+              <label>선호 카테고리</label>
+              <input type="text" th:value="${user.category}" readonly />
 
               <a th:href="@{/user/modify}">
                 <button type="button">변경</button>

@@ -5,6 +5,31 @@
     <title>회원정보 수정</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/mypage.css}" />
+    <style>
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .form-group select {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.92);
+        border-radius: 14px;
+        padding: 11px 14px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #0f172a;
+        font: inherit;
+        font-size: 16px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          background 0.2s;
+        appearance: none;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
     <div th:replace="~{layout/header :: header}"></div>
@@ -89,6 +114,65 @@
               placeholder="변경할 때만 입력"
               autocomplete="new-password"
             />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="location"
+                >거주 지역 <span class="required">*</span></label
+              >
+              <select id="location" name="location" required>
+                <option value="">지역 선택</option>
+                <option value="서울" th:selected="${user.location == '서울'}">
+                  서울
+                </option>
+                <option value="부산" th:selected="${user.location == '부산'}">
+                  부산
+                </option>
+                <option value="제주" th:selected="${user.location == '제주'}">
+                  제주
+                </option>
+                <option value="인천" th:selected="${user.location == '인천'}">
+                  인천
+                </option>
+                <option value="대구" th:selected="${user.location == '대구'}">
+                  대구
+                </option>
+                <option value="평양" th:selected="${user.location == '평양'}">
+                  평양
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="category"
+                >선호 카테고리 <span class="required">*</span></label
+              >
+              <select id="category" name="category" required>
+                <option value="">카테고리 선택</option>
+                <option value="여행" th:selected="${user.category == '여행'}">
+                  여행
+                </option>
+                <option
+                  value="스터디"
+                  th:selected="${user.category == '스터디'}"
+                >
+                  스터디
+                </option>
+                <option value="취미" th:selected="${user.category == '취미'}">
+                  취미
+                </option>
+                <option
+                  value="스포츠"
+                  th:selected="${user.category == '스포츠'}"
+                >
+                  스포츠
+                </option>
+                <option value="음식" th:selected="${user.category == '음식'}">
+                  음식
+                </option>
+              </select>
+            </div>
           </div>
 
           <button type="submit" class="register-btn">수정하기</button>

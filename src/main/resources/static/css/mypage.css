@@ -426,6 +426,8 @@ span {
 .friend-list {
   width: 760px;
   margin: 30px auto 0;
+  max-height: 700px;
+  overflow: auto;
 }
 
 .friend-item {

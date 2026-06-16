@@ -27,7 +27,7 @@ public interface PlannersRepository extends JpaRepository<Planners, Long>, Searc
   List<Planners> findPopularPlanners();   
 
   // 추천 플래너즈 5개 조회
-  @Query(value = "select p.* from planners p join user u on p.location = u.location and p.category = u.category where u.uid = :uid limit 5", nativeQuery = true)
+  @Query(value = "select p.* from planners p join user u on p.location = u.location and p.category = u.category where u.uid = :uid and p.status = 'PUBLIC' limit 5", nativeQuery = true)
   List<Planners> findRecommendedPlanners(@Param("uid") Long uid);   
 
   // 내가 가입한 플래너즈 목록 조회

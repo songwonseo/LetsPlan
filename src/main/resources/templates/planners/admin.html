@@ -417,6 +417,8 @@
         justify-content: center;
         justify-self: center;
         flex-direction: column;
+        max-height: 300px;
+        overflow: auto;
         width: 50%;
       }
 
@@ -457,6 +459,41 @@
 
       .delete-btn:hover {
         background: linear-gradient(135deg, #f0062d, #c51111);
+      }
+
+      .activity-list-box {
+        margin-top: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.92);
+        border-radius: 14px;
+        align-content: center;
+        justify-content: center;
+        justify-self: center;
+        flex-direction: column;
+        max-height: 300px;
+        overflow: auto;
+        width: 50%;
+      }
+
+      .add-activity {
+        display: flex;
+        align-items: center;
+        justify-self: center;
+        width: 50%;
+        padding: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.92);
+        border-radius: 14px;
+      }
+
+      .activity-block-list {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .activity-block-list:hover {
+        background: rgba(148, 163, 184, 0.1);
+        cursor: pointer;
       }
 
       @media (max-width: 760px) {
@@ -532,7 +569,8 @@
               <button class="interact-btn" onclick="showTab('invite-planners')">플래너 초대</button>
               <button class="interact-btn" onclick="showTab('delete-planners')">플래너즈 삭제</button>
               <button class="interact-btn" onclick="showTab('join-planners')">가입 양식</button>
-            <button class="interact-btn" onclick="showTab('manage-applications')">가입 신청 관리</button>
+              <button class="interact-btn" onclick="showTab('manage-applications')">가입 신청 관리</button>
+              <button class="interact-btn" onclick="showTab('schedule-block')">일정 블록 관리</button>
             </div>
             <div class="display-box">
 
@@ -655,20 +693,22 @@
               </div>
 
               <div id="join-planners" class="tab-content" style="display: none;">
-              <h2>그룹 가입 양식 설정 (관리자)</h2>
+                <h2>그룹 가입 양식 설정</h2>
+                <div id="form-builder" style="margin-top: 15px;"></div>
 
-              <div id="form-builder" style="margin-top: 15px;">
+                <button type="button" onclick="addQuestion()" class="question-btn">+ 질문 추가하기</button>
+                <button type="button" onclick="saveForm()" class="form-btn">양식 저장하기</button>
               </div>
 
-              <button type="button" onclick="addQuestion()" class="question-btn">+ 질문 추가하기</button>
-              <button type="button" onclick="saveForm()" class="form-btn">양식 저장하기</button>
-            </div>
-
-            <div id="manage-applications" class="tab-content" style="display: none;">
-              <h2>가입 신청 목록</h2>
-              <div id="applications-list" style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px;">
+              <div id="manage-applications" class="tab-content" style="display: none;">
+                <h2>가입 신청 목록</h2>
+                <div id="applications-list" style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px;"></div>
               </div>
-            </div>
+
+              <div id="schedule-block" class="tab-content" style="display: none;">
+                <input type="text" class="add-activity" placeholder="추가할 일정 내용을 입력해주세요">
+                <div class="activity-list-box"></div>
+              </div>
             </div>
           </div>
             </section>
@@ -679,6 +719,7 @@
     <script th:inline="javascript">
       const loginUser = /*[[${#authentication.principal}]]*/ "loginUser";
       const adminEmail = /*[[${plannersDTO.adminEmail}]]*/ "adminEmail";
+      const tid = /*[[${plannersDTO.tid}]]*/"tid";
 
       window.onload = () => {
         if (loginUser.email !== adminEmail) {
@@ -868,8 +909,11 @@
 
       // 가입 양식 및 신청 관리 스크립트
       let questionCount = 0;
-
       function addQuestion(value = '') {
+        if (questionCount + 1 > 5) {
+          alert("질문은 최대 5개까지 가능합니다.")
+          return
+        }
         questionCount++;
         const builder = document.getElementById('form-builder');
         const div = document.createElement('div');
@@ -877,14 +921,20 @@
         div.style.marginBottom = '10px';
         div.innerHTML = `
                 <label>질문 ${questionCount}: </label>
-                <input type="text" class="question-input" style="width: 70%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;" placeholder="가입 동기가 무엇인가요?" value="${value}" required>
-                <button type="button" onclick="this.parentElement.remove()" style="padding: 8px; border-radius: 8px; background-color: #ff4d4d; color: white; border: none; cursor:pointer;">삭제</button>
+                <input type="text" class="question-input" style="width: 70%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;" placeholder="가입 동기가 무엇인가요?" required>
+                <button type="button" onclick="removeQuestion(this)" style="padding: 8px; border-radius: 8px; background-color: #ff4d4d; color: white; border: none; cursor:pointer;">삭제</button>
             `;
+        div.querySelector('.question-input').value = value;
         builder.appendChild(div);
       }
 
+      function removeQuestion(ele) {
+        ele.parentElement.remove()
+        questionCount--
+      }
+
       function loadForm() {
-        const tid = [[${plannersDTO.tid}]];
+        const tid = /*[[${plannersDTO.tid}]]*/'tid'
         fetch(`/planners/join/${tid}/form`)
           .then(res => res.json())
           .then(data => {
@@ -906,7 +956,7 @@
           }
         });
 
-        const tid = [[${plannersDTO.tid}]];
+        const tid = /*[[${plannersDTO.tid}]]*/'tid'
         const csrfToken = document.querySelector('meta[name="_csrf"]').content;
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -923,7 +973,7 @@
       }
 
       function loadApplications() {
-        const tid = [[${plannersDTO.tid}]];
+        const tid = /*[[${plannersDTO.tid}]]*/'tid'
         fetch(`/planners/join/${tid}/applications`)
           .then(res => res.json())
           .then(data => {
@@ -938,8 +988,8 @@
               let actionHtml = '';
               if (app.status === 'PENDING') {
                  actionHtml = `
-                   <button onclick="approveApp(${app.id})" style="padding:8px 12px; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">승인</button>
-                   <button onclick="rejectApp(${app.id})" style="padding:8px 12px; background:#ef4444; color:#fff; border:none; border-radius:8px; cursor:pointer;">거절</button>
+                   <button onclick="approveApp(${app.id}, this)" style="padding:8px 12px; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">승인</button>
+                   <button onclick="rejectApp(${app.id}, this)" style="padding:8px 12px; background:#ef4444; color:#fff; border:none; border-radius:8px; cursor:pointer;">거절</button>
                  `;
               } else {
                  actionHtml = `<span style="font-weight:bold; color:${app.status==='APPROVED'?'#16a34a':'#ef4444'}">${app.status}</span>`;
@@ -959,7 +1009,7 @@
           });
       }
 
-      function approveApp(id) {
+      function approveApp(id, ele) {
         if(!confirm('승인하시겠습니까?')) return;
         const csrfToken = document.querySelector('meta[name="_csrf"]').content;
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
@@ -967,11 +1017,15 @@
           method: 'POST',
           headers: { [csrfHeader]: csrfToken }
         }).then(res => {
-           if(res.ok) { alert('승인되었습니다.'); loadApplications(); }
+           if(res.ok) { 
+             alert('승인되었습니다.');
+             ele.remove()
+             loadApplications();
+           }
         });
       }
 
-      function rejectApp(id) {
+      function rejectApp(id, ele) {
         if(!confirm('거절하시겠습니까?')) return;
         const csrfToken = document.querySelector('meta[name="_csrf"]').content;
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
@@ -979,8 +1033,80 @@
           method: 'POST',
           headers: { [csrfHeader]: csrfToken }
         }).then(res => {
-           if(res.ok) { alert('거절되었습니다.'); loadApplications(); }
+           if(res.ok) { 
+             alert('거절되었습니다.'); 
+             ele.remove()
+             loadApplications(); 
+           }
         });
+      }
+
+      // 활동 블럭 조회
+      function loadActivityList() {
+        const tid = /*[[${plannersDTO.tid}]]*/'tid'
+        const url = '/planners/activity?tid=';
+      
+        fetch(url + tid, {method: "GET"})
+          .then(res => res.json())
+          .then(data => {
+            const activityList = document.querySelector(".activity-list-box")
+            let str = '';
+            if (data.length === 0) {
+              str = '<p style="text-align: center; margin-top: 100px;">생성된 일정 블럭이 없습니다.</p>';
+            } else {
+              for (const activity of data) {
+                str += `<div class="activity-block-list" onclick="removeActivityBlock('${activity.bid}')">${activity.name}</div>`
+              }
+            }
+            activityList.innerHTML = str;
+          })
+      }
+
+      const addActivityInput = document.querySelector(".add-activity");
+
+      // 활동 블럭 생성
+      addActivityInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const activity = addActivityInput.value.trim();
+          const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+          const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+          if (!activity) {
+            alert("활동 내용을 입력해주세요.");
+            return;
+          }
+
+          if (confirm("활동 블럭을 추가하시겠습니까?")) {
+            fetch('/planners/activity?tid=' + tid + '&name=' + activity, {method: "POST", headers: { [csrfHeader]: csrfToken }})
+              .then(res => {
+              if(res.status === 200) { 
+                alert('일정 블럭이 추가되었습니다.');
+                loadActivityList(); 
+                return;
+              }
+              alert("예기치 못한 오류 발생");
+            })
+          }
+        }
+      })
+
+      // 활동 블럭 삭제
+      function removeActivityBlock(bid) {
+        const url = '/planners/activity?bid='
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+        if (confirm("활동 블럭을 삭제하시겠습니까?")) {
+          fetch(url + bid, {method: "DELETE", headers: { [csrfHeader]: csrfToken }})
+            .then(res => {
+              if (res.status === 200) {
+                alert("일정 블럭이 삭제되었습니다.");
+                loadActivityList();
+                return;
+              }
+              alert("예기치 못한 오류 발생");
+            })
+        }
       }
 
       // 탭 변경 로직
@@ -989,10 +1115,29 @@
         originalShowTab(tabId);
         if (tabId === 'manage-applications') {
           loadApplications();
+        } else if (tabId === 'schedule-block') {
+          loadActivityList();
         }
       };
 
       loadForm();
+
+      // URL의 hash 또는 tab 파라미터 확인해서 탭 열기
+      const urlParams = new URLSearchParams(window.location.search);
+      const tabParam = urlParams.get('tab');
+      const hashParam = window.location.hash.substring(1);
+      
+      const targetTab = tabParam || hashParam;
+      if (targetTab) {
+        showTab(targetTab);
+        // 해당하는 버튼 활성화
+        buttons.forEach((btn) => {
+          if (btn.getAttribute("onclick") && btn.getAttribute("onclick").includes(targetTab)) {
+            buttons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+          }
+        });
+      }
     </script>
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>
