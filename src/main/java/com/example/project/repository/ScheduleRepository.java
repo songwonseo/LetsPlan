@@ -17,4 +17,5 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long>, Searc
   Page<Schedule> findByPlanners_Tid(Long tid, Pageable pageable);
 
   boolean existsByTitle(String title);
+  boolean existsBySidAndCreator_Uid(Long sid, Long uid);
 }

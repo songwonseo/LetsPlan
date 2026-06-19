@@ -277,9 +277,9 @@
       </div>
     </th:block>
     <script th:inline="javascript">
-      window.onload = () => {
+      window.addEventListener("load", () => {
         initPage();
-      };
+      });
 
       const tid = /*[[${ plannersDTO.tid }]]*/ "tid";
 

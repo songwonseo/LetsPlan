@@ -73,6 +73,14 @@ body {
   cursor: pointer;
 }
 
+.leave-btn {
+  background: gray;
+}
+
+.leave-btn:hover {
+  background: #000;
+}
+
 .tab-actions {
   display: flex;
   align-items: center;

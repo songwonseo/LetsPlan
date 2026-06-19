@@ -92,3 +92,42 @@ document.addEventListener("DOMContentLoaded", function () {
     }, 2500);
   }
 });
+
+function leaveByTid(tid) {
+  yandere_switch(tid);
+}
+
+function leaveComplete(tid) {
+  const leaveBtnEle = document.querySelector(".leave-btn");
+  const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+  const csrfHeader = document.querySelector(
+    'meta[name="_csrf_header"]',
+  ).content;
+  fetch(`/planners/leave/${tid}`, {
+    method: "POST",
+    headers: { [csrfHeader]: csrfToken },
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      // 탈퇴 완료
+      console.log(data);
+      if (Number(data) > 0) {
+        alert("탈퇴 되었습니다.");
+        leaveBtnEle.href = "/planners/join?tid=" + tid;
+        leaveBtnEle.textContent = "가입하기";
+        leaveBtnEle.removeAttribute("onclick");
+        leaveBtnEle.className = "create-btn";
+        document.querySelectorAll(".member-list")[1].outerHTML =
+          '<p class="empty-message">플래너즈에 가입된 회원만 확인 가능합니다</p>';
+        document.querySelector(
+          "body > main > div > article > section.summary-section > div > dl > div:nth-child(1) > dd",
+        ).value = parseInt(
+          document.querySelector(
+            "body > main > div > article > section.summary-section > div > dl > div:nth-child(1) > dd",
+          ) - 1,
+        );
+      } else alert("가입정보를 확인 못하겠는데요");
+    })
+    .catch((err) => alert(err));
+  // location.reload();
+}

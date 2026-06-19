@@ -61,6 +61,9 @@ public interface PlannersService {
 
   Long declineInvitation(Long uid, Long tid);
 
+    //오창 20260618 멤버 삭제 (추방 탈퇴용)
+  Long deleteUserFromPlanners(Long tid, Long uid);
+
   List<ResponsePlannersDTO> getMyPlanners(Long uid);
 
   boolean isMember(Long tid, Long uid);

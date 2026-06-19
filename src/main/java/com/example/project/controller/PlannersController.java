@@ -232,6 +232,21 @@ public class PlannersController {
     return "/planners/join";
   }
 
+  //플래너즈 탈퇴 페이지
+  @PostMapping("/leave/{tid}")
+  @ResponseBody
+  public ResponseEntity<Long> leavePlanners(@AuthenticationPrincipal AuthUserDTO user, @PathVariable("tid") Long tid) {
+    Long result = 0L;
+    System.out.println("탈퇴 메서드 실행");
+    // 사용자가 로그인 상태이며 (null 아님), 이미 가입된 멤버인지 확인
+    if (user != null && plannersService.isMember(tid, user.getUid())) {
+      // 이미 가입된 회원이면 플래너즈 상세 페이지로 강제 리다이렉트
+      result = plannersService.deleteUserFromPlanners(tid, user.getUid());
+    }
+
+    return new ResponseEntity<>(result, HttpStatus.OK);
+  }
+
   // 플래너즈 멤버 목록 조회
   @GetMapping("/member")
   public String getMemberAll(@AuthenticationPrincipal AuthUserDTO user,
@@ -245,45 +260,63 @@ public class PlannersController {
   @GetMapping("/review")
   public String getReviewAll(@AuthenticationPrincipal AuthUserDTO user,
       @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
-
-    // 해당 tid에 속한 일정과 리뷰를 다 불러와야 함 (tid로 일정 검색->한 결과에서 리뷰 검색 (일정별 그룹핑, 리뷰
-    // modDate내림차순), 일정 modDate 내림차순)
-    // 일정 테이블에서 tid는 planners_id
-    // 리뷰 테이블(schedule_comment) 테이블에서 sid는 schedule_id
-    // ResponsePlannersDTO responsePlannersDTO = plannersService.getPlansByTid(tid);
+    Long uid = (user != null) ? user.getUid() : null; // null-safe 처리
     model.addAttribute("reviewList", plannersReviewService.getReviewList(tid));
+    model.addAttribute("hasReview", plannersReviewService.hasReview(tid, uid));
     return getPlannersDTO(tid, model, "review", user, pageRequestDTO);
   }
 
-  // 플래너즈 리뷰 작성폼
+  // 플래너즈 리뷰 작성 처리
   @PostMapping("/reviewForm")
-  public String createReview(
-    @AuthenticationPrincipal AuthUserDTO user, 
-      @RequestParam("tid") Long tid, 
-      @RequestParam("reviewTitle") String reviewTitle, 
-      @RequestParam("rating") Integer rating,
-      @RequestParam("content") String content
-      ){
-        plannersReviewService.createReview(
-          tid, user.getUid(), reviewTitle, rating, content
-        );
+  public String createReview(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, 
+                             @RequestParam("reviewTitle") String reviewTitle, @RequestParam("rating") Integer rating,
+                             @RequestParam("content") String content) {
+    plannersReviewService.createReview(tid, user.getUid(), reviewTitle, rating, content);
         
     return "redirect:/planners/review?tid=" + tid;
   }
 
+  // 플래너즈 리뷰 수정 처리
+  @PostMapping("/reviewModify")
+  public String modifyReview(
+    @AuthenticationPrincipal AuthUserDTO user, 
+    @RequestParam("rid") Long rid, 
+    @RequestParam("tid") Long tid, 
+    @RequestParam("reviewTitle") String reviewTitle, 
+    @RequestParam("rating") Integer rating,
+    @RequestParam("content") String content
+  ){
+    plannersReviewService.modifyReview(
+      rid, user.getUid(), reviewTitle, rating, content
+    );
+        
+    return "redirect:/planners/review?tid=" + tid;
+  }
+
+  // 플래너즈 리뷰 작성 페이지 이동
   @GetMapping("/reviewForm")
     public String getReviewForm(@AuthenticationPrincipal AuthUserDTO user, 
       @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
-
-        PageResultDTO<ResponseScheduleDTO, Schedule> scheduleList =
-        scheduleService.getScheduleList(tid, pageRequestDTO);
-
-        model.addAttribute("scheduleList", scheduleList);
+        
+      Long uid = (user != null) ? user.getUid() : null;
+      if (user != null && plannersReviewService.hasReview(tid, uid)) {
+      return "redirect:/planners/review?tid=" + tid;
+    }
 
     return getPlannersDTO(tid, model, "reviewForm", user, pageRequestDTO);
   }
-    
-    
+
+  // 플래너즈 리뷰 삭제 처리
+  @DeleteMapping("/review/{rid}")
+  public ResponseEntity<Void> deleteReview(@PathVariable("rid") Long rid, @AuthenticationPrincipal AuthUserDTO user) {
+    try {
+      plannersReviewService.deleteReview(rid, user.getUid());
+    } catch (Exception e) {
+      System.out.println("리뷰 삭제 중 오류 발생: " + e.getMessage());
+      return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    return new ResponseEntity<>(HttpStatus.OK);
+  }
 
   // 플래너즈 관리자 페이지
   @GetMapping("/admin")

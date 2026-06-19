@@ -182,13 +182,12 @@
     <script th:src="@{/js/header.js}"></script>
     <div th:replace="~{layout/footer}"></div>
     <script>
+      const email = document.getElementById("username");
+      const password = document.getElementById("password");
       (function () {
         document
           .getElementById("loginForm")
           .addEventListener("submit", function (e) {
-            const email = document.getElementById("username");
-            const password = document.getElementById("password");
-
             if (!email.value.trim()) {
               e.preventDefault();
               alert("이메일을 입력해주세요.");
@@ -214,6 +213,8 @@
           }
         }
       });
+
+      window.addEventListener("load", () => email.focus());
     </script>
   </body>
 </html>

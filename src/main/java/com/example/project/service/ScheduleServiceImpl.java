@@ -4,8 +4,11 @@ import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.RegisterScheduleDTO;
 import com.example.project.dto.ResponseScheduleDTO;
+import com.example.project.dto.ScheduleBlockDTO;
 import com.example.project.entity.*;
+import com.example.project.repository.ActivityBlockRepository;
 import com.example.project.repository.PlannersRepository;
+import com.example.project.repository.ScheduleBlockRepository;
 import com.example.project.repository.ScheduleParticipantRepository;
 import com.example.project.repository.ScheduleRepository;
 import com.example.project.repository.UserRepository;
@@ -35,38 +38,77 @@ import java.time.format.DateTimeFormatter;
 @Log4j2
 @RequiredArgsConstructor
 public class ScheduleServiceImpl implements ScheduleService {
+  private final PlannersServiceImpl plannersServiceImpl;
   private final PlannersRepository plannersRepository;
   private final ScheduleParticipantRepository scheduleParticipantRepository;
   private final ScheduleRepository scheduleRepository;
   private final UserRepository userRepository;
+  private final ActivityBlockRepository activityBlockRepository;
+  private final ScheduleBlockRepository scheduleBlockRepository;
 
   @Override
-  public ResponseScheduleDTO get(Long sid) {
+  public ResponseScheduleDTO get(Long sid, Long uid) {
     Optional<Schedule> result = scheduleRepository.findById(sid);
-    if (result.isPresent())
-      return entityToDto(result.get());
+    if (result.isPresent()) {
+      ResponseScheduleDTO dto = entityToDto(result.get());
+
+      if (uid != null) {
+        if (isCreator(sid, uid)) {
+          dto.setUserStatus(ScheduleRole.CREATOR);
+        } else if (isJoiner(sid, uid)) {
+          dto.setUserStatus(ScheduleRole.FOLLOWER);
+        } else {
+          dto.setUserStatus(ScheduleRole.NONE);
+        }
+      } else {
+        // uid가 null이면 로그인하지 않은 상태 → 기본값 유지
+        dto.setUserStatus(ScheduleRole.NONE);
+      }
+
+      System.out.println(">>"+dto);
+      return dto;
+    }
     return null;
   }
 
   @Override
-  public PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, PageRequestDTO pageRequestDTO) {
+  public PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO) {
     // 동적 검색이 없을 경우
-    Page<Schedule> result = scheduleRepository.findByPlanners_Tid(tid,
-        pageRequestDTO.getPageable(Sort.by("sid").descending()));
+    Page<Schedule> result = scheduleRepository.findByPlanners_Tid(
+        tid,
+        pageRequestDTO.getPageable(Sort.by("sid").descending())
+    );
 
     // 동적 검색이 있는 경우
     // Page<Schedule> page = scheduleRepository.searchPage(
-    // pageRequestDTO.getKeyword(),
-    // pageRequestDTO.getPageable(Sort.by("sid").descending())
+    //     pageRequestDTO.getKeyword(),
+    //     pageRequestDTO.getPageable(Sort.by("sid").descending())
     // );
 
-    // //ScheduleService에 default 정의
-    Function<Schedule, ResponseScheduleDTO> fn = this::entityToDto;
+    // ScheduleService에 default 정의
+    Function<Schedule, ResponseScheduleDTO> fn = (schedule) -> {
+      ResponseScheduleDTO dto = entityToDto(schedule);
+
+      if (uid != null) {
+        if (isCreator(schedule.getSid(), uid)) {
+          dto.setUserStatus(ScheduleRole.CREATOR);
+        } else if (isJoiner(schedule.getSid(), uid)) {
+          dto.setUserStatus(ScheduleRole.FOLLOWER);
+        } else {
+          dto.setUserStatus(ScheduleRole.NONE);
+        }
+      } else {
+        dto.setUserStatus(ScheduleRole.NONE); // 로그인하지 않은 경우
+      }
+
+      return dto;
+    };
 
     System.out.println(new PageResultDTO<>(result, fn));
     return new PageResultDTO<>(result, fn); // 동적 검색 無
     // return new PageResultDTO<>(page, fn); // 동적 검색 有
   }
+
 
   // 관언시 잘 쓰겠습니다
   @Override
@@ -136,6 +178,62 @@ public class ScheduleServiceImpl implements ScheduleService {
     }
 
     return folderPath;
+  }
+
+
+  @Override
+  public boolean isJoiner(Long sid, Long uid){
+
+    // return existsBySchedule_SidAndUser_Uid(Long sid, Long uid);
+    return scheduleParticipantRepository.existsBySchedule_SidAndUser_Uid(sid,uid);
+  }
+
+  // 일정을 만든 사람 or 플래너즈 관리자인지 여부 조회 (True or False)
+  @Override
+  public boolean isCreator(Long sid, Long uid){
+    Optional<Schedule> schedule = scheduleRepository.findById(sid);
+    if (schedule.isPresent()) {
+      if (uid == plannersServiceImpl.getOwner(schedule.get().getPlanners().getTid()).getUid() || 
+          scheduleRepository.existsBySidAndCreator_Uid(sid,uid)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Override
+  public Long submitSchedule(Long sid, List<ScheduleBlockDTO> scheduleBlockDTO) {
+    for (ScheduleBlockDTO dto : scheduleBlockDTO) {
+      Optional<ActivityBlock> activityBlock = activityBlockRepository.findById(dto.getBid());
+      Optional<Schedule> schedule = scheduleRepository.findById(sid);
+
+      if (activityBlock.isPresent() && schedule.isPresent()) {
+        ScheduleBlock scheduleBlock = ScheduleBlock.builder()
+            .block(activityBlockRepository.findById(dto.getBid()).get())
+            .schedule(scheduleRepository.findById(sid).get())
+            .startTime(LocalDateTime.of(dto.getDate(), dto.getStartTime()))
+            .endTime(LocalDateTime.of(dto.getEndTime().isBefore(dto.getStartTime()) ? dto.getDate().plusDays(1) : dto.getDate(), dto.getEndTime()))
+            .build();
+        scheduleBlockRepository.save(scheduleBlock);
+        schedule.get().setScheduleStatus(ScheduleStatus.SCHEDULED);
+        scheduleRepository.save(schedule.get());
+      } else return 0L;
+    }
+    return 1L;
+  }
+
+  @Override
+  public Long removeSchedule(Long sid, Long uid) {
+    Optional<Schedule> schedule = scheduleRepository.findById(sid);
+
+    if (schedule.isPresent()) {
+      if (isCreator(sid, uid)) {  // 일정 생성자가 맞거나 플래너즈 관리자일시
+        scheduleRepository.delete(schedule.get());
+        return 1L;
+      }
+      return 0L;
+    }
+    return -1L;
   }
 
 }

@@ -462,8 +462,9 @@
       }
 
       .activity-list-box {
+        display: block;
         margin-top: 20px;
-        border: 1px solid rgba(148, 163, 184, 0.92);
+        border: none;
         border-radius: 14px;
         align-content: center;
         justify-content: center;
@@ -693,7 +694,7 @@
               </div>
 
               <div id="join-planners" class="tab-content" style="display: none;">
-                <h2>그룹 가입 양식 설정</h2>
+                <h2>플래너즈 가입 양식 설정</h2>
                 <div id="form-builder" style="margin-top: 15px;"></div>
 
                 <button type="button" onclick="addQuestion()" class="question-btn">+ 질문 추가하기</button>
@@ -721,7 +722,7 @@
       const adminEmail = /*[[${plannersDTO.adminEmail}]]*/ "adminEmail";
       const tid = /*[[${plannersDTO.tid}]]*/"tid";
 
-      window.onload = () => {
+      window.addEventListener("load",()=>{
         if (loginUser.email !== adminEmail) {
           alert("잘못된 접근입니다.");
           window.history.back();
@@ -730,7 +731,7 @@
 
         document.body.style.display = "block";
         initPage()
-      };
+      });
 
       const buttons = document.querySelectorAll(".interact-btn");
 
@@ -771,13 +772,13 @@
             }
 
             const reader = new FileReader();
-            reader.onload = function (event) {
+            reader.addEventListener("load",(event)=>{
               preview.style.backgroundImage =
                 "url(" + event.target.result + ")";
               preview.style.backgroundSize = "cover";
               preview.style.backgroundPosition = "center";
               preview.innerHTML = "";
-            };
+            });
             reader.readAsDataURL(file);
           });
         }
@@ -1052,8 +1053,10 @@
             const activityList = document.querySelector(".activity-list-box")
             let str = '';
             if (data.length === 0) {
+              activityList.style.border = 'none';
               str = '<p style="text-align: center; margin-top: 100px;">생성된 일정 블럭이 없습니다.</p>';
             } else {
+              activityList.style.border = '1px solid rgba(148, 163, 184, 0.92)';
               for (const activity of data) {
                 str += `<div class="activity-block-list" onclick="removeActivityBlock('${activity.bid}')">${activity.name}</div>`
               }
@@ -1082,7 +1085,8 @@
               .then(res => {
               if(res.status === 200) { 
                 alert('일정 블럭이 추가되었습니다.');
-                loadActivityList(); 
+                addActivityInput.value = '';
+                loadActivityList();
                 return;
               }
               alert("예기치 못한 오류 발생");

@@ -4,6 +4,8 @@ import com.example.project.dto.ApplicationDTO;
 import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.ApplicationService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -36,11 +38,13 @@ public class ApplicationController {
 
   // 가입 신청
   @PostMapping("/{tid}/apply")
-  public ResponseEntity<?> submitApplication(@PathVariable("tid") Long tid,
-      @RequestBody ApplicationDTO.SubmitRequest request,
-      @AuthenticationPrincipal AuthUserDTO authUser) throws Exception {
-    applicationService.submitApplication(tid, request, authUser.getUid());
-    return ResponseEntity.ok().build();
+  public ResponseEntity<?> submitApplication(@PathVariable("tid") Long tid, @RequestBody ApplicationDTO.SubmitRequest request,
+                                             @AuthenticationPrincipal AuthUserDTO authUser) throws Exception {
+    Long result = applicationService.submitApplication(tid, request, authUser.getUid());
+    if (result == 1L) {
+      return new ResponseEntity<>(HttpStatus.OK);
+    }
+    return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
   }
 
   // 가입 신청 목록 불러오기

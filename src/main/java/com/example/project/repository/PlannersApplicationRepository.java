@@ -10,4 +10,8 @@ import java.util.List;
 public interface PlannersApplicationRepository extends JpaRepository<PlannersApplication, Long> {
   @Query("select pa from PlannersApplication pa where pa.planners.tid = :tid and pa.status = 'PENDING'")
   List<PlannersApplication> findByPlanners_Tid(@Param("tid") Long tid);
+
+  // 해당 유저가 해당 플래너즈에 이미 가입 신청을 넣은 상태인지 여부 조회
+  @Query("select count(pa) > 0 from PlannersApplication pa where pa.planners.tid = :tid and pa.user.uid = :uid")
+  boolean isSubmitted(@Param("tid") Long tid, @Param("uid") Long uid);
 }

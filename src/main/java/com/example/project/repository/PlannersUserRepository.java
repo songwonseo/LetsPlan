@@ -29,4 +29,7 @@ public interface PlannersUserRepository extends JpaRepository<PlannersUser, Long
 
   // 초대받은 사용자가 이미 플래너즈에 가입되어 있는지 확인
   boolean existsByPlanners_TidAndUser_Uid(Long tid, Long uid);
+
+  // 오창 : 플래너즈에 가입한 유저 지우기(20260618)
+  Long deletePlannersUserByPlanners_TidAndUser_Uid(Long tid, Long uid);
 }

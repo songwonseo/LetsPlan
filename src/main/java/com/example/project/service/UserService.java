@@ -17,6 +17,8 @@ public interface UserService {
 
   ResponseUserDTO login(LoginDTO loginDTO);
 
+  ResponseUserDTO searchUserByUid(Long uid);
+
   List<ResponseUserDTO> searchUsersByEmail(String email);
 
   ResponseUserDTO modifyUser(RegisterUserDTO registerUserDTO, MultipartFile profileFile, String uploadPath) throws IOException;

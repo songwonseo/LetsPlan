@@ -195,12 +195,6 @@ srpv2BindUpload(
     "thumbnailFile"
 );
 
-srpv2BindUpload(
-    "srpv2BannerInput",
-    "srpv2BannerPreview",
-    "bannerFile"
-);
-
 /* ==================================================
    REMOVE IMAGE
 ================================================== */

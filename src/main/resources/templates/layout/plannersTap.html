@@ -48,6 +48,14 @@
       class="create-btn"
       >가입하기</a
     >
+    <a
+      sec:authorize="isAuthenticated()"
+      th:if="${isMember and owner.uid != #authentication.principal.uid}"
+      href="#"
+      th:onclick="|leaveByTid(${plannersDTO.tid})|"
+      class="leave-btn"
+      >떠나기</a
+    >
     <button
       type="button"
       class="back-btn"

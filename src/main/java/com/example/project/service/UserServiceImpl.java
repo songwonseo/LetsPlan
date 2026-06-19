@@ -33,6 +33,11 @@ public class UserServiceImpl implements UserService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
 
+  @Override
+  public ResponseUserDTO searchUserByUid(Long uid) {
+    return entityToDto(userRepository.findById(uid).get());
+  }
+
   public List<ResponseUserDTO> searchUsersByEmail(String email) {
     return userRepository.findByEmailContainingIgnoreCase(email).stream()
         .map(this::entityToDto)

@@ -14,7 +14,7 @@ public interface ApplicationService {
   void saveForm(Long tid, ApplicationDTO.FormSaveRequest request) throws Exception;
 
   // 3. 가입 신청
-  void submitApplication(Long tid, ApplicationDTO.SubmitRequest request, Long uid) throws Exception;
+  Long submitApplication(Long tid, ApplicationDTO.SubmitRequest request, Long uid) throws Exception;
 
   // 4. 가입 신청 목록 불러오기
   List<ApplicationDTO.ApplicationResponse> getApplications (Long tid);

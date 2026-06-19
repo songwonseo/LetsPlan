@@ -323,6 +323,20 @@ public class PlannersServiceImpl implements PlannersService {
 
     return members;
   }
+  
+  //오창 20260618 플래너 삭제
+  @Override
+  @Transactional
+  public Long deleteUserFromPlanners(Long tid, Long uid){
+    boolean result = plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, uid);
+    if(result) {
+      plannersUserRepository.deletePlannersUserByPlanners_TidAndUser_Uid(tid, uid);
+      plannersRepository.findById(tid).get().decreasePopulation();
+      return uid;
+    }
+
+    return 0l;
+  }
 
   // public Map<String, List<Object>> getPlannersUserByTid(Long tid) {
   // List<PlannersUser> result = plannersUserRepository.findByPlanners_Tid(tid);

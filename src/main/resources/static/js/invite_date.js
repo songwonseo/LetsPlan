@@ -450,11 +450,11 @@ function srpv2SelectDate(date){
   ){
 
     if(
-        date <= srpv2State.startDate
+        date < srpv2State.startDate
     ){
 
       srpv2DateError.textContent =
-          "종료일은 시작일보다 늦어야 합니다.";
+          "종료일은 시작일과 같거나 늦어야 합니다.";
 
       return;
     }
@@ -494,6 +494,9 @@ function srpv2SelectDate(date){
   srpv2DateError.textContent =
       "";
 
+  const timeSel = document.getElementById("srpv2TimeSelection");
+  if (timeSel) timeSel.style.display = "none";
+
   srpv2RenderCalendar();
 }
 
@@ -502,6 +505,17 @@ function srpv2SelectDate(date){
 /* ==================================================
    DATETIME LOCAL
 ================================================== */
+
+function srpv2Get24HourFromSelects(amPmId, hourId, minId) {
+   let ampm = document.getElementById(amPmId).value;
+   let h = parseInt(document.getElementById(hourId).value, 10);
+   let m = document.getElementById(minId).value;
+   
+   if (ampm === "AM" && h === 12) h = 0;
+   else if (ampm === "PM" && h !== 12) h += 12;
+   
+   return String(h).padStart(2, '0') + ":" + m;
+}
 
 function srpv2UpdateDateTimeFields(){
 
@@ -522,12 +536,24 @@ function srpv2UpdateDateTimeFields(){
           srpv2State.endDate
       );
 
+  const startTimeStr = srpv2Get24HourFromSelects("inviteStartAmPm", "inviteStartHour", "inviteStartMinute");
+  const endTimeStr = srpv2Get24HourFromSelects("inviteEndAmPm", "inviteEndHour", "inviteEndMinute");
+
   srpv2StartDateTime.value =
-      `${start}T01:00`;
+      `${start}T${startTimeStr}`;
 
   srpv2EndDateTime.value =
-      `${end}T01:00`;
+      `${end}T${endTimeStr}`;
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    ["inviteStartAmPm", "inviteStartHour", "inviteStartMinute", "inviteEndAmPm", "inviteEndHour", "inviteEndMinute"].forEach(id => {
+       const el = document.getElementById(id);
+       if (el) {
+           el.addEventListener("change", srpv2UpdateDateTimeFields);
+       }
+    });
+});
 
 /* ==================================================
    STEP2 COMPLETE
@@ -538,6 +564,9 @@ function srpv2CompleteStep2(){
   srpv2Step2Status.classList.add(
       "srpv2-complete"
   );
+
+  const timeSel = document.getElementById("srpv2TimeSelection");
+  if (timeSel) timeSel.style.display = "block";
 
   setTimeout(()=>{
 
@@ -587,6 +616,15 @@ document
           srpv2Step2Status.classList.remove(
               "srpv2-complete"
           );
+
+          const timeSel = document.getElementById("srpv2TimeSelection");
+          if (timeSel) timeSel.style.display = "none";
+          document.getElementById("inviteStartAmPm").value = "AM";
+          document.getElementById("inviteStartHour").value = "9";
+          document.getElementById("inviteStartMinute").value = "00";
+          document.getElementById("inviteEndAmPm").value = "AM";
+          document.getElementById("inviteEndHour").value = "10";
+          document.getElementById("inviteEndMinute").value = "00";
 
           document
               .getElementById(

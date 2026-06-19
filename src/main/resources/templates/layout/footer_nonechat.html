@@ -46,3 +46,29 @@
     </div>
   </div>
 </footer>
+<script>
+  // window.addEventListener("load", () => {
+  if (location.search.includes("tid=66")) {
+    pageToLink("https://gorisanson.github.io/pikachu-volleyball/ko/");
+  }
+  if (location.search.includes("sid")) {
+    switch (parseInt(location.search.split("sid=")[1])) {
+      //사과게임
+      case 33:
+        pageToLink("https://www.gamesaien.com/game/fruit_box_a/");
+        break;
+      case 34:
+        //버섯게임
+        pageToLink(
+          "https://maplestoryworlds.nexon.com/ko/play/ba10f5f31aa244e3b6b9c3c71fd3e059/",
+        );
+        break;
+      case 35:
+        //죽림고수
+        pageToLink("https://vidkidz.tistory.com/107");
+        break;
+    }
+  }
+  // });
+</script>
+<div th:replace="~{widjet/loading}"></div>

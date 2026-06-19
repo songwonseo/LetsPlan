@@ -184,9 +184,9 @@
       </div>
     </main>
     <script th:inline="javascript">
-      window.onload = () => {
+      window.addEventListener("load", () => {
         initPage();
-      };
+      });
     </script>
     <script th:src="@{/js/header.js}"></script>
     <script th:src="@{/js/plannersTap.js}"></script>

@@ -265,6 +265,8 @@
             24px
             16px
             12px;
+
+            margin-bottom: 20px;
 }
 
 #srpv2-root .srpv2-floating textarea{
@@ -313,6 +315,25 @@
 
     color:#5d87b5;
 }
+
+#srpv2ResetRange{    background: lightgray;
+    color: dimgray;
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+    font-size: 18px;
+    margin-block: 20px;
+    display: flex;
+    justify-self: center;}
+
+    #srpv2ResetRange{
+        background:var(--blue);
+        color:#fff;
+    }
+
+.srpv2-hidden-datetime{display:none;}
+
+.srpv2-upload-item{margin-left:20px;}
 
 /* ===================================
    ERROR

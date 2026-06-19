@@ -3,6 +3,7 @@ package com.example.project.service;
 import com.example.project.dto.*;
 import com.example.project.entity.Planners;
 import com.example.project.entity.Schedule;
+import com.example.project.entity.ScheduleRole;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -11,11 +12,19 @@ import java.util.List;
 public interface ScheduleService {
 
   /*플래너즈 안에서 일정 목록 조회*/
-  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, PageRequestDTO pageRequestDTO);
+  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO);
   /*일정 등록*/
   Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO, MultipartFile scheduleThumbnail, String uploadPath) throws IOException;
 
-  ResponseScheduleDTO get(Long sid);
+  ResponseScheduleDTO get(Long sid, Long uid);
+
+  boolean isJoiner(Long sid, Long uid);
+
+  boolean isCreator(Long sid, Long uid);
+
+  Long submitSchedule(Long sid, List<ScheduleBlockDTO> scheduleBlockDTO);
+
+  Long removeSchedule(Long sid, Long uid);
 
   default Schedule dtoToEntity(RegisterScheduleDTO registerScheduleDTO) {
     return Schedule.builder()
@@ -34,6 +43,7 @@ public interface ScheduleService {
         .sid(schedule.getSid())
         .plannersName(schedule.getPlanners().getName())
         .creator(schedule.getCreator().getName())
+        .creatorUid(schedule.getCreator().getUid())
         .creatorProfile(schedule.getCreator().getProfileImg())
         .title(schedule.getTitle())
         .description(schedule.getDescription())
@@ -44,6 +54,7 @@ public interface ScheduleService {
         .startDate(schedule.getStartDate())
         .endDate(schedule.getEndDate())
         .regdate(schedule.getRegDate())
+        .userStatus(ScheduleRole.NONE)
         .build();
-  }
+  }//오창 userStatus추가 20260618
 }

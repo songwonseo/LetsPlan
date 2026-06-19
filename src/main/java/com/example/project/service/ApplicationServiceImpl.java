@@ -55,12 +55,16 @@ public class ApplicationServiceImpl implements ApplicationService {
   }
 
   @Override
-  public void submitApplication(Long tid, ApplicationDTO.SubmitRequest request, Long uid) throws Exception {
+  public Long submitApplication(Long tid, ApplicationDTO.SubmitRequest request, Long uid) throws Exception {
     // 사용자가 보낸 답변(객체)을 JSON 문자열로 변환
     String jsonAnswers = objectMapper.writeValueAsString(request.getAnswers());
 
     Planners planners = plannersRepository.findById(tid).orElseThrow();
     User user = userRepository.findById(uid).orElseThrow();
+
+    if (applicationRepository.isSubmitted(tid, uid)) {
+      return 0L;
+    }
 
     // 프론트에서 받은 정보(DTO)를 바탕으로 Entity를 직접 조립하는 부분
     PlannersApplication application = new PlannersApplication();
@@ -81,7 +85,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         .build();
     notificationRepository.save(notification);
 
-
+    return 1L;
   }
 
   @Override
@@ -128,8 +132,7 @@ public class ApplicationServiceImpl implements ApplicationService {
   @Override
   public void rejectApplication(Long applicationId) {
     PlannersApplication application = applicationRepository.findById(applicationId).orElseThrow();
-    application.setStatus(ApplicationStatus.REJECTED);
-    applicationRepository.save(application);
+    applicationRepository.delete(application);
 
     // 거절 알림
     User targetUser = application.getUser();
