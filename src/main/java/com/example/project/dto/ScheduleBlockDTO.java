@@ -19,4 +19,5 @@ public class ScheduleBlockDTO {
   private Long bid;
   private LocalDate date;
   private LocalTime startTime, endTime;
+  private String name, dateStr, startTimeStr, endTimeStr;
 }

@@ -96,7 +96,7 @@
   }
 </style>
 <div id="scheduleLoading" class="loading-screen">
-  <img class="loading-bg" src="https://picsum.photos/1920/1080" alt="" />
+  <img class="loading-bg" src="/img/엄준식.jpg" alt="" />
   <div class="loading-overlay"></div>
   <div class="loading-info">
     <div class="loading-title"></div>
@@ -108,27 +108,29 @@
   </div>
 </div>
 <script th:inline="javascript">
-      document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", () => {
     const loadingsrc = document.querySelector(".loading-screen");
     const loading = document.getElementById("scheduleLoading");
 
     function moveSchedule(image, title, desc) {
-    // 내용 변경
+      // 내용 변경
       loadingsrc.querySelector(".loading-bg").src = image;
       loadingsrc.querySelector(".loading-title").textContent = title;
       loadingsrc.querySelector(".loading-desc").textContent = desc;
-    // 화면 표시
+      // 화면 표시
       loading.style.display = "flex";
-    // 5초 후 사라짐
+      // 5초 후 사라짐
     }
 
-    moveSchedule([[${schedule.scheduleThumbnail=='/img/thumbnail.png'?'https://picsum.photos/1920/1080':schedule.scheduleThumbnail}]], [[${schedule.title}]], [[${schedule.description}]]);
+    moveSchedule(
+      /*[[${schedule.scheduleThumbnail=='/img/thumbnail.png'?'/img/엄준식.jpg':schedule.scheduleThumbnail}]]*/ "",
+      /*[[${schedule.title}]]*/ "",
+      /*[[${schedule.description}]]*/ "",
+    );
 
-    setTimeout(() =>
-        loading.style.opacity = 0
-        , 2000);
-      setTimeout(() => {
-        loadingsrc.remove();
-      }, 3000);
+    setTimeout(() => (loading.style.opacity = 0), 2000);
+    setTimeout(() => {
+      loadingsrc.remove();
+    }, 3000);
   });
 </script>

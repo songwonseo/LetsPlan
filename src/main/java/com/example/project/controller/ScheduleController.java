@@ -2,6 +2,7 @@ package com.example.project.controller;
 
 import com.example.project.dto.*;
 import com.example.project.entity.Schedule;
+import com.example.project.entity.ScheduleStatus;
 import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.FavoriteService;
 import com.example.project.service.PlannersService;
@@ -60,6 +61,7 @@ public class ScheduleController {
       model.addAttribute("currentUserUid", uid);
       model.addAttribute("owner", plannersService.getOwner(tid));
       model.addAttribute("isMember", plannersService.isMember(tid, uid));
+      model.addAttribute("tid", tid);
       // model.addAttribute("memberList",plannersService.getPlannersUserByTid(tid));
       // 식별한 유저를 통해 찜하기 여부 제출
       if (uid != null && favoriteService.get(uid).contains(tid))
@@ -67,12 +69,13 @@ public class ScheduleController {
     }
   }
 
+  // 일정 목록 페이지
   @GetMapping({"", "/", "board"})
-  public String list(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model,
-                     PageRequestDTO pageRequestDTO) {
-
+  public String list(@AuthenticationPrincipal AuthUserDTO user, @RequestParam(value = "status", required = false) String status, 
+                     @RequestParam("tid") Long tid, Model model, PageRequestDTO pageRequestDTO) {
+                    
     Long uid = (user != null) ? user.getUid() : null; // null-safe 처리
-    PageResultDTO<ResponseScheduleDTO, Schedule> result = scheduleService.getScheduleList(tid, uid, pageRequestDTO);
+    PageResultDTO<ResponseScheduleDTO, Schedule> result = scheduleService.getScheduleList(tid, uid, pageRequestDTO, status);
 
     getPlannersDTO(tid, model, user);
 
@@ -81,6 +84,7 @@ public class ScheduleController {
     return prefix + "board";
   }
 
+  // 일정 정보 불러오기
   @GetMapping("/view")
   public ResponseEntity<Map<String, Object>> getSchedule(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, @RequestParam("sid") Long sid) {
     // uid가 null일 수 있으니 안전하게 처리
@@ -96,7 +100,7 @@ public class ScheduleController {
     return ResponseEntity.notFound().build();
   }
 
-  // 일정 등록 작성
+  // 일정 등록 작성 페이지
   @GetMapping("invite")
   public String createPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model,
                            PageRequestDTO pageRequestDTO) {
@@ -105,6 +109,7 @@ public class ScheduleController {
     return prefix + "invite";
   }
 
+  // 일정 등록
   @PostMapping("invite")
   public String submitPlan(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model,
                            @RequestParam(value = "scheduleThumbnailFile", required = false) MultipartFile scheduleThumbnail,
@@ -124,7 +129,8 @@ public class ScheduleController {
     return "redirect:/planners/schedule?tid=" + tid;
   }
 
-  @GetMapping({"editor"})
+  // 일정 작업 페이지
+  @GetMapping("editor")
   public String editon(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model,
                        PageRequestDTO pageRequestDTO, @RequestParam("sid") Long sid) {
 
@@ -133,8 +139,14 @@ public class ScheduleController {
     getPlannersDTO(tid, model, user);
     //스케쥴 정보 넘김
     Long uid = (user != null) ? user.getUid() : null;
-    model.addAttribute("schedule", scheduleService.get(sid, uid));
-    System.out.println(">>>스케쥴 정보" + scheduleService.get(sid,uid));
+    if (uid == null) {
+      return "redirect:/planners/schedule?tid=" + tid;
+    }
+    ResponseScheduleDTO schedule = scheduleService.get(sid, uid);
+    if (schedule.getStatus().equals(ScheduleStatus.SCHEDULED)) {
+      return "redirect:/planners/schedule/detail?tid=" + tid + "&sid=" + sid;
+    }
+    model.addAttribute("schedule", schedule);
     //주인장인지 보내주기
     model.addAttribute("isCreator", scheduleService.isCreator(sid, uid));
     System.out.println(scheduleService.isCreator(sid, uid));
@@ -144,6 +156,38 @@ public class ScheduleController {
     return prefix + "editor";
   }
 
+  // 조정 완료된 일정 상세보기 페이지
+  @GetMapping("detail")
+  public String detail(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid, Model model,
+                       PageRequestDTO pageRequestDTO, @RequestParam("sid") Long sid) {
+
+    // PageResultDTO<ResponseScheduleDTO, Schedule> result = scheduleService.getScheduleList(tid, pageRequestDTO);  findyBySid
+    //기본
+    getPlannersDTO(tid, model, user);
+    //스케쥴 정보 넘김
+    Long uid = (user != null) ? user.getUid() : null;
+    if (uid == null) {
+      return "redirect:/planners/schedule?tid=" + tid;
+    }
+    ResponseScheduleDTO schedule = scheduleService.get(sid, uid);
+    if (schedule.getStatus().equals(ScheduleStatus.PENDING)) {
+      return "redirect:/planners/schedule/editor?tid=" + tid + "&sid=" + sid;
+    }
+    model.addAttribute("schedule", schedule);
+    model.addAttribute("participants", scheduleService.getScheduleParticipantsList(sid));
+    model.addAttribute("blocks", scheduleService.getScheduleBlockList(sid));
+    //주인장인지 보내주기
+    model.addAttribute("isCreator", scheduleService.isCreator(sid, uid));
+    model.addAttribute("isParticipant", scheduleService.isParticipant(uid, sid));
+    model.addAttribute("isClosed", scheduleService.isClosed(sid));
+    // 여기에 scheduleRepo에서 sid로 find한 모델전송
+    model.addAttribute("sid", sid);
+    model.addAttribute("tid", tid);
+
+    return prefix + "detail";
+  }
+
+  // 일정 작업 등록
   @PostMapping("/submit")
   @ResponseBody
   public ResponseEntity<Void> submitSchedule(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid,
@@ -151,20 +195,40 @@ public class ScheduleController {
     Long result = scheduleService.submitSchedule(sid, scheduleBlockDTO);
     if (result == 1L) {
       return new ResponseEntity<>(HttpStatus.OK);
+    } else if (result == -1L) {
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
     return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
   }
 
   //일정 참가하기
-  @GetMapping("/participate/{sid}")
+  @PostMapping("/participate")
   @ResponseBody
-  public ResponseEntity<Map<String, Object>> participate(@AuthenticationPrincipal AuthUserDTO user, @PathVariable("sid") String sid) {
-    Map<String, Object> result = new HashMap<>();
+  public ResponseEntity<Void> participate(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid) {
+    Long uid = (user != null) ? user.getUid() : null;
+    Long result = scheduleService.participate(uid, sid);
+    if (result == 1L) {
+      return new ResponseEntity<>(HttpStatus.OK);
+    } else if (result == -1L) {
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    } else if (result == -2L) {
+      return new ResponseEntity<>(HttpStatus.CONFLICT);
+    }
+    return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+  }
 
-    result.put("message", sid + "번 참여자가 등록되었습니다.");
-
-    // 200 OK와 함께 JSON 반환
-    return ResponseEntity.ok(result);
+  //일정 참가 취소
+  @PostMapping("/cancel")
+  @ResponseBody
+  public ResponseEntity<Void> cancelParticipate(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid) {
+    Long uid = (user != null) ? user.getUid() : null;
+    Long result = scheduleService.cancelParticipate(uid, sid);
+    if (result == 1L) {
+      return new ResponseEntity<>(HttpStatus.OK);
+    } else if (result == -1L) {
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
+    return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
   }
 
   // 일정 관리 페이지 : 방장
@@ -179,6 +243,20 @@ public class ScheduleController {
   public ResponseEntity<Void> removeSchedule(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid) {
     Long uid = (user != null) ? user.getUid() : null;
     Long result = scheduleService.removeSchedule(sid, uid);
+    if (result == 1L) {
+      return new ResponseEntity<>(HttpStatus.OK);
+    } else if (result == 0L) {
+      return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+    }
+    return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+  }
+
+  // 일정 마감
+  @PostMapping("/close")
+  @ResponseBody
+  public ResponseEntity<Void> closeSchedule(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid) {
+    Long uid = (user != null) ? user.getUid() : null;
+    Long result = scheduleService.closeSchedule(sid, uid);
     if (result == 1L) {
       return new ResponseEntity<>(HttpStatus.OK);
     } else if (result == 0L) {

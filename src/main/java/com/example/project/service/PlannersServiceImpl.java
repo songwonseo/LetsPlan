@@ -15,6 +15,7 @@ import com.example.project.entity.User;
 import com.example.project.entity.PlannersInvitation;
 import com.example.project.repository.FavoriteRepository;
 import com.example.project.repository.NotificationRepository;
+import com.example.project.repository.PlannersApplicationRepository;
 import com.example.project.repository.PlannersRepository;
 import com.example.project.repository.PlannersUserRepository;
 import com.example.project.repository.UserRepository;
@@ -44,6 +45,7 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class PlannersServiceImpl implements PlannersService {
 
+  private final PlannersApplicationRepository plannersApplicationRepository;
   private final PlannersRepository plannersRepository;
   private final UserRepository userRepository;
   private final FavoriteRepository favoriteRepository;
@@ -331,11 +333,12 @@ public class PlannersServiceImpl implements PlannersService {
     boolean result = plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, uid);
     if(result) {
       plannersUserRepository.deletePlannersUserByPlanners_TidAndUser_Uid(tid, uid);
+      plannersApplicationRepository.deleteByPlanners_TidAndUser_Uid(tid, uid);
       plannersRepository.findById(tid).get().decreasePopulation();
       return uid;
     }
 
-    return 0l;
+    return 0L;
   }
 
   // public Map<String, List<Object>> getPlannersUserByTid(Long tid) {

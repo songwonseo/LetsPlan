@@ -74,7 +74,8 @@
       .review-actions {
         display: flex;
         gap: 8px;
-        justify-content: flex-end;
+        justify-content: space-between;
+        align-items: center;
         margin-top: 16px;
       }
 
@@ -244,33 +245,35 @@
 
                   <p th:text="${review.content}">리뷰 내용</p>
 
-                  <small th:text="${review.user.name}">작성자</small>
-                  <small
-                    th:text="${#temporals.format(review.regDate, 'yyyy.MM.dd HH.mm')}"
-                  >
-                    작성 시간
-                  </small>
-
-                  <div
-                    class="review-actions"
-                    th:id="|review-actions-${review.rid}|"
-                    th:if="${#authorization.expression('isAuthenticated()') and #authentication.principal.uid == review.user.uid}"
-                  >
-                    <button
-                      type="button"
-                      class="review-action-btn"
-                      th:onclick="|toggleReviewEdit(${review.rid})|"
+                  <div class="review-actions">
+                    <div>
+                      <small th:text="${review.user.name}">작성자</small>
+                      <small
+                        th:text="${#temporals.format(review.regDate, 'yyyy.MM.dd HH:mm')}"
+                      >
+                        작성 시간
+                      </small>
+                    </div>
+                    <div
+                      th:id="|review-actions-${review.rid}|"
+                      th:if="${#authorization.expression('isAuthenticated()') and #authentication.principal.uid == review.user.uid}"
                     >
-                      수정
-                    </button>
+                      <button
+                        type="button"
+                        class="review-action-btn"
+                        th:onclick="|toggleReviewEdit(${review.rid})|"
+                      >
+                        수정
+                      </button>
 
-                    <button
-                      type="button"
-                      class="review-action-btn"
-                      th:onclick="|deleteReview(${review.rid})|"
-                    >
-                      삭제
-                    </button>
+                      <button
+                        type="button"
+                        class="review-action-btn"
+                        th:onclick="|deleteReview(${review.rid})|"
+                      >
+                        삭제
+                      </button>
+                    </div>
                   </div>
 
                   <form

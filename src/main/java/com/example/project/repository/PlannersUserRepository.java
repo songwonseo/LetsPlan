@@ -23,6 +23,10 @@ public interface PlannersUserRepository extends JpaRepository<PlannersUser, Long
   @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role = 'USER'")
   List<PlannersUser> getMemberList(@Param("tid") Long tid);
 
+  // 나를 제외한 플래너즈 멤버 조회
+  @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.user.uid <> :uid")
+  List<PlannersUser> getMemberListExceptMe(@Param("tid") Long tid, @Param("uid") Long uid);
+
   // 플래너즈에 가입된 멤버 6명 조회
   @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role <> 'ADMIN'")
   List<PlannersUser> getPreviewMembers(@Param("tid") Long tid, Pageable pageable);

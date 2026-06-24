@@ -14,10 +14,12 @@ const savedImg = {
   집에가고싶다:
     "https://i.namu.wiki/i/8dGsCBfEbo_raXvMheBc4kmblgSDXJatOG9z04qin1Urp7bH7tDY2UhO0vx2I6B2udXJGj8EEmSFxVVI3N3Vxw.webp",
   집보내줘:
-  "https://i.pinimg.com/736x/d7/fd/3a/d7fd3aaec9c8f0a14de54a8c453dacc0.jpg",
+    "https://i.pinimg.com/736x/d7/fd/3a/d7fd3aaec9c8f0a14de54a8c453dacc0.jpg",
   야호: "https://dimg.donga.com/wps/NEWS/IMAGE/2026/06/09/134078389.1.jpg",
   무야호:
     "https://i.namu.wiki/i/eHrl03SI-1d5-WBeSSXk9IWhu8CeLDwkzGX40HVqzzqYCsqVMtpgxhZkl292RdtZfJQtpqxF92i7Yt4K9F2G3PXBenB-gsk0KKysKhIeDt546V2a_Xr3HXBF0i-rN7tbHj57EN-ONnuHj7qrYbZD4w.webp",
   기웃: "https://i.pinimg.com/1200x/19/70/ea/1970ea98dc752b1aa0d97c6bf92bf3e2.jpg",
   귀찮: "https://lh6.googleusercontent.com/proxy/qSoTyPTmYWANhldvVEZksplMbJQLK-0960q6FHdO2hsinDA6CO2iQelLD0x9zMbizcytokjluMg5UizKQQWS_m0nevg8sprayVcWhc3vkqitD3129StGfLtKYNkZNK86JHR-IlQVsW1xlkF1ysTqK-_xlCvPI4WkIhLiE8TnkK2MMh49HA2lIjIl6CIJdWa_2PkyNI-tjtzK0KB7jz140wIelqOT",
+  쌀숭이: "https://i.makeagif.com/media/10-31-2024/yCDHgY.gif",
+  창섭이형: location.origin + "/img/god.gif",
 };

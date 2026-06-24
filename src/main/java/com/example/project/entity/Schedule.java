@@ -68,4 +68,16 @@ public class Schedule extends BasicEntity {
   @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
   @Builder.Default
   private List<ScheduleParticipant> participants = new ArrayList<>();
+
+  @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<ScheduleBlock> scheduleBlocks = new ArrayList<>();
+
+  public void increasePopulation() {
+    this.population++;
+  }
+
+  public void decreasePopulation() {
+    this.population--;
+  }
 }

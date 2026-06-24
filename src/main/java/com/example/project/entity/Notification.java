@@ -28,9 +28,11 @@ public class Notification extends BasicEntity {
   @Column(nullable = false)
   private NotificationType type;
 
+  // 알림 클릭시 이동하는 url
   @Column(length = 255)
   private String url;
 
+  // 알림 읽음 여부
   @Column(columnDefinition = "boolean default false")
   @Builder.Default
   private boolean isRead = false;

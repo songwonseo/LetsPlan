@@ -4,6 +4,8 @@ import com.example.project.dto.*;
 import com.example.project.entity.Planners;
 import com.example.project.entity.Schedule;
 import com.example.project.entity.ScheduleRole;
+import com.example.project.entity.ScheduleStatus;
+import com.example.project.entity.ScheduleParticipant;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -12,7 +14,8 @@ import java.util.List;
 public interface ScheduleService {
 
   /*플래너즈 안에서 일정 목록 조회*/
-  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO);
+  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO, String filterStatus);
+    // PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO);
   /*일정 등록*/
   Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO, MultipartFile scheduleThumbnail, String uploadPath) throws IOException;
 
@@ -25,6 +28,20 @@ public interface ScheduleService {
   Long submitSchedule(Long sid, List<ScheduleBlockDTO> scheduleBlockDTO);
 
   Long removeSchedule(Long sid, Long uid);
+
+  List<ScheduleBlockDTO> getScheduleBlockList(Long sid);
+
+  List<ScheduleParticipantDTO> getScheduleParticipantsList(Long sid);
+
+  Long participate(Long uid, Long sid);
+
+  Long cancelParticipate(Long uid, Long sid);
+
+  boolean isParticipant(Long uid, Long sid);
+
+  Long closeSchedule(Long sid, Long uid);
+
+  boolean isClosed(Long sid);
 
   default Schedule dtoToEntity(RegisterScheduleDTO registerScheduleDTO) {
     return Schedule.builder()
@@ -56,5 +73,5 @@ public interface ScheduleService {
         .regdate(schedule.getRegDate())
         .userStatus(ScheduleRole.NONE)
         .build();
-  }//오창 userStatus추가 20260618
+  }
 }

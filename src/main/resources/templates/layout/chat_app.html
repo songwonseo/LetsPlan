@@ -42,6 +42,15 @@
     color: #555;
   }
 
+  #notification_a button {
+    float: right;
+    border-radius: 8px;
+    border: none;
+    padding: 5px 20px;
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+
   .gpu-error {
     width: 100vw;
     height: 100vh;
@@ -441,6 +450,32 @@
     padding-inline: 6px;
   }
 
+  /*접속자 메뉴*/
+  #whoMenu {
+    position: absolute;
+    display: none;
+    list-style: none;
+    z-index: 5001;
+    background: dimgray;
+    box-shadow: 2px 2px 1px gray;
+  }
+  #whoMenu.show {
+    display: flex;
+    flex-direction: column;
+  }
+  #whoMenu li {
+    width: 80px;
+    height: fit-content;
+    font-size: 1rem;
+    padding: 0.5px;
+    text-indent: 2px;
+    background: lightgray;
+    border-bottom: 1px solid dimgray;
+  }
+  #whoMenu li:hover {
+    background: #fff;
+  }
+
   /*채팅 알림*/
   @keyframes notify_msg {
     0% {
@@ -525,7 +560,7 @@
     left: 10px;
   }
 
-  .chat-area.close .chat-input #chatDetector,
+  .chat-area.close #chatDetector,
   .chat-area.close .chat-input #who_joining,
   .chat-area.close .chat-input button {
     display: none;
@@ -596,6 +631,13 @@
       visibility: hidden;
       opacity: 0;
     }
+  }
+
+  .chat-area.close span > a {
+    color: cyan;
+  }
+  .chat-area.close span > a:visited {
+    color: lightgray;
   }
 
   .chat-area.close .chat-messages.off {
@@ -800,12 +842,20 @@
     text-align: center;
   }
 
-  .chat-area .msg > figure + span {
+  .chat-area .msg > span {
     background: rgb(180, 230, 255);
   }
 
+  .chat-area:not(.close) .msg[title$="의 귓말"] > span {
+    background: pink;
+    color: saddlebrown;
+  }
   .chat-area:not(.close) .msg[title$="의 귓말"] > figure + span {
     background: lightpink;
+  }
+
+  .chat-area:not(.close) .msg[title$="의 귓말"] > span > sub {
+    color: gray;
   }
 
   .chat-area .msg:nth-of-type(2n) > figure + span {
@@ -958,16 +1008,23 @@
     content: "[신고]";
   }
 
-  .chat-area .msg sub + u {
+  .chat-area .msg span sub + del:before {
+    content: "[삭제]";
+  }
+
+  .chat-area .msg sub + u,
+  .chat-area .msg sub + del {
     float: right;
   }
 
-  .chat-area .msg sub + u:not(:hover) {
+  .chat-area .msg sub + u:not(:hover),
+  .chat-area .msg sub + del:not(:hover) {
     text-decoration: none;
     color: goldenrod;
   }
 
-  .chat-area .msg sub + u:hover {
+  .chat-area .msg sub + u:hover,
+  .chat-area .msg sub + del:hover {
     color: red;
   }
 
@@ -1011,7 +1068,7 @@
   #chatDetector {
     display: flex;
     position: absolute;
-    transform: translate(0, -30px);
+    transform: translate(0, 40px);
     font-size: 0.8rem;
     width: 92%;
     height: fit-content;
@@ -1097,12 +1154,12 @@
       >
     </h2>
     <span class="user-chip">guest</span>
-  </div>
-  <div class="chat-messages off" id="chatMessages"></div>
-  <div class="chat-input">
     <p id="chatDetector">
       <span class="material-symbols-outlined"> visibility </span><i>0</i>
     </p>
+  </div>
+  <div class="chat-messages off" id="chatMessages"></div>
+  <div class="chat-input">
     <span
       class="material-symbols-outlined"
       id="who_joining"
@@ -1177,9 +1234,9 @@
   - 사용자 공지 : /공지 /note /notice [공지내용]<br />
   - 채팅창 왼쪽으로 : /left /l<br />
   - 채팅창 오른쪽으로 : /right /r<br />
-  - 채팅창 최소화(입력불가) : /mini /m /최소화 /숨기기 /hide<br />
+  - 채팅창 최소화 : /mini /m /최소화 /숨기기 /hide<br />
   - 유저 신고하기 : /ban [유저이름]<br />
-  - 유저 신고풀기 : 유저목록에서 클릭 후 엔터 혹은 /free [유저이름]<br />
+  - 유저 신고풀기 : /free [유저이름]<br />
   - 날씨 확인하기 : /날씨 [날짜] [지역]<br />
   <br />
   6. 창 컨트롤<br />
@@ -1191,9 +1248,14 @@
   - 유저 프로필 클릭하면 프로필 확대
 </div>
 <datalist id="orderList"></datalist>
+<datalist id="connusers"></datalist>
 <div id="notification_a" class="notification_a"></div>
+<div id="whoMenu"></div>
 <script th:src="@{/js/chat_img_data.js}"></script>
 <script th:src="@{/js/chat_filter_data.js}"></script>
+<script th:src="@{/js/chat_overlay_data.js}"></script>
+<script th:src="@{/js/chatwithme.js}"></script>
+<script th:src="@{/js/codingAlone.js}"></script>
 <div th:replace="~{widjet/nomorejoin}"></div>
 <script class="chat_script" th:inline="javascript">
   const contentInput = document.getElementById("content");
@@ -1417,10 +1479,11 @@
   }
 
   const userBox = whoBox.querySelector("ul");
+
   //유저 상태 whoBox 컨트롤러///
   let whoChat = {
     enter: (data) => {
-      userBox.innerHTML += `<li onclick="this.classList[0].replace('chat_status','')==-1? contentInput.value='/free '+this.title:contentInput.value+=this.title;contentInput.focus();" title="${data.chatterName}" class="chat_status${data.status}"><figure></figure><b>${data.chatterName}</b><sup>${data.chatterName == fixname.innerText ? "me" : ""}</sup><i></i><span></span></li>`;
+      userBox.innerHTML += `<li onclick="show_whoMenu(this.title)" title="${data.chatterName}" class="chat_status${data.status}"><figure></figure><b>${data.chatterName}</b><sup>${data.chatterName == fixname.innerText ? "me" : ""}</sup><i></i><span></span></li>`;
       // usertagBox.innerHTML+=`<div title="${data.chatterName}"><figure></figure><p>${data.chatterName}</p></div>`;
       chatDetector.querySelector("i").innerText = userBox.childElementCount;
       //그리고 이때 모든 유저가 자신의 상태를 전송 : 동기화
@@ -1433,6 +1496,10 @@
       chatDetector.querySelector("i").innerText = userBox.childElementCount;
     },
   };
+
+  function ishere(personame) {
+    return userBox.querySelector(`[title="${personame}"]`) != null;
+  }
 
   //클린할 때마다 초기화되야 한다
   let msgidx = -1;
@@ -1465,6 +1532,61 @@
     }
   }
 
+  //contextmenu for whoBox
+  const whoCtrl = {
+    comehere: (p) => {
+      let mylink = location.pathname + location.search;
+      sendOnly("/pull " + p + " " + mylink);
+    },
+    invite: (p) => {
+      let mylink = location.pathname + location.search;
+      sendOnly("/초대 " + p + " " + mylink);
+    },
+    pursue: (p) => {
+      sendOnly("/불러줘 " + p);
+    },
+    ban: (p) => {
+      banCtrl.isban(p) ? banCtrl.free(p) : banCtrl.ban(p);
+    },
+    secret: (p) => {
+      if (
+        !contentInput.value.startsWith("/to " + p) &&
+        !banCtrl.isban(fixname.innerText)
+      )
+        contentInput.value = "/to " + p + " " + contentInput.value.trim();
+      contentInput.focus();
+    },
+    logout: (p) => sendOnly(`/logout ${p}`),
+  };
+
+  const whoMenu_label = {
+    귓말: "secret",
+    초대: "invite",
+    따라가기: "pursue",
+    신고: "ban",
+    로그아웃: "logout",
+  };
+  for (let a_whoMenu in whoMenu_label)
+    whoMenu.innerHTML += `<li onclick="whoCtrl.${whoMenu_label[a_whoMenu]}(whoMenu.title);whoMenu.classList.remove('show');">${a_whoMenu}</li>`;
+  //이름 클릭시
+  function show_whoMenu(a_planner) {
+    a_planner != fixname.innerText
+      ? whoMenu.classList.add("show")
+      : whoMenu.classList.remove("show");
+    whoMenu.title = a_planner;
+    whoMenu.style.inset =
+      event.clientY -
+      70 +
+      "px auto auto " +
+      parseInt(event.clientX + 30) +
+      "px";
+    whoMenu.querySelector('[onclick*="ban"]').textContent = banCtrl.isban(
+      a_planner,
+    )
+      ? "풀어주기"
+      : "신고";
+  }
+
   //대화창 스크롤 자동 이동 함수
   function scrollbyKey(updown = 1) {
     //대화창에 msg가 하나라도 있으면
@@ -1490,20 +1612,137 @@
     }
   }
 
+  let chatbot;
   contentInput.addEventListener("focus", () => {
     //그리고 이때 모든 유저가 자신의 채팅 참여 상태를 전송 : 새로고침 유저 동기화
     stompStatus(1, 0);
     !contentInput.disabled
-      ? (contentInput.placeholder = "명령어는 /로 시작")
+      ? (contentInput.placeholder = "명령어는 /로 시작, 귓말은 @로 시작")
       : (contentInput.placeholder = "클린한 채팅 문화를 준수합시다");
     chatMessages.classList.remove("off");
     chat_alarm.classList.remove("alarm");
+    // if (!chatArea.classList.contains("close")) botChat();
+    // else clearInterval(chatbot);
+    // botChat();
   });
+
+  let randid = String.fromCharCode(rand(98, 122));
+  randid = randid.repeat(3) + "@" + randid.repeat(3);
+  const developers =
+    "이관언/이리와/송용팔/시진핑/고토 히토리/대상혁/박진영/현자 지로보/우리프로젝트망한거같을때등장하는사람/chikorita/오이데~/라인하르트/쿠죠 죠타로/키타 이쿠요/김정은/EEEE~".split(
+      "/",
+    );
+
+  botChat();
+  function botChat() {
+    chatbot = setInterval(() => {
+      if (chatMessages.childElementCount > 0) {
+        let target_msg = chatMessages.lastElementChild;
+        pblid = String.fromCharCode(rand(98, 122));
+        pblid = pblid.repeat(3) + "@" + pblid.repeat(3);
+        switch (target_msg.classList[0]) {
+          case "notice":
+            if (target_msg.innerText.endsWith("신고되었습니다"))
+              sendOnly(
+                rand([
+                  "엌ㅋㅋ 잘가셈",
+                  "ㅋㅋㅋ 약오르쥬?",
+                  "어차피 새로고침하면 풀리잖음?",
+                  "아무것도 못하쥬?",
+                  "아 내가 신고하고 싶었는데 잘됐다",
+                  "저럴줄 알았다 ㅋㅋ",
+                ]),
+                pblid,
+              );
+            break;
+          case "warn":
+            if (target_msg.innerText.includes("박찬호"))
+              sendOnly(
+                rand([
+                  "3줄 요약좀; ;;",
+                  "뭔일이래..",
+                  "작가님 여기 소설올리는 곳 아닙니다~",
+                  "아니 채팅 혼자쓰세요?",
+                  "(대충 ㄹㅇ ㅋㅋ)",
+                  "말 길게 하는 게 gpt랑 똑같네;",
+                  "숨쉬면서 말해",
+                ]),
+                pblid,
+              );
+            else if (target_msg.innerText.includes("비속어"))
+              sendOnly(
+                rand([
+                  "필터 고장 안 난듯 휴~",
+                  "대체 뭘 치신 거예요;;--",
+                  "입만 열면 욕 ㄷㄷ",
+                  "패드립 아니죠??",
+                  "...? 욕을..",
+                  "비속어 신고 각",
+                  "헉스 실망임",
+                ]),
+                pblid,
+              );
+            break;
+          default:
+            // let prespeak = target_msg.title.split("님의 메시지")[0];
+            // if (developers.includes(prespeak)) {
+            if (target_msg.innerText.includes("날씨"))
+              sendOnly(
+                rand([
+                  "오왕 신기하다",
+                  "진짜 날씨 이렇대요?",
+                  "내가 딱 좋아하는 날씨 ㅇㅇ",
+                  "오늘 날씨보니까 " +
+                    rand("치킨/국밥/파전".split("/")) +
+                    "각인데 ㄱㄱ?",
+                  "날씨 너무 힘들다 진심",
+                ]),
+                pblid,
+              );
+            else if (target_msg.innerHTML.includes("img"))
+              sendOnly(
+                "/" + target_msg.innerHTML.split("<img")[0].trim(),
+                pblid,
+              );
+            else
+              sendOnly(
+                rand(5) > 2
+                  ? bot
+                      .reply(
+                        rand(
+                          "줄낚시/쌀숭이/플래너즈/우리챗봇들/프로젝트/수업/취업/여기사람들/이사이트".split(
+                            "/",
+                          ),
+                        ),
+                      )
+                      .replaceAll("br", "")
+                  : bot
+                      .reply(
+                        target_msg
+                          .querySelector("span")
+                          .innerHTML.split("<sub>")[0],
+                      )
+                      .replaceAll("br", ""),
+                randid,
+              );
+          // }
+        }
+      }
+      if (banCtrl.isban(fixname.innerText)) {
+        console.log(fixname.innerText);
+        banCtrl.free(fixname.innerText);
+        sendOnly("/to " + fixname.innerText + " 내가 풀었어 ㅎㅎ", randid);
+      }
+    }, 10000);
+  }
 
   contentInput.addEventListener("blur", () => {
     stompStatus(2, 0);
     contentInput.placeholder = "Enter로 활성화";
     chatMessages.classList.add("off");
+    // if (chatArea.classList.contains("close")) botChat();
+    // else clearInterval(chatbot);
+    // botChat();
   });
 
   let chatHide; //타임아웃
@@ -1522,6 +1761,22 @@
 
   contentInput.addEventListener("input", () => {
     contentInput.value.length > 0 ? stompStatus(2, 1) : stompStatus(2, 0);
+  });
+
+  contentInput.addEventListener("keyup", (k) => {
+    if (contentInput.value == "@") {
+      let conn_users = userBox.innerText
+        .replace("\nme\n", "\n")
+        .split("\n")
+        .filter((x, i) => x != fixname.innerText && i % 2 === 0);
+      connusers.innerHTML =
+        `<option value="@` +
+        conn_users.join(` " label="에게 귓말"></option><option value="@`) +
+        ` " label="에게 귓말"></option>`;
+      contentInput.setAttribute("list", "connusers");
+    } else if (contentInput.value == "/") {
+      contentInput.setAttribute("list", "orderList");
+    }
   });
 
   //입력창 키 컨트롤
@@ -1560,6 +1815,18 @@
         if (!chatArea.classList.contains("close")) newChat.close();
         newChat.closexy();
         break;
+      case "Backspace":
+        //귓말 치다가 이름에서 지울 때 다 지워서 에러 없도록
+        let inputedtxt = contentInput.value;
+        if (
+          (inputedtxt.startsWith("/to ") &&
+            ishere(inputedtxt.substring(inputedtxt.indexOf(" ") + 1).trim())) ||
+          (inputedtxt.startsWith("@") && ishere(inputedtxt.substring(1).trim()))
+        ) {
+          contentInput.value = "";
+          contentInput.focus();
+        }
+        break;
     }
   });
 
@@ -1583,6 +1850,7 @@
   //다시 살리기 Ctrl+스페이스바
   document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("keydown", function (k) {
+      whoMenu.classList.remove("show");
       if (k.key == "CapsLock" && document.querySelector("iframe") != null) {
         document.querySelector("iframe").hidden != true
           ? (document.querySelector("iframe").hidden = true)
@@ -1604,20 +1872,29 @@
       }
     });
 
-    document.addEventListener("onclick", function (e) {
-      active_tracer(e.currentTarget);
+    document.addEventListener("click", function (e) {
+      active_tracer(e);
+      if (!e.target.closest("#whoBox")) whoMenu.classList.remove("show");
     });
   });
 
   //셀프 공지
   function custom_notice(gongji, membername = "") {
+    sendOnly(membername + "^" + gongji, "", 0);
+  }
+
+  function sendOnly(
+    content = "",
+    sender = fixname.innerText,
+    senderId = user_id,
+  ) {
     stompClient.send(
       "/app/chat.send",
       {},
       JSON.stringify({
-        sender: "",
-        content: membername + "^" + gongji,
-        senderId: Number(0),
+        sender: sender,
+        content: content,
+        senderId: senderId,
       }),
     );
   }
@@ -1626,22 +1903,14 @@
   function sendImgChat(saved_imglink, addtitle = "", adddescription = "") {
     if (savedImg[saved_imglink] != undefined)
       saved_imglink = savedImg[saved_imglink];
-    stompClient.send(
-      "/app/chat.send",
-      {},
-      JSON.stringify({
-        sender: MY_NAME,
-        content: addtitle + " " + saved_imglink + " " + adddescription,
-        senderId: MY_USER_ID,
-      }),
-    );
+    sendOnly(addtitle + " " + saved_imglink + " " + adddescription);
     contentInput.value = "";
     contentInput.focus();
   }
 
   //명령(예약)어 목록
   const orderlist =
-    "클린/c/clear/clean/공지/notice/note/rp/l/left/right/r/m/mini/최소화/숨기기/hide/ban/free/초대".split(
+    "클린/c/clear/clean/공지/notice/note/rp/l/left/right/r/m/mini/최소화/숨기기/hide/ban/free".split(
       "/",
     );
   let orderlabel = (
@@ -1652,12 +1921,12 @@
     "창 오른쪽으로/".repeat(2) +
     "창 최소화/".repeat(5) +
     "신고 [유저명]/" +
-    "신고해제 [유저명]/" +
-    "초대 [유저명]"
+    "신고해제 [유저명]"
   ).split("/");
   //출력용 작업 : orderlist에 직접 추가시 아무것도 안 들음
   orderlabel = orderlabel.concat(
     (
+      "초대 [유저명]/" +
       "날씨 [날짜] [지역]/".repeat(2) +
       "귓말 [유저명] [내용]/".repeat(2) +
       "피카배구 보내버리기"
@@ -1665,7 +1934,7 @@
   );
   let print_orderlabel = orderlist
     .slice(0, orderlist.length)
-    .concat("날씨/wth/to/귓말/피카".split("/"));
+    .concat("초대/날씨/wth/to/귓말/피카".split("/"));
   //이미지 태그도 모두 오더리스트에 저장
   for (let reserv_img in savedImg) {
     orderlist.push(reserv_img);
@@ -1676,14 +1945,35 @@
 
   //메시지 보내기 : 채팅창에 나오는 부분은 따로 있음
   function sendMessage() {
-    const content = contentInput.value.trim();
+    let content = contentInput.value.trim();
+    if (content.startsWith("/pull ") && ishere(content.split(" ")[1]))
+      content += " " + location.pathname + location.search;
+    if (content.startsWith("@") && content.split("@")[1].length > 0) {
+      let target_us = [...whoBox.querySelectorAll("li>b")]
+        .map(({ textContent }) => textContent)
+        .sort((a, b) => b.length - a.length)
+        .find(
+          (tname) =>
+            content.substring(1).startsWith(tname) &&
+            (content.substring(1).length === tname.length ||
+              content.substring(1)[tname.length] === " "),
+        );
+      if (
+        userBox.innerText
+          .replace("\nme\n", "\n")
+          .split("\n")
+          .filter((x, i) => x != fixname.innerText && i % 2 === 0)
+          .includes(target_us)
+      )
+        content = content.replace("@", "/to ");
+    }
     if (contentInput.disabled) return;
-    if (!/^(?!.*(<|>|&lt;|&gt;)).*$/.test(contentInput.value)) {
+    if (!/^(?!.*<(?!br\s*\/?>)).*$/i.test(content)) {
       warn_notice(
         "HTML태그라니..: " +
           rand("응 피했쥬?/뜻대로 안 되겠쥬?/약오르쥬?/돌아가라~".split("/")),
       );
-      sendMessage("/대상혁 " + MY_NAME);
+      sendOnly("/gay " + fixname.innerText);
       contentInput.focus();
       return;
     }
@@ -1751,15 +2041,10 @@
           newChat.close();
           break;
         case "/ban":
-          banuser(order_target);
+          banCtrl.ban(order_target);
           break;
         case "/free":
-          banuser(order_target, 0);
-          break;
-        case "/초대":
-          contentInput.value = "/초대 " + order_target + " " + location.href;
-          console.log("contentInput.value");
-          sendMessage();
+          banCtrl.free(order_target);
           break;
         default:
           //예약어에 따라 저장된 짤 보내기
@@ -1771,15 +2056,27 @@
             );
       }
     } else {
-      stompClient.send(
-        "/app/chat.send",
-        {},
-        JSON.stringify({
-          sender: MY_NAME,
-          content: content,
-          senderId: MY_USER_ID,
-        }),
-      );
+      if (content.startsWith("/to ")) {
+        let order_target = [...whoBox.querySelectorAll("li>b")]
+          .map(({ textContent }) => textContent)
+          .sort((a, b) => b.length - a.length)
+          .find(
+            (tname) =>
+              content.substring(content.indexOf(" ") + 1).startsWith(tname) &&
+              (content.substring(content.indexOf(" ") + 1).length ===
+                tname.length ||
+                content.substring(content.indexOf(" ") + 1)[tname.length] ===
+                  " "),
+          );
+        let real_msg = content
+          .substring(content.indexOf(" ") + 1)
+          .replace(order_target, "")
+          .trim();
+        chatMessages.innerHTML += `<div class="msg" title="${fixname.innerText}님의 귓말" onclick="whoCtrl.secret('${order_target}')"><span>(${order_target}님에게) <br>${real_msg}<br><sub>
+      ${new Date().toLocaleTimeString().split(":").slice(0, 2).join(":")}
+      </sub><del onclick="event.stopPropagation();this.parentElement.remove();"></del></span></div>`;
+      }
+      sendOnly(content);
     }
     contentInput.value = "";
     stompStatus(2, 0);
@@ -1791,18 +2088,23 @@
 
   let banned_list = [];
 
-  //신고
-  function banuser(banname, req_code = 0) {
-    if (!stompClient || !connected) return;
-    if (chatMessages.innerText.includes(`\n${banname}\n`)) {
-      custom_notice(
-        (req_code == 0 ? "님이 신고" : "님의 신고가 해제") + "되었습니다",
-        banname,
-      );
-      contentInput.focus();
-      // stompClient.send("/app/chat.send", {}, JSON.stringify({sender: "", content: MY_NAME + "^님이 입장하셨습니다."}));
-    }
-  }
+  //신고 컨트롤
+  const banCtrl = {
+    isban: (confirmname) => {
+      if (userBox.querySelector(`li[title="${confirmname}"]`) != null)
+        return userBox
+          .querySelector(`li[title="${confirmname}"]`)
+          .classList.contains("chat_status-1");
+    },
+    ban: (banname) => {
+      if (!banCtrl.isban(banname) && !banCtrl.isban(fixname.innerText))
+        custom_notice("님이 신고되었습니다", banname);
+    },
+    free: (banname) => {
+      if (banCtrl.isban(banname))
+        custom_notice("님의 신고가 해제되었습니다", banname);
+    },
+  };
 
   //텍스트 (링크) 가공함수
   function reText(thetxt) {
@@ -1841,6 +2143,36 @@
       chatMessages.innerHTML += `<div class="warn"><b>[주의]</b> <mark>${warnCaused.split(":")[0]}</mark>${warnCaused.split(":")[1]}</div>`;
   }
 
+  let cheatorderlist =
+    "cmd/reload/hack/open/blue/share/사채업자/에러/피카/logout/crack/to/귓말/shock/error/clone/초대/pull/불러줘".split(
+      "/",
+    );
+  for (let chtImg in cheatImg) cheatorderlist.push(chtImg);
+  //전체화면 이미지 뙇
+  function showOver(src) {
+    // 기존 overlay가 있으면 재사용
+    let overlay = document.createElement("div");
+    overlay.id = "custom-overlay";
+    overlay.style.position = "fixed";
+    overlay.style.top = "0";
+    overlay.style.left = "0";
+    overlay.style.zIndex = "2500";
+    overlay.style.width = "100vw";
+    overlay.style.height = "100vh";
+    overlay.style.backgroundRepeat = "no-repeat";
+    overlay.style.backgroundPosition = "center";
+    overlay.style.backgroundSize = "contain";
+
+    // 클릭하면 요소 제거
+    overlay.onclick = function () {
+      overlay.remove();
+    };
+
+    document.body.appendChild(overlay);
+    // src만 변경
+    overlay.style.backgroundImage = `url('${src}')`;
+  }
+
   //메시지 채팅창에 표시
   function showMessage(
     chat,
@@ -1856,7 +2188,7 @@
     let sendDateTime =
       "<br><sub>" +
       new Date().toLocaleTimeString().split(":").slice(0, 2).join(":") +
-      '</sub><u onclick="banuser(this.parentElement.parentElement.children[0].children[1].innerText,1);sendMessage()"></u>';
+      '</sub><u onclick="event.stopPropagation();banCtrl.ban(this.parentElement.parentElement.children[0].children[1].innerText);"></u>';
     //사용자에 따른 알림 구분
     if (uName != "guest") {
       let usernamed = mText.split("^")[0];
@@ -1868,9 +2200,7 @@
         //악성코드
         if (
           mText.startsWith("/") &&
-          "cmd/reload/hack/open/blue/share/천안문/계엄/사채업자/깜놀/에러/너임마너/어쩌라구요/봇치/중2병/빙글/대상혁/피카/전술핵/logout/crack/to/shock/error/clone/초대"
-            .split("/")
-            .includes(mText.split(" ")[0].replace("/", ""))
+          cheatorderlist.includes(mText.split(" ")[0].replace("/", ""))
         ) {
           let victim = [...whoBox.querySelectorAll("li>b")]
             .map(({ textContent }) => textContent)
@@ -1934,6 +2264,9 @@
       </g>
     </svg>
   </div>`;
+          //대상을 안 쓰면 모두에게
+          if (victim == undefined) victim = fixname.innerText;
+
           if (victim == fixname.innerText) {
             switch (mText.split(" ")[0].replace("/", "").toLowerCase()) {
               case "cmd":
@@ -1986,44 +2319,26 @@
                   .substring(mText.indexOf(" ") + 1)
                   .replace(victim, "");
                 break;
+              case "불러줘":
+                sendOnly(
+                  "/pull " + uName + " " + location.pathname + location.search,
+                );
+                break;
               case "초대":
-                location.href = mText
-                  .substring(mText.indexOf(" ") + 1)
-                  .replace(victim, "");
+                chatMessages.innerHTML += `<div class="notice" title="${new Date().toLocaleTimeString().split(":").slice(0, 2).join(":")}"><b>[초대]</b> <mark>${uName}</mark>로 부터의 초대 <a href="#" onclick="sendOnly('/clone ${uName} /pull ${fixname.innerText}')">수락</a></div>`;
+                notification_a.innerHTML = `<div class="profile"><img src="${uImg}" alt="프로필" /></div><div class="content"><strong>${uName}</strong><p>현재 위치로 당신을 초대합니다</p><button class="create-btn" onclick="sendOnly('/clone ${uName} /pull ${fixname.innerText}')">수락</button><button class="secondary-link" onclick="notification_a.classList.remove('show')">거절</button></div>`;
+                showKakaoTalk(0);
+                break;
+              case "pull":
+                location.href =
+                  location.origin +
+                  mText
+                    .substring(mText.indexOf(" ") + 1)
+                    .replace(victim, "")
+                    .trim();
                 break;
               case "피카":
-                location.href = location.href =
-                  location.origin + "/planners?tid=66";
-                break;
-              case "천안문":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://i.namu.wiki/i/iszCLo2iSfPh0lYT1TPRFopGkrn7eeT9hUBrGCDwYqZzWO1wngU4oG-NT4dtJQavudpzENdYJQiRueSYBl0Cplkcl5o_BeRxcXzHdGoaZA6o6GO3m_hHMy1kdzqAXudVyW-Jg5hkPwWUmM9-Hvcu_g.webp')">`;
-                break;
-              case "깜놀":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://search.pstatic.net/common/?src=http%3A%2F%2Fcafefiles.naver.net%2F20140106_116%2Fwjddka6619_1388992905599xG1SQ_JPEG%2Fscreenshot_2013-09-24-17-05-36_edit_1.jpeg&type=sc960_832')">`;
-                break;
-              case "계엄":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://img0.yna.co.kr/photo/yna/YH/2024/12/03/PYH2024120318350001300_P4.jpg')">`;
-                break;
-              case "너임마너":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://search.pstatic.net/common/?src=http%3A%2F%2Fimgnews.naver.net%2Fimage%2F023%2F2021%2F02%2F25%2F2021022500396_1_20210225070309769.jpg&type=sc960_832')">`;
-                break;
-              case "어쩌라구요":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSr1WUFQEwt8rKPAse3by3EXnI-r0fau7QJrg&s')">`;
-                break;
-              case "봇치":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNDA3MDRfMTAg%2FMDAxNzIwMDE5NjU5NDQ1._FjXmGaWYhRIoCkPkIlNemMZPwLD_Bg9Mi3lTlbmdiIg.Dtgdu463o6xXf3i61m7CmkVorJXt8_pjLEPsnxEn5acg.GIF%2FIMG_1053.GIF&type=sc960_832_gif')">`;
-                break;
-              case "중2병":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://mblogthumb-phinf.pstatic.net/20130926_12/lkjhnm3000_13801244742892WJXC_JPEG/2012-10-05_14%3B03%3B53.jpg?type=w420')">`;
-                break;
-              case "빙글":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://blog.kakaocdn.net/dna/siMCl/btrgDUCMlL1/AAAAAAAAAAAAAAAAAAAAACmo1pTCIACxSM4cc8G5fdDSig6PoV0X7WooVfEpJvCG/img.gif?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1782831599&allow_ip=&allow_referer=&signature=wWEafgTnqyOInJb%2BzMJatP7WOtQ%3D')">`;
-                break;
-              case "대상혁":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://search.pstatic.net/sunny/?src=https%3A%2F%2Fi.namu.wiki%2Fi%2FHOB8ROQUd53etOv1Kk4uy1uCwEWXx1yfaByYFQUgyP8_HwTGknVVMWTdYqQ2-aVb7ZYcPOlzdtdzydIdDwTYCg.webp&type=sc960_832')">`;
-                break;
-              case "전술핵":
-                document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://lh6.googleusercontent.com/proxy/rKz65NwzMobA0gD82nY0SvPaAkARlOcMfpUW1oFBuFMERMJlBfbhopJE4bCY9LpnyCPQMcqqzfwxWfZRpxjb5V4H_tjZkjJPtHM7q1_sgDkXfcpYwNW-LJkHZ_Egt6goDHHjcWRVhi7qdP4hkXfew0c3tRcJERo')">`;
+                location.href = location.origin + "/planners?tid=66";
                 break;
               case "사채업자":
                 let kt_msg = "돈 언제 갚냐??잉?";
@@ -2055,6 +2370,7 @@
                 };
                 break;
               case "to":
+              case "귓말":
                 let to_msg = mText
                   .substring(mText.indexOf(" ") + 1)
                   .replace(victim, "");
@@ -2070,7 +2386,7 @@
                 showKakaoTalk();
 
                 chatMessages.innerHTML +=
-                  `<div class="msg" title="${uName}님의 귓말">` +
+                  `<div class="msg" title="${uName}님의 귓말" onclick="whoCtrl.secret('${uName}')">` +
                   (uid == MY_USER_ID
                     ? ``
                     : `<figure><div style="background:center/cover no-repeat url(${uImg}),turquoise"></div><sup>${uName}</sup></figure>`) +
@@ -2143,6 +2459,14 @@
                   .replace(victim, "");
                 sendMessage();
                 break;
+              default:
+                if (
+                  !cheatImg[mText.split(" ")[0].replace("/", "").toLowerCase()]
+                )
+                  return;
+                showOver(
+                  cheatImg[mText.split(" ")[0].replace("/", "").toLowerCase()],
+                );
             }
           }
           return;
@@ -2226,18 +2550,15 @@
             singo.innerText.endsWith("님의 채팅이 정지되었습니다")) &&
           singo.querySelector("mark").innerText == MY_NAME
         ) {
-          console.log(singo.querySelector("mark").innerText + "Df?");
           ban();
           MY_USER_ID = 0;
           MY_NAME = "guest";
         }
-        //신고가 해제된 경우
         if (
           singo.innerText.endsWith("님의 신고가 해제되었습니다") &&
           singo.querySelector("mark").innerText == fixname.innerText
         ) {
-          console.log(singo.querySelector("mark").innerText);
-          ban(); ///
+          ban();
           MY_USER_ID = Number(user_id);
           MY_NAME = fixname.innerText;
           if (chatMessages.childElementCount > 0) {
@@ -2271,11 +2592,10 @@
 
   function ban() {
     //신고로 ban당한 상태 => showMessage 에서 선처리
-    if (MY_USER_ID + MY_NAME == "0guest") {
+    if (banCtrl.isban(fixname.innerText)) {
       clearTimeout(bantimer);
-      // contentInput.placeholder = "신고가 해제되었습니다";
       contentInput.disabled = false;
-      stompStatus(2, 0);
+      stompStatus(2, 0); ///
       document.onkeydown = (k) => {
         if (k.key == "F5") location.reload();
       };
@@ -2299,9 +2619,13 @@
       };
       stompStatus(2, -1);
       bantimer = setTimeout(() => {
+        stompStatus(2, 0);
         contentInput.placeholder = "클린한 채팅문화를 위해 노력합시다";
         contentInput.value = "";
         contentInput.disabled = false;
+        document.onkeydown = (k) => {
+          if (k.key == "F5") location.reload();
+        };
         contentInput.focus();
       }, 60000);
     }
@@ -2346,41 +2670,92 @@
   }
 
   //활동 감지
-  function active_tracer(linktag) {
-    linktag.stopPropagation();
-    linktag = linktag.currentTarget;
-    //경로/태그/html
-    let lto = [
+  function active_tracer(event) {
+    // 이벤트 전파 중단
+    event.stopPropagation();
+
+    // 실제 클릭된 요소
+    const linktag = event.target;
+
+    // 경로/태그/html 정보
+    const lto = [
       location.pathname,
       linktag.tagName.toLowerCase(),
-      linktag.outerHTML,
+      linktag.outerHTML.split("><")[0].replace("<", ""),
     ];
-    if (user_id == 0) {
-      //guest 행동 감지
-      if (linktag.href?.includes("/user/login"))
+
+    if (user_id === 0) {
+      // 게스트 행동 감지
+      const href = linktag.getAttribute("href") || "";
+      if (href.includes("/user/login")) {
         custom_notice("누군가 로그인하려고 합니다");
+      }
     } else {
-      custom_notice(linktag.getAttribute("onclick"));
-      custom_notice(linktag.innerHTML);
-      //user 행동 감지
-      if (linktag.innerText == "로그아웃") stompStatus(3, 0);
-      else if (
-        linktag.getAttribute("onclick").includes("participate") &&
-        linktag.getAttribute("onclick").innerText == "참가하기"
-      )
-        console.log("d");
-      else stompStatus(1, 0);
-      //       switch(true){
-      //         // case lto[0]=='/': break;
-      //         case lto[0].includes('list'):
-      //         case linktag.innerText.includes('찾아보기')||linktag.innerText=='검색':
-      // break;
-      //       }
+      // 유저 행동 감지
+      const onclickAttr = linktag.getAttribute("onclick") || "";
+      const innerText = linktag.innerText || "";
+      let innerHTML = linktag.innerHTML || "";
+      innerHTML = innerHTML.trim();
+      // custom_notice(innerHTML);
+
+      // custom_notice(onclickAttr);
+      // custom_notice(innerHTML);
+
+      if (innerText === "로그아웃") {
+        stompStatus(3, 0);
+      } else if (
+        onclickAttr.includes("participate") &&
+        innerText === "참가하기"
+      ) {
+        // 참가하기 버튼 처리
+        stompStatus(2, 0);
+      } else if (innerHTML.includes("등록하기")) {
+        switch (location.pathname) {
+          case "/planners/create":
+            if (
+              [
+                document.querySelector("#name").value.length,
+                document.querySelector("#description").value.length,
+                document.querySelector("#location").value.length,
+                document.querySelector("#category").value.length,
+              ].join("") != "0000"
+            )
+              custom_notice(
+                "님이 새 플래너즈 [" +
+                  document.querySelector("#name").value +
+                  "]를 생성하셨습니다!<br>다들 많이 가입해주세요!",
+                fixname.innerText,
+              );
+            break;
+          case "/planners/schedule/invite":
+            // custom_notice("여기 들어오는데");
+            // for (let inputtyped of document.querySelectorAll(
+            //   'input[id^="srpv2"]',
+            // )) {
+            //   if (inputtyped.value.trim.length == 0) return;
+            // }
+            custom_notice(
+              "님이 새 일정 [" +
+                document.querySelector("#srpv2Title").value +
+                "]를 등록하셨습니다!<br>다들 많이 참여해주세요!",
+              fixname.innerText,
+            );
+            break;
+        }
+      } else {
+        stompStatus(1, 0);
+      }
+
+      // 필요하다면 switch-case로 세분화 가능
+      // switch (true) {
+      //   case lto[0].includes("list"):
+      //   case innerText.includes("찾아보기") || innerText === "검색":
+      //     break;
+      // }
     }
-    //개발자 도구
-    // custom_notice(
-    //     lto[0]+'<br>'+lto[1],MY_NAME
-    // );
+
+    // 개발자 도구용 로그
+    // custom_notice(`${lto[0]}<br>${lto[1]}`, MY_NAME);
   }
 
   //창 끄고 닫기
@@ -2808,15 +3183,17 @@
 
       await hkPrint("SESSION CLOSED");
     }
-
+    z;
     hkBootSequence();
   }
 
-  function showKakaoTalk() {
+  function showKakaoTalk(fade = true) {
     const notif_a = document.getElementById("notification_a");
+    notif_a.classList.remove("show");
     // notif.querySelector(".content strong").textContent = sender;
     // notif.querySelector(".content p").textContent = message;
+
     setTimeout(() => notif_a.classList.add("show"), 1000);
-    setTimeout(() => notif_a.classList.remove("show"), 5000);
+    if (fade) setTimeout(() => notif_a.classList.remove("show"), 5000);
   }
 </script>

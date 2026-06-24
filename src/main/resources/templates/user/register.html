@@ -399,6 +399,11 @@
             const passwordConfirm =
               document.getElementById("passwordConfirm").value;
 
+            if (password.length > 255) {
+              alert("비밀번호는 255자 이하여야 합니다.");
+              return;
+            }
+
             if (password !== passwordConfirm) {
               e.preventDefault();
               alert("비밀번호를 확인해주세요.");
@@ -423,6 +428,18 @@
                 input.focus();
                 return;
               }
+            }
+
+            const name = document.querySelector(".name").value;
+            if (name.length < 3 || name.length > 30) {
+              alert("이름은 3자 이상 30자 이하여야 합니다.");
+              return;
+            }
+
+            const email = document.querySelector(".email").value;
+            if (email.length > 100) {
+              alert("이메일은 100자 이하여야 합니다.");
+              return;
             }
           });
 

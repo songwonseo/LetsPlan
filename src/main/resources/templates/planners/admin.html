@@ -718,6 +718,8 @@
       </main>
     </th:block>
     <script th:inline="javascript">
+      const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
       const loginUser = /*[[${#authentication.principal}]]*/ "loginUser";
       const adminEmail = /*[[${plannersDTO.adminEmail}]]*/ "adminEmail";
       const tid = /*[[${plannersDTO.tid}]]*/"tid";
@@ -862,11 +864,6 @@
       function selectEmail(email) {
         if (confirm(`'${email}'님을 플래너즈에 초대하시겠습니까?`)) {
           const url = "/planners/invite?tid=";
-          const csrfToken =
-            document.querySelector('meta[name="_csrf"]').content;
-          const csrfHeader = document.querySelector(
-            'meta[name="_csrf_header"]',
-          ).content;
           fetch(url + "[[${plannersDTO.tid}]]" + "&email=" + email, {
             method: "POST",
             headers: { [csrfHeader]: csrfToken },
@@ -889,11 +886,6 @@
       function deletePlanners(tid) {
         if (confirm("정말로 삭제하시겠습니까?")) {
           const url = "/planners/delete?tid=";
-          const csrfToken =
-            document.querySelector('meta[name="_csrf"]').content;
-          const csrfHeader = document.querySelector(
-            'meta[name="_csrf_header"]',
-          ).content;
           fetch(url + tid, {
             method: "POST",
             headers: { [csrfHeader]: csrfToken },
@@ -958,8 +950,6 @@
         });
 
         const tid = /*[[${plannersDTO.tid}]]*/'tid'
-        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
         fetch(`/planners/join/${tid}/form`, {
           method: 'POST',
@@ -1012,8 +1002,6 @@
 
       function approveApp(id, ele) {
         if(!confirm('승인하시겠습니까?')) return;
-        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
         fetch(`/planners/join/applications/${id}/approve`, {
           method: 'POST',
           headers: { [csrfHeader]: csrfToken }
@@ -1028,8 +1016,6 @@
 
       function rejectApp(id, ele) {
         if(!confirm('거절하시겠습니까?')) return;
-        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
         fetch(`/planners/join/applications/${id}/reject`, {
           method: 'POST',
           headers: { [csrfHeader]: csrfToken }
@@ -1072,8 +1058,6 @@
         if (e.key === "Enter") {
           e.preventDefault();
           const activity = addActivityInput.value.trim();
-          const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-          const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
           if (!activity) {
             alert("활동 내용을 입력해주세요.");
@@ -1098,8 +1082,6 @@
       // 활동 블럭 삭제
       function removeActivityBlock(bid) {
         const url = '/planners/activity?bid='
-        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
         if (confirm("활동 블럭을 삭제하시겠습니까?")) {
           fetch(url + bid, {method: "DELETE", headers: { [csrfHeader]: csrfToken }})
             .then(res => {

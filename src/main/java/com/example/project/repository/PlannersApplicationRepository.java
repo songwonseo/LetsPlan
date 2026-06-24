@@ -14,4 +14,7 @@ public interface PlannersApplicationRepository extends JpaRepository<PlannersApp
   // 해당 유저가 해당 플래너즈에 이미 가입 신청을 넣은 상태인지 여부 조회
   @Query("select count(pa) > 0 from PlannersApplication pa where pa.planners.tid = :tid and pa.user.uid = :uid")
   boolean isSubmitted(@Param("tid") Long tid, @Param("uid") Long uid);
+
+  // 플래너즈 id와 유저 id로 가입신청 기록 삭제
+  void deleteByPlanners_TidAndUser_Uid(Long tid, Long uid);
 }

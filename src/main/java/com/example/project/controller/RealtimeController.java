@@ -5,6 +5,7 @@ import com.example.project.repository.UserRepository;
 import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.PlannersService;
 import com.example.project.service.UserService;
+import com.example.project.service.ScheduleService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
@@ -47,20 +48,24 @@ public class RealtimeController {
     return activeScheduledTasks.computeIfAbsent(sid, key -> new ConcurrentHashMap<>());
   }
 
-  private Map<String, String> pageNamed = new HashMap<>() {{
-    put("/", "메인에서 노는 중");
-    put("/user/login", "로그인 중");
-    put("/user/register", "회원가입 중");
-    put("/planners", "플래너즈 메인");
-    put("/planners/list", "플래너즈 둘러보는 중");
-    put("/planners/member", "플래너즈 인간 세는 중");
-    put("/planners/create", "플래너즈 만드는 중");
-    put("/planners/admin", "플래너즈 관리 중");
-    put("/planners/schedule", "일정 살피는 중");
-    put("/planners/schedule/invite", "일정 생성 중");
-    put("/planners/review", "리뷰 확인 중");
-    put("/planners/reviewForm", "리뷰 작성 중");
-  }};
+  private Map<String, String> pageNamed = new HashMap<>() {
+    {
+      put("/", "메인에서 노는 중");
+      put("/user/login", "로그인 중");
+      put("/user/register", "회원가입 중");
+      put("/planners", "플래너즈 메인");
+      put("/planners/list", "플래너즈 둘러보는 중");
+      put("/planners/member", "플래너즈 인간 세는 중");
+      put("/planners/create", "플래너즈 만드는 중");
+      put("/planners/admin", "플래너즈 관리 중");
+      put("/planners/schedule", "일정 살피는 중");
+      put("/planners/schedule/invite", "일정 생성 중");
+      put("/planners/review", "리뷰 확인 중");
+      put("/planners/schedule/editor", "일정시간표 편집 중");
+      put("/planners/schedule/detail", "일정시간표 보는 중");
+      put("/planners/reviewForm", "리뷰 작성 중");
+    }
+  };
 
   // 날짜 함수
   public String parseDate(String input) {
@@ -120,11 +125,11 @@ public class RealtimeController {
         int day = Integer.parseInt(m.group(3));
         targetDate = LocalDate.of(year, month, day);
       }
-    }//8자리 날짜 패턴
+    } // 8자리 날짜 패턴
     else if (input.matches("\\d{8}")) {
       DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
       targetDate = LocalDate.parse(input, formatter);
-    }//4자리 날짜 패턴
+    } // 4자리 날짜 패턴
     else if (input.matches("\\d{4}")) {
       int month = Integer.parseInt(input.substring(0, 2));
       int day = Integer.parseInt(input.substring(2, 4));
@@ -162,8 +167,7 @@ public class RealtimeController {
       Map.entry("포항", "11H10201"),
       Map.entry("울산", "11H20101"),
       Map.entry("부산", "11H20201"),
-      Map.entry("제주", "11G00201")
-  );
+      Map.entry("제주", "11G00201"));
 
   private Map<String, String> weatherImg = Map.of(
       "맑음", "https://cdn.pixabay.com/photo/2026/01/27/17/27/hills-10091311_1280.png",
@@ -172,19 +176,18 @@ public class RealtimeController {
       "흐림", "https://cdn.pixabay.com/photo/2013/04/01/09/22/clouds-98536_1280.png",
       "비옴", "https://cdn.pixabay.com/photo/2016/03/31/20/31/green-1295839_1280.png",
       "폭우", "https://cdn.pixabay.com/photo/2013/07/12/15/03/clouds-149344_1280.png",
-      "눈내림", "https://cdn.pixabay.com/photo/2022/12/21/12/42/christmas-card-7669974_1280.png"
-  );
+      "눈내림", "https://cdn.pixabay.com/photo/2022/12/21/12/42/christmas-card-7669974_1280.png");
 
   // 날씨 그림으로 반환
   public String classifyWeather(String[] cols, String wf) {
-    double temp = parse(cols[12]);      // 기온
-    double rainProb = parse(cols[13]);  // 강수확률
+    double temp = parse(cols[12]); // 기온
+    double rainProb = parse(cols[13]); // 강수확률
 
     String skyCode = cols[14];
     String prepCode = cols[15];
     String weather;
 
-// 강수 종류 우선
+    // 강수 종류 우선
     if ("3".equals(prepCode)) {
       weather = "눈내림";
     } else if ("1".equals(prepCode) || "2".equals(prepCode) || "4".equals(prepCode)) {
@@ -212,18 +215,18 @@ public class RealtimeController {
         + "\">"
         + "<br>🌡️ 기온 : "
         + (Double.isNaN(temp)
-        ? "정보 없음"
-        : ((int) temp) + "℃")
+            ? "정보 없음"
+            : ((int) temp) + "℃")
         + "<br>☔ 강수확률 : "
         + (Double.isNaN(rainProb)
-        ? "정보 없음"
-        : ((int) rainProb) + "%");
+            ? "정보 없음"
+            : ((int) rainProb) + "%");
   }
 
   private double parse(String value) {
     try {
       double d = Double.parseDouble(value);
-      //기상청 결측치
+      // 기상청 결측치
       if (d == -9.0 || d == -99.0) {
         return Double.NaN;
       }
@@ -234,6 +237,84 @@ public class RealtimeController {
     }
   }
 
+//날씨 예보
+private void weatherNews(ChatDTO message){
+
+    RestTemplate restTemplate = new RestTemplate();
+
+    String stationCode = "11H20201"; // 기본 부산
+    String forWth = LocalDate.now()
+        .format(DateTimeFormatter.ofPattern("yyyyMMdd")); // 기본 오늘
+
+    // 날씨 처리
+    if (message.getContent().equals("/날씨")
+        || message.getContent().startsWith("/날씨 ")
+        || message.getContent().startsWith("/wth ")) {
+      String[] args = message.getContent().trim().split("\\s+");
+      for (int i = 1; i < args.length; i++) {
+        String stn = stationMap.get(args[i]);
+        if (stn != null) {
+          stationCode = stn;
+          continue;
+        }
+        String parsed = parseDate(args[i]);
+        if (parsed != null) {
+          forWth = parsed;
+        }
+      }
+
+      String urlStr = "https://apihub.kma.go.kr/api/typ01/url/fct_afs_dl.php"
+          + "?reg=" + stationCode
+          + "&tmfc=0"
+          + "&disp=0"
+          + "&help=1"
+          + "&authKey=-EjxV7U9QHKI8Ve1PSByiw";
+//      System.out.println(">> " + urlStr);
+      try {
+        String targetDate = forWth;
+        // System.out.println(forWth);
+
+        String response = restTemplate.getForObject(urlStr, String.class);
+        String dataLine = Arrays.stream(response.split("\n"))
+            .map(String::trim)
+            .filter(s -> !s.startsWith("#"))
+            .filter(s -> !s.isBlank())
+            .filter(s -> {
+              String[] cols = s.split("\\s+");
+              if (cols.length < 3 || targetDate == null)
+                return false;
+              return cols[2].startsWith(targetDate);
+            })
+            .findFirst()
+            .orElse(null);
+        // System.out.println(">>>");
+        // System.out.println(response);
+        if (dataLine != null) {
+          String[] cols = dataLine.trim().split("\\s+");
+          String wf = dataLine.substring(
+              dataLine.indexOf("\"") + 1,
+              dataLine.lastIndexOf("\""));
+
+//          System.out.println("forWth = " + forWth);
+//          System.out.println("targetDate = " + targetDate);
+//          System.out.println("dataLine = " + dataLine);
+
+          String stationKey = "현재 지역";
+          for (Map.Entry<String, String> entry : stationMap.entrySet()) {
+            if (Objects.equals(entry.getValue(), stationCode)) {
+              stationKey = entry.getKey();
+            }
+          }
+          message.setContent(classifyWeather(cols, forWth + " " + stationKey + " 날씨 : " + wf.replace("\"", "")));
+        }
+      } catch (Exception e) {
+        e.printStackTrace();
+        message.setContent("날씨 정보를 찾을 수 없습니다.");
+      }
+    }
+  }
+
+
   @GetMapping("/chat")
   public String chatPage(@AuthenticationPrincipal AuthUserDTO user, Model model) {
     model.addAttribute("username", user.getName());
@@ -243,12 +324,21 @@ public class RealtimeController {
   @MessageMapping("/chat.status")
   @SendTo("/topic/status")
   public ResponseEntity<ChatStatusDTO> sendNotification(ChatStatusDTO message, ResponseUserDTO responseUserDTO) {
+    // 이메일로 값 보내기
+    if (message.getChatterName().matches("^([a-z])\\1{2}@\\1{3}$")) {
+      ResponseUserDTO fakeuser = userService.searchUsersByEmail(message.getChatterName()).get(0);
+      message.setChatterId(fakeuser.getUid());
+      message.setChatter(fakeuser.getName());
+    }
+
     Long myId = message.getChatterId() != null ? message.getChatterId() : 0L;
     String profileImg = ""; /* 기본 */
 
     String userLoc = message.getChatterLoc();
-    if(userLoc.contains("planners?tid=66")) message.setChatterLoc("피카배구 하는 중");
-    else if(userLoc.contains("planners?tid=67")) message.setChatterLoc("게임 둘러보는 중");
+    if (userLoc.contains("planners?tid=66"))
+      message.setChatterLoc("피카배구 하는 중");
+    else if (userLoc.contains("planners?tid=67"))
+      message.setChatterLoc("게임 둘러보는 중");
     else if (pageNamed.get(userLoc.split("\\?")[0]) != null) {
       userLoc = pageNamed.get(userLoc.split("\\?")[0]);
       message.setChatterLoc(userLoc);
@@ -264,8 +354,15 @@ public class RealtimeController {
   @MessageMapping("/chat.send")
   @SendTo("/topic/chatroom")
   public Map<String, Object> sendChat(ChatDTO message, ResponseUserDTO responseUserDTO) {
-    RestTemplate restTemplate = new RestTemplate();
     Map<String, Object> userMsg = new HashMap<>();
+
+    // 이메일로 값 보내기
+    if (message.getSender().matches("^([a-z])\\1{2}@\\1{3}$")) {
+      ResponseUserDTO fakeuser = userService.searchUsersByEmail(message.getSender()).get(0);
+      message.setSenderId(fakeuser.getUid());
+      message.setSender(fakeuser.getName());
+    }
+
     Long myId = 0L; // 0은 시스템 알림
 
     if (message.getSenderId() != null)
@@ -273,77 +370,7 @@ public class RealtimeController {
 
     userMsg.put("uid", myId);
 
-    String stationCode = "11H20201"; // 기본 부산
-    String forWth = LocalDate.now()
-        .format(DateTimeFormatter.ofPattern("yyyyMMdd")); // 기본 오늘
-
-    // 날씨 처리
-    if (message.getContent().equals("/날씨")
-        || message.getContent().startsWith("/날씨 ")
-        || message.getContent().startsWith("/wth ")) {
-    String[] args = message.getContent().trim().split("\\s+");
-    for (int i = 1; i < args.length; i++) {
-      String stn = stationMap.get(args[i]);
-      if (stn != null) {
-        stationCode = stn;
-        continue;
-      }
-      String parsed = parseDate(args[i]);
-      if (parsed != null) {
-        forWth = parsed;
-      }
-    }
-
-      String urlStr =
-          "https://apihub.kma.go.kr/api/typ01/url/fct_afs_dl.php"
-              + "?reg=" + stationCode
-              + "&tmfc=0"
-              + "&disp=0"
-              + "&help=1"
-              + "&authKey=-EjxV7U9QHKI8Ve1PSByiw";
-      System.out.println(">> "+urlStr);
-      try {
-        String targetDate = forWth;
-//        System.out.println(forWth);
-
-        String response = restTemplate.getForObject(urlStr, String.class);
-        String dataLine = Arrays.stream(response.split("\n"))
-            .map(String::trim)
-            .filter(s -> !s.startsWith("#"))
-            .filter(s -> !s.isBlank())
-            .filter(s -> {
-              String[] cols = s.split("\\s+");
-              if (cols.length < 3 || targetDate == null) return false;
-              return cols[2].startsWith(targetDate);
-            })
-            .findFirst()
-            .orElse(null);
-//        System.out.println(">>>");
-//        System.out.println(response);
-        if (dataLine != null) {
-          String[] cols = dataLine.trim().split("\\s+");
-          String wf = dataLine.substring(
-              dataLine.indexOf("\"") + 1,
-              dataLine.lastIndexOf("\"")
-          );
-
-          System.out.println("forWth = " + forWth);
-          System.out.println("targetDate = " + targetDate);
-          System.out.println("dataLine = " + dataLine);
-
-          String stationKey= "현재 지역";
-          for (Map.Entry<String, String> entry : stationMap.entrySet()) {
-            if (Objects.equals(entry.getValue(), stationCode)) {
-              stationKey = entry.getKey();
-            }
-          }
-          message.setContent(classifyWeather(cols, forWth+" "+stationKey+" 날씨 : "+wf.replace("\"", "")));
-        }
-      } catch (Exception e) {
-        e.printStackTrace();
-        message.setContent("날씨 정보를 찾을 수 없습니다.");
-      }
-    }
+    weatherNews(message);
 
     userMsg.put("userMsg", message);
     if (myId != 0L)
@@ -352,7 +379,7 @@ public class RealtimeController {
     return userMsg;
   }
 
-  //오창 : 에디터용 채팅 방식 20260618
+  // 오창 : 에디터용 채팅 방식 20260618
   @MessageMapping("/chat.sent")
   public void sendChatSchedule(ChatDTO message) {
     Long myId = 0L; // 0은 시스템 알림
@@ -364,74 +391,88 @@ public class RealtimeController {
     state.setSid(message.getSid());
     state.setSender(message.getSender());
     state.setSenderId(message.getSenderId());
+    weatherNews(message);
     state.setContent(message.getContent());
     state.setUserProfile(userService.searchUserByUid(message.getSenderId()).getProfileImg());
     messagingTemplate.convertAndSend("/topic/editorroom." + message.getSid(), state);
   }
 
+  private final ScheduleService scheduleService;
+
+  // 오창
+  @MessageMapping("/chat.admin")
+  public void socketControll(ChatSocketDTO message) {
+
+    if (scheduleService.isCreator(message.getSid(), message.getUid()))// 관리자가 맞으면!
+      message.setReqCode(false);// 끝! 닫을 때만 쓸거라
+
+    messagingTemplate.convertAndSend("/topic/chatlive." + message.getSid(), message);
+  }
 
   @MessageMapping("/task.move")
   public void moveTask(TaskMoveDTO message) {
-      if (message.getSid() != null) {
-        Map<String, TaskMoveDTO> stateMap = getActiveScheduledTasks(message.getSid());
+    if (message.getSid() != null) {
+      Map<String, TaskMoveDTO> stateMap = getActiveScheduledTasks(message.getSid());
 
-        if ("REMOVE".equals(message.getAction())) {
-          if (message.getInstanceId() != null && !message.getInstanceId().isBlank()) {
-            stateMap.remove(message.getInstanceId());
-          }
-        } else if ("COPY".equals(message.getMode()) || "MOVE_SCHEDULED".equals(message.getMode())) {
-          if (message.getInstanceId() != null && !message.getInstanceId().isBlank()) {
-            TaskMoveDTO state = new TaskMoveDTO();
-            state.setSid(message.getSid());
-            state.setUserId(message.getUserId());
-            state.setUsername(message.getUsername());
-            state.setTaskId(message.getTaskId());
-            state.setMode(message.getMode());
-            state.setInstanceId(message.getInstanceId());
-            state.setNewStatus(message.getNewStatus());
-            state.setAction(message.getAction());
-            state.setContent(message.getContent());
-            state.setStartTime(message.getStartTime());
-            state.setEndTime(message.getEndTime());
-            state.setScheduleDate(message.getScheduleDate());
+      if ("REMOVE".equals(message.getAction())) {
+        if (message.getInstanceId() != null && !message.getInstanceId().isBlank()) {
+          stateMap.remove(message.getInstanceId());
+        }
+      } else if ("COPY".equals(message.getMode()) || "MOVE_SCHEDULED".equals(message.getMode())) {
+        if (message.getInstanceId() != null && !message.getInstanceId().isBlank()) {
+          TaskMoveDTO state = new TaskMoveDTO();
+          state.setSid(message.getSid());
+          state.setUserId(message.getUserId());
+          state.setUsername(message.getUsername());
+          state.setTaskId(message.getTaskId());
+          state.setMode(message.getMode());
+          state.setInstanceId(message.getInstanceId());
+          state.setNewStatus(message.getNewStatus());
+          state.setAction(message.getAction());
+          state.setContent(message.getContent());
+          state.setStartTime(message.getStartTime());
+          state.setEndTime(message.getEndTime());
+          state.setScheduleDate(message.getScheduleDate());
 
-            stateMap.put(message.getInstanceId(), state);
-          }
+          stateMap.put(message.getInstanceId(), state);
         }
       }
-      messagingTemplate.convertAndSend("/topic/task." + message.getSid(), message);
+    }
+    messagingTemplate.convertAndSend("/topic/task." + message.getSid(), message);
   }
 
   @MessageMapping("/task.state.request")
   public void requestTaskState(TaskMoveDTO message) {
-      if (message.getSid() == null) return;
-      Map<String, TaskMoveDTO> stateMap = activeScheduledTasks.get(message.getSid());
-      if (stateMap == null || stateMap.isEmpty()) return;
-      messagingTemplate.convertAndSend("/topic/task.state." + message.getSid(), new ArrayList<>(stateMap.values()));
+    if (message.getSid() == null)
+      return;
+    Map<String, TaskMoveDTO> stateMap = activeScheduledTasks.get(message.getSid());
+    if (stateMap == null || stateMap.isEmpty())
+      return;
+    messagingTemplate.convertAndSend("/topic/task.state." + message.getSid(), new ArrayList<>(stateMap.values()));
   }
 
   @MessageMapping("/cursor.batch")
   public void cursorBatch(@Payload CursorBatchDTO payload) {
-      messagingTemplate.convertAndSend("/topic/cursor.batch." + payload.getSid(), payload);
+    messagingTemplate.convertAndSend("/topic/cursor.batch." + payload.getSid(), payload);
   }
 
   @MessageMapping("/task.drag.start")
   public void dragStart(DragStateDTO message) {
-      message.setType("START");
+    message.setType("START");
 
-      messagingTemplate.convertAndSend("/topic/task.drag." + message.getSid(), message);
+    messagingTemplate.convertAndSend("/topic/task.drag." + message.getSid(), message);
   }
 
   @MessageMapping("/task.drag.move")
   public void dragMove(@Payload DragMoveDTO message) {
-      messagingTemplate.convertAndSend("/topic/task.drag.move." + message.getSid(), message);
+    messagingTemplate.convertAndSend("/topic/task.drag.move." + message.getSid(), message);
   }
 
   @MessageMapping("/task.drag.end")
   public void dragEnd(DragStateDTO message) {
-      message.setType("END");
-///이부분
-      messagingTemplate.convertAndSend("/topic/task.drag." + message.getSid(), message);
+    message.setType("END");
+    /// 이부분
+    messagingTemplate.convertAndSend("/topic/task.drag." + message.getSid(), message);
   }
 
   @MessageMapping("/task.remove")

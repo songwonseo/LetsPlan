@@ -3,17 +3,20 @@ package com.example.project;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableJpaAuditing
+@EnableScheduling
 public class ProjectApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProjectApplication.class, args);
-		System.out.println("제 이름은 권오창, 투잡이죠.");
-		System.out.println("제 이름은 신창엽, 탕점이죠.");
-		System.out.println("제 이름은 신창섭, 정상화의 신이죠.");
-		System.out.println("제 이름은 이관언, 팀장이죠.");
-		System.out.println("제 이름은 송원서, 탄창이죠.");
+		System.out.println("네 명이 오리라.");
+		System.out.println("넷의 피로 길을 열리니.");
+		System.out.println("네가 바란 자의 피다.");
+		System.out.println("구원자여...어머니여...");
+		System.out.println("성역으로 돌아오소서.");
+		System.out.println("플래너즈...");
 	}
 }

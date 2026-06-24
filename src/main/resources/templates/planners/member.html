@@ -266,15 +266,6 @@
           </article>
         </div>
       </main>
-
-      <div class="mobile-action-bar">
-        <button type="button" class="mobile-share-btn" onclick="sharePlanner()">
-          <span class="material-symbols-outlined" aria-hidden="true"
-            >ios_share</span
-          >
-          공유하기
-        </button>
-      </div>
     </th:block>
     <script th:inline="javascript">
       window.addEventListener("load", () => {
@@ -493,7 +484,7 @@
         container.innerHTML = "";
         if (!list || list.length === 0) {
           container.innerHTML =
-            '<p class="empty-message" style="margin: 32px">현재 가입한 회원이 없습니다.</p>';
+            '<p class="empty-message" style="margin: 32px; grid-column: 1 / -1; color: var(--sub);">현재 가입한 회원이 없습니다.</p>';
           return;
         }
 
