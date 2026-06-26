@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.example.project.dto.ActivityBlockDTO;
 import com.example.project.entity.ActivityBlock;
 import com.example.project.entity.Planners;
+import com.example.project.entity.BlockStatus;
 import com.example.project.repository.ActivityBlockRepository;
 import com.example.project.repository.PlannersRepository;
 
@@ -35,6 +36,7 @@ public class ActivityBlockServiceImpl implements ActivityBlockService {
       ActivityBlock activityBlock = ActivityBlock.builder()
           .name(name)
           .planners(planners.get())
+          .status(BlockStatus.CREATED)
           .build();
       activityBlockRepository.save(activityBlock);
       return 1L;
@@ -47,7 +49,7 @@ public class ActivityBlockServiceImpl implements ActivityBlockService {
     Optional<ActivityBlock> activityBlock = activityBlockRepository.findById(bid);
 
     if (activityBlock.isPresent()) {
-      activityBlockRepository.delete(activityBlock.get());
+      activityBlockRepository.removeBlock(bid);
       return 1L;
     }
     return 0L;

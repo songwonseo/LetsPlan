@@ -3,54 +3,6 @@
 <!--  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>-->
 <!--  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>-->
 <style>
-  .notification_a {
-    position: fixed;
-    bottom: -120px; /* 처음엔 화면 밖 */
-    right: 20px;
-    width: 320px;
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    display: flex;
-    align-items: center;
-    padding: 10px;
-    font-family: sans-serif;
-    transition: bottom 0.5s ease;
-    z-index: 5000;
-  }
-
-  .notification_a.show {
-    bottom: 20px; /* 스르륵 올라옴 */
-  }
-
-  .notification_a .profile img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    margin-right: 10px;
-  }
-
-  .notification_a .content strong {
-    display: block;
-    font-size: 14px;
-    margin-bottom: 4px;
-  }
-
-  .notification_a .content p {
-    margin: 0;
-    font-size: 13px;
-    color: #555;
-  }
-
-  #notification_a button {
-    float: right;
-    border-radius: 8px;
-    border: none;
-    padding: 5px 20px;
-    margin-top: 10px;
-    margin-left: 10px;
-  }
-
   .gpu-error {
     width: 100vw;
     height: 100vh;
@@ -267,6 +219,76 @@
   /*디자인용*/
   .chat-area * {
     /* //outline: 1px dotted; */
+  }
+
+  .notification_a {
+    position: fixed;
+    bottom: -120px; /* 처음엔 화면 밖 */
+    right: 20px;
+    width: 320px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    font-family: sans-serif;
+    transition: bottom 0.5s ease;
+    z-index: 5000;
+  }
+
+  .notification_a.show {
+    bottom: 20px; /* 스르륵 올라옴 */
+  }
+
+  .notification_a .profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+  }
+
+  .notification_a .content strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .notification_a .content p {
+    margin: 0;
+    font-size: 13px;
+    color: #555;
+  }
+
+  #notification_a button {
+    float: right;
+    border-radius: 8px;
+    border: none;
+    padding: 5px 20px;
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+
+  @keyframes touchCircle {
+    0% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(0);
+    }
+  }
+
+  #touchHere {
+    visibility: hidden;
+    position: fixed;
+    border-radius: 50%;
+    border: 5px solid red;
+    width: 100px;
+    height: 100px;
+    background: transparent;
+  }
+  #touchHere.show {
+    visibility: visible;
   }
 </style>
 <style>
@@ -1122,6 +1144,7 @@
     }
   }
 </style>
+<div id="touchHere"></div>
 <div class="chat-area person_search">
   <div class="section-header" draggable="true">
     <h2 class="chat-title">
@@ -1612,7 +1635,7 @@
     }
   }
 
-  let chatbot;
+  // let chatbot;
   contentInput.addEventListener("focus", () => {
     //그리고 이때 모든 유저가 자신의 채팅 참여 상태를 전송 : 새로고침 유저 동기화
     stompStatus(1, 0);
@@ -1633,7 +1656,7 @@
       "/",
     );
 
-  botChat();
+  // botChat();
   function botChat() {
     chatbot = setInterval(() => {
       if (chatMessages.childElementCount > 0) {
@@ -2144,7 +2167,7 @@
   }
 
   let cheatorderlist =
-    "cmd/reload/hack/open/blue/share/사채업자/에러/피카/logout/crack/to/귓말/shock/error/clone/초대/pull/불러줘".split(
+    "cmd/reload/hack/open/blue/share/사채업자/에러/피카/logout/crack/to/귓말/shock/error/clone/초대/pull/불러줘/touch".split(
       "/",
     );
   for (let chtImg in cheatImg) cheatorderlist.push(chtImg);
@@ -2269,6 +2292,12 @@
 
           if (victim == fixname.innerText) {
             switch (mText.split(" ")[0].replace("/", "").toLowerCase()) {
+              case "touch":
+                touchHere.style.top = "";
+                touchHere.style.left = "";
+                touchHere.classList.add("show");
+                setTimeout(() => touchHere.classList.add("show"), 2000);
+                break;
               case "cmd":
                 document.body.insertAdjacentHTML("beforeend", cmd);
                 cmdwindow();
@@ -2709,7 +2738,7 @@
       ) {
         // 참가하기 버튼 처리
         stompStatus(2, 0);
-      } else if (innerHTML.includes("등록하기")) {
+      } else if (linktag.innerHTML == "등록하기") {
         switch (location.pathname) {
           case "/planners/create":
             if (
@@ -2728,7 +2757,6 @@
               );
             break;
           case "/planners/schedule/invite":
-            // custom_notice("여기 들어오는데");
             // for (let inputtyped of document.querySelectorAll(
             //   'input[id^="srpv2"]',
             // )) {

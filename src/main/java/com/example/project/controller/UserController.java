@@ -1,33 +1,28 @@
 package com.example.project.controller;
 
-import com.example.project.dto.RegisterUserDTO;
-import com.example.project.dto.ResponsePlannersDTO;
-import com.example.project.dto.ResponseUserDTO;
-import com.example.project.security.dto.AuthUserDTO;
-import com.example.project.service.UserService;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
-import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
+import com.example.project.dto.RegisterUserDTO;
+import com.example.project.dto.ResponseUserDTO;
+import com.example.project.security.dto.AuthUserDTO;
+import com.example.project.service.NotificationService;
+import com.example.project.service.UserService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 @Controller
 @Log4j2
@@ -39,6 +34,7 @@ public class UserController {
   private String uploadPath;
 
   private final UserService userService;
+  private final NotificationService notificationService;
 
   // 로그인 페이지
   @GetMapping("/login")
@@ -77,7 +73,9 @@ public class UserController {
   @GetMapping("/mypage")
   public String myPage(@AuthenticationPrincipal AuthUserDTO user, Model model) {
     if (user != null) {
+      Long uid = user != null ? user.getUid() : null;
       model.addAttribute("user", user);
+      model.addAttribute("notificationsCount", notificationService.getNotificationsCount(uid));
     }
 
     return "user/mypage";
@@ -99,8 +97,7 @@ public class UserController {
                        MultipartFile profileFile, @AuthenticationPrincipal AuthUserDTO user,
                        RedirectAttributes redirectAttributes) {
     try {
-      ResponseUserDTO updatedUser =
-              userService.modifyUser(registerUserDTO, profileFile, uploadPath);
+      ResponseUserDTO updatedUser = userService.modifyUser(registerUserDTO, profileFile, uploadPath);
 
       if (user != null) {
         user.setName(updatedUser.getName());

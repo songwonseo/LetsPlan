@@ -400,14 +400,23 @@
     }
 
     #activity-list-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+
       display: flex;
       justify-content: space-between;
       align-items: center;
-      width: 100%;
+
+      background: #f8f9fc;
+      border-bottom: 1px solid #e5e7eb;
+
+      margin: -12px -12px 12px;
+      padding: 12px;
     }
 
     #activity-list-header h3 {
-      margin: 0;
+      margin: 0px 0px 0px 20px;
       font-weight: bold;
     }
 
@@ -440,6 +449,7 @@
       background-color: #f0f0f0;
       color: black;
     }
+
     #blockPlusBtn2 {
       display: flex;
       border: none;
@@ -460,39 +470,95 @@
     }
 
     .modal {
-       display: none; 
-       position: fixed; 
-       z-index: 1000; 
-       left: 0; top: 0; width: 100%; height: 100%; 
-       background-color: rgba(0,0,0,0.4); 
-      }
-    .modal-content { 
-       background-color: #fefefe;
-       margin: 15% auto; 
-       padding: 20px; 
-       border: 1px solid #888; 
-       width: 300px; 
-      }
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 300px;
+    }
+
     .close {
-       float: right; cursor: pointer; 
-      }
-  
+      float: right;
+      cursor: pointer;
+    }
+
 
     #activityInput {
-      width: 70%; 
-      padding: 10px; 
-      border-radius: 8px; 
+      width: 70%;
+      padding: 10px;
+      border-radius: 8px;
       border: 1px solid #ccc;
     }
 
     #submitBtn {
-      padding:8px; 
-      margin-top:10px; 
-      border-radius:8px; 
-      border:none; 
-      background:#2563eb; 
-      color:#fff; 
-      cursor:pointer;
+      padding: 8px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .activity-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #activityTrashBtn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 22px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+    }
+
+    #activityTrashBtn.drag-over {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .beFrozen,
+    .beMelt {
+      float: right;
+      padding-inline: 10px;
+      border-radius: 10px;
+    }
+
+    .beFrozen {
+      color: gainsboro;
+      background: royalblue;
+    }
+
+    .beFrozen:hover,
+    .beMelt:hover {
+      filter: contrast(1.5);
+    }
+
+    .beFrozen:before {
+      content: "❄️얼리기"
+    }
+
+    .beMelt {
+      background: orangered;
+    }
+
+    .beMelt:before {
+      content: "☀️풀기"
     }
   </style>
 </head>
@@ -519,13 +585,16 @@
             <div class="board-columns">
               <div class="left-container"
                 style="flex: 1; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 120px);">
-                <div class="column activity-block-list" data-zone="activity"
-                  style="flex: 2; overflow-y: auto; min-height: 0; margin-bottom: 0;">
-                  <h3>활동 블럭 목록</h3>                  
-                  
+                <div class="activity-block-list" data-zone="activity"
+                  style="flex: 2; overflow-y: auto; overflow-x: hidden; min-height: 0; margin-bottom: 0; background-color: #f8f9fc;">
                 </div>
+
+
                 <div class="chat-area" style="flex: 3.5; overflow-y: hidden; min-height: 0;">
-                  <h3 style="margin: 0 0 12px; font-size: 16px;">채팅</h3>
+                  <h3 style="margin: 0 0 12px; font-size: 16px;"><span>채팅</span><span id="frozenBtn" th:if="${isCreator}"
+                      class="beFrozen"
+                      onclick="this.classList.contains('beFrozen')? this.classList='beMelt':this.classList='beFrozen';sendOnly(this.classList[0])"></span>
+                  </h3>
                   <div class="chat-messages" id="chatMessages" style="flex: 1; overflow-y: auto;"></div>
                   <div class="chat-input">
                     <input type="text" id="content" placeholder="메시지 입력..."
@@ -655,6 +724,8 @@
   </div>
 
   <script th:inline="javascript">
+    const contentInput = document.getElementById("content");
+
     let pendingTask = null;
     let timelineStartHour = 9;
     let dateList = [];
@@ -669,6 +740,9 @@
     const isMember = /*[[${isMember}]]*/'isMember';
     const sid = /*[[${sid}]]*/ 'sid';
     const tid = /*[[${tid}]]*/'tid';
+
+    const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
 
     window.addEventListener("load", () => {
       if (isMember === false) {
@@ -696,13 +770,13 @@
     }
 
 
-    let MY_USER_ID = Number(
+    const MY_USER_ID = Number(
         /*[[${#authentication.principal == 'anonymousUser'
         ? 0
         : #authentication.principal.uid}]]*/ 0,
     );
 
-    let MY_NAME =
+    const MY_NAME =
         /*[[${#authentication.principal == 'anonymousUser'
         ? 'guest'
         : #authentication.principal.name}]]*/ "guest";
@@ -735,6 +809,21 @@
     }
 
     function handleTaskMoveEvent(data) {
+      if (data.action === "ACTIVITY_REFRESH") {
+        loadActivityList();
+        return;
+      }
+
+      if (data.action === "ACTIVITY_REMOVE") {
+        loadActivityList();
+
+        document
+          .querySelectorAll(`.placed-block[data-task-id="${data.taskId}"]`)
+          .forEach((block) => block.remove());
+
+        return;
+      }
+
       if (data.action === "REMOVE") {
         if (!data.instanceId) return;
         const target = document.getElementById("block-" + data.instanceId);
@@ -862,7 +951,14 @@
       timeTableCol.addEventListener("drop", (e) => {
         e.preventDefault();
         if (!draggedTask) return;
-        openTimeModal(draggedTask.textContent.trim(), draggedTask.dataset.id);
+
+        const droppedStartTime = getDroppedStartTime(e);
+
+        openTimeModal(
+          draggedTask.textContent.trim(),
+          draggedTask.dataset.id,
+          droppedStartTime
+        );
       });
     }
 
@@ -872,6 +968,45 @@
       const h = parseInt(parts[0], 10);
       const m = parseInt(parts[1], 10);
       return (h * 60) + m;
+    }
+
+    // 픽셀단위를 시간으로 변환
+    function pixelsToTime(px) {
+      let minutes = Math.round(px / 60) * 60;
+
+      minutes = Math.max(0, Math.min(minutes, 23 * 60 + 50));
+
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    // 드롭 위치를 시간으로 변환
+    function getDroppedStartTime(e) {
+      const board = document.getElementById("timeBoard");
+      if (!board) return null;
+
+      const rect = board.getBoundingClientRect();
+      const y = e.clientY - rect.top - 30; // e.offsetY 보다 이게 안전
+      console.log(y);
+      if (y < 0 || y > board.offsetHeight) {
+        return pixelsToTime(10);
+      }
+
+      return pixelsToTime(y);
+    }
+
+    // 1시간 뒤 종료시간을 만드는 함수
+    function addMinutesToTime(timeStr, minutesToAdd) {
+      let totalMinutes = timeToPixels(timeStr) + minutesToAdd;
+
+      totalMinutes = totalMinutes % (24 * 60);
+
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
     }
 
     function get24HourFromSelects(amPmId, hourId, minId) {
@@ -899,10 +1034,20 @@
       document.getElementById(minId).value = m;
     }
 
-    function openTimeModal(taskName, taskId) {
+    function openTimeModal(taskName, taskId, droppedStartTime = null) {
       pendingTask = { name: taskName, id: taskId };
       document.getElementById("modalTaskName").textContent = taskName + " 시간 설정";
       document.getElementById("timeErrorMsg").style.display = "none";
+
+      if (droppedStartTime) {
+        const droppedEndTime = addMinutesToTime(droppedStartTime, 60);
+
+        setSelectsFrom24Hour(droppedStartTime, "startAmPm", "startHour", "startMinute");
+        setSelectsFrom24Hour(droppedEndTime, "endAmPm", "endHour", "endMinute");
+
+        document.getElementById("timeModal").style.display = "flex";
+        return;
+      }
 
       let latestEnd = "00:00";
       const currentDate = dateList[currentDateIndex];
@@ -1037,6 +1182,10 @@
       refreshBlocksVisibility();
     }
 
+    function logout(){
+      return /*[[${isCreator}]]*/ false;      
+    }
+
     function connect() {
       const socket = new SockJS(`/ws?sid=${sid}`);
       stompClient = Stomp.over(socket);
@@ -1045,20 +1194,40 @@
       stompClient.connect({}, function () {
         connected = true;
 
+        sendOnly("하잇~! 등장이요");
+
         stompClient.subscribe("/topic/chatlive." + sid, function (message) {
           const data = JSON.parse(message.body);
-          if (data.reqCode === false || data.reqCode === "false") { 
-            alert('리더가 일정 편집을 종료했습니다.'); 
-            location.href = location.origin + '/planners/schedule?tid=' + tid; 
+          if (data.reqCode === false || data.reqCode === "false") {
+            alert('리더가 일정 편집을 종료했습니다.');
+            location.href = location.origin + '/planners/schedule?tid=' + tid;
           }
         });
 
         stompClient.subscribe("/topic/editorroom." + sid, function (message) {
-          if(JSON.parse(message.body).content === 'dkfjalkjfjlkjlkejlwjlkfjdfldjfl') {
-            if(confirm('방장이 일정 편집을 종료했습니다.\n일정 상세보기 페이지로 이동하시겠습니까?')) location.href=location.href.replace('editor','detail');
-            else location.href=location.href.replace('/editor','').split('&sid=')[0];
-            return;}
-          showMessage(JSON.parse(message.body));
+          const msgbody = JSON.parse(message.body);
+          if (msgbody.content === 'dkfjalkjfjlkjlkejlwjlkfjdfldjfl') {
+            if (confirm('방장이 일정 편집을 종료했습니다.\n일정 상세보기 페이지로 이동하시겠습니까?')) location.href = location.href.replace('editor', 'detail');
+            else location.href = location.href.replace('/editor', '').split('&sid=')[0];
+            return;
+          } else if (msgbody.content == 'beFrozen') {
+            if (msgbody.senderId != MY_USER_ID) {
+              contentInput.disabled = false;
+              contentInput.value = ''; contentInput.focus();
+            } else contentInput.placeholder = '';
+            return;
+          } else if (msgbody.content == 'beMelt') {
+            if (msgbody.senderId != MY_USER_ID) {
+              contentInput.disabled = true;
+              contentInput.value = '방장이 채팅을 얼렸습니다';
+            } else contentInput.placeholder = '채팅방을 얼렸습니다';
+            return;
+          }else if(msgbody.content=='하잇~! 등장이요') {
+            if(logout())
+            sendOnly(frozenBtn.classList[0]);
+            return;
+          }
+          showMessage(msgbody);
         });
 
         stompClient.subscribe("/topic/task." + sid, function (message) {
@@ -1228,11 +1397,18 @@
         .then((res) => res.json())
         .then((data) => {
           const activityList = document.querySelector(".activity-block-list");
-          let str = '<div id="activity-list-header"><h3>활동 블럭 목록</h3><button id="blockPlusBtn" onclick="openModal()">+</button></div>';
+          let str = `
+          <div id="activity-list-header">
+            <h3>활동 블럭 목록</h3>
+            <div class="activity-actions">
+              <button id="blockPlusBtn" onclick="openModal()">+</button>
+              <button id="activityTrashBtn" type="button" title="삭제">🗑</button>
+            </div>
+          </div>`;
 
           if (data.length === 0) {
             str =
-              '<button id="blockPlusBtn2">+</button><div id="activity-list-header2"><p>생성된 일정 블럭이 없습니다.</p></div>';
+              '<button id="blockPlusBtn2" onclick="openModal()">+</button><div id="activity-list-header2"><p>생성된 일정 블럭이 없습니다.</p></div>';
           } else {
             for (const activity of data) {
               str += `<div
@@ -1247,66 +1423,171 @@
           }
 
           activityList.innerHTML = str;
-
+          initActivityTrashDropZone();
           document.querySelectorAll(".task").forEach(attachTaskListeners);
         });
     }
 
-  
+
     // 일정 블록 추가하는 함수
     document.addEventListener("DOMContentLoaded", () => {
-    
-    const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
-    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
-    const modal = document.getElementById("activityModal");
-    const activityInput = document.getElementById("activityInput");
-    const submitBtn = document.getElementById("submitBtn");
-    const closeBtn = document.querySelector(".close");
+      const modal = document.getElementById("activityModal");
+      const activityInput = document.getElementById("activityInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const closeBtn = document.querySelector(".close");
 
-    window.openModal = function() {
-      modal.style.display = "block";
-    };
+      window.openModal = function () {
+        modal.style.display = "block";
+        activityInput.focus();
+      };
 
-    function closeModal() {
+      function closeModal() {
         modal.style.display = "none";
         activityInput.value = '';
+      }
+
+      if (closeBtn) closeBtn.onclick = closeModal;
+      window.onclick = (event) => { if (event.target == modal) closeModal(); };
+
+      function submitActivity() {
+        const activity = activityInput.value.trim();
+        const tid = /*[[${plannersDTO.tid}]]*/ "tid";
+
+        if (!activity) {
+          alert("활동 내용을 입력해주세요.");
+          return;
+        }
+
+        fetch(`/planners/activity?tid=${tid}&name=${encodeURIComponent(activity)}`, { method: "POST", headers: { [csrfHeader]: csrfToken } })
+          .then(res => {
+            if (res.status === 200) {
+              alert('일정 블럭이 추가되었습니다.');
+              closeModal();
+              loadActivityList();
+              notifyActivityListChanged("ACTIVITY_REFRESH")
+            } else {
+              alert("예기치 못한 오류 발생");
+            }
+          });
+
+      };
+
+      submitBtn.onclick = submitActivity;
+
+      activityInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          submitActivity();
+        }
+      })
+
+
+
+
+    });
+
+    // 일정블록을 휴지통으로 옮길시 삭제 함수 호출하는 함수
+    function initActivityTrashDropZone() {
+      const trash = document.getElementById("activityTrashBtn");
+      if (!trash) return;
+
+      trash.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        trash.classList.add("drag-over");
+      });
+
+      trash.addEventListener("dragleave", () => {
+        trash.classList.remove("drag-over");
+      });
+
+      trash.addEventListener("drop", (e) => {
+        e.preventDefault();
+        trash.classList.remove("drag-over");
+
+        if (!draggedTask) return;
+        if (draggedTask.dataset.zone !== "activity") return;
+
+        const bid = draggedTask.dataset.id;
+        const name = draggedTask.textContent.trim();
+
+        if (!confirm(`${name} 블럭을 삭제하시겠습니까?`)) return;
+
+        deleteActivityBlock(bid);
+      });
     }
 
-    if (closeBtn) closeBtn.onclick = closeModal;
-    window.onclick = (event) => { if (event.target == modal) closeModal(); };
-
-    if(submitBtn){
-      submitBtn.onclick = function() {
-      const activity = activityInput.value.trim();
-      const tid = /*[[${plannersDTO.tid}]]*/ "tid";
-      if (!activity) {
-            alert("활동 내용을 입력해주세요.");
-            return;
-          }
-
-           
-      fetch(`/planners/activity?tid=${tid}&name=${encodeURIComponent(activity)}`, {method: "POST", headers: { [csrfHeader]: csrfToken }})
-      .then(res => {
-        if(res.status === 200) { 
-        alert('일정 블럭이 추가되었습니다.');
-        closeModal();
-        loadActivityList();
+    // 일정블록 삭제함수
+    function deleteActivityBlock(bid) {
+      fetch(`/planners/activity?bid=${bid}`, {
+        method: "DELETE",
+        headers: { [csrfHeader]: csrfToken }
+      }).then((res) => {
+        if (res.status === 200) {
+          removePlacedBlocksAndNotify(bid);
+          loadActivityList();
+          notifyActivityListChanged("ACTIVITY_REMOVE", bid);
+          alert("활동 블럭이 삭제되었습니다.");
         } else {
-        alert("예기치 못한 오류 발생");
+          alert("삭제 중 오류가 발생했습니다.");
         }
       });
-          
-    };
     }
-    });
-    
 
-    
-    
+    // 일정블록 삭제시 시간표의 블록도 삭제
+    function removePlacedBlocksAndNotify(taskId) {
+      document
+        .querySelectorAll(`.placed-block[data-task-id="${taskId}"]`)
+        .forEach((block) => {
+          const instanceId = block.dataset.instanceId;
+
+          if (stompClient && connected) {
+            stompClient.send("/app/task.remove", {}, JSON.stringify({
+              sid: sid,
+              instanceId: instanceId,
+              userId: MY_USER_ID,
+              username: MY_NAME,
+              taskId: taskId,
+              action: "REMOVE",
+              mode: "REMOVE"
+            }));
+          }
+
+          block.remove();
+        });
+    }
+
+    // 일정 블록 추가/삭제 실시간 반영
+    function notifyActivityListChanged(action, bid) {
+      if (!stompClient || !connected) return;
+
+      stompClient.send("/app/task.move", {}, JSON.stringify({
+        sid: sid,
+        userId: MY_USER_ID,
+        username: MY_NAME,
+        taskId: bid || null,
+        action: action,
+        mode: "ACTIVITY"
+      }));
+    }
+
+    function sendOnly(order) {
+      if (contentInput.disabled) {
+        return;
+      }
+      stompClient.send(
+        "/app/chat.sent",
+        {},
+        JSON.stringify({
+          sid: sid,
+          sender: MY_NAME,
+          content: order,
+          senderId: MY_USER_ID,
+        }),
+      );
+    }
+
     function sendMessage() {
-      const contentInput = document.getElementById("content");
       if (!contentInput) return;
-
+      if (contentInput.disabled) return;
       let content = contentInput.value.trim();
 
       if (!content || !stompClient || !connected) return;
@@ -1315,7 +1596,7 @@
         content = "제가 HTML코드를 보낼려고 했어요... 죄송해요...";
       }
 
-      if (!content.startsWith("/날씨")&&content.startsWith("/")) {
+      if (!content.startsWith("/날씨") && content.startsWith("/")) {
         //명령어만 외부까지 분리
         stompClient.send(
           "/app/chat.send",
@@ -1400,13 +1681,13 @@
       }
 
       const message = document.createElement("span");
-        switch (true) {
-          case chat.content.startsWith("/전술핵"):
-            document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://lh6.googleusercontent.com/proxy/rKz65NwzMobA0gD82nY0SvPaAkARlOcMfpUW1oFBuFMERMJlBfbhopJE4bCY9LpnyCPQMcqqzfwxWfZRpxjb5V4H_tjZkjJPtHM7q1_sgDkXfcpYwNW-LJkHZ_Egt6goDHHjcWRVhi7qdP4hkXfew0c3tRcJERo')">`;
-            break;
-          default:
-            message.innerHTML = chat.content;
-        }
+      switch (true) {
+        case chat.content=="전술핵":
+          document.body.innerHTML += `<div style="position:fixed;top:0;left:0;z-index:2500;width:100vw;height:100vh;background:center/contain no-repeat url('https://lh6.googleusercontent.com/proxy/rKz65NwzMobA0gD82nY0SvPaAkARlOcMfpUW1oFBuFMERMJlBfbhopJE4bCY9LpnyCPQMcqqzfwxWfZRpxjb5V4H_tjZkjJPtHM7q1_sgDkXfcpYwNW-LJkHZ_Egt6goDHHjcWRVhi7qdP4hkXfew0c3tRcJERo')">`;
+          break;
+        default:
+          message.innerHTML = chat.content;
+      }
 
       message.style.background = isMyMsg ? "#e0e7ff" : "#fff";
       message.style.border = "1px solid #e5e7eb";
@@ -1421,6 +1702,7 @@
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
+
 
     function renderRemoteCursor(data) {
       if (data.userId === MY_USER_ID) return;
@@ -1633,13 +1915,7 @@
           .then(res => {
             if (res.status === 200) {
               alert("일정이 등록되었습니다.")
-              
-              document.getElementById("content").value='dkfjalkjfjlkjlkejlwjlkfjdfldjfl';
-              sendMessage();
-
-              // setTimeout(() => {
-              //   location.href = location.origin + '/planners/schedule?tid=' + tid;
-              // }, 300);
+              sendOnly('dkfjalkjfjlkjlkejlwjlkfjdfldjfl');
               return;
             } else if (res.status === 400) {
               alert("일정 블럭을 하나 이상 등록해야 합니다.");
@@ -1653,6 +1929,7 @@
   <script th:src="@{/js/header.js}"></script>
   <script th:src="@{/js/plannersTap.js}"></script>
   <div th:replace="~{layout/footer_nonechat}"></div>
+  <div th:replace="~{widjet/chooseOne}"></div>
 </body>
 
 </html>

@@ -1,8 +1,15 @@
 <nav class="detail-tabs" aria-label="플래너즈 상세 메뉴">
-  <button type="button" class="detail" onclick="goPage(0)">세부정보</button>
-  <button type="button" class="member" onclick="goPage(1)">플래너</button>
-  <button type="button" class="schedule" onclick="goPage(2)">일정</button>
-  <button type="button" class="review" onclick="goPage(3)">리뷰</button>
+  <h3 class="planners-name">[[${plannersDTO.name}]]</h3>
+  <button type="button" class="tap-btn detail" onclick="goPage(0)">
+    세부정보
+  </button>
+  <button type="button" class="tap-btn member" onclick="goPage(1)">
+    플래너
+  </button>
+  <button type="button" class="tap-btn schedule" onclick="goPage(2)">
+    일정
+  </button>
+  <button type="button" class="tap-btn review" onclick="goPage(3)">리뷰</button>
   <button
     type="button"
     class="admin"
@@ -70,9 +77,5 @@
       <span class="material-symbols-outlined" aria-hidden="true"></span>
       목록으로
     </button>
-  </div>
-
-  <div th:if="${toastMessage}" class="custom-toast" id="customToast">
-    <span th:text="${toastMessage}"></span>
   </div>
 </nav>

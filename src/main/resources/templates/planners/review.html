@@ -142,7 +142,6 @@
         color: #f59f00;
         font-size: 1.6rem;
         line-height: 1;
-        cursor: pointer;
         padding: 2px;
       }
 
@@ -208,6 +207,99 @@
       .create-schedule-btn:hover {
         background: #2563eb;
       }
+
+      .review-rating {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        margin-top: -20px;
+      }
+
+      .info-section p.rating-num {
+        all: unset;
+        margin-left: 10px;
+        padding-bottom: 15px;
+      }
+
+      .stars {
+        position: relative;
+        display: inline-block;
+        line-height: 1;
+        margin-bottom: 20px;
+      }
+
+      .stars::before {
+        content: "★★★★★";
+        color: #ddd;
+        font-size: 40px;
+      }
+
+      .stars-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .stars-fill::before {
+        content: "★★★★★";
+        color: gold;
+        font-size: 40px;
+      }
+
+      .review-list > li > mark {
+        background: var(--blue);
+        color: #fff;
+        padding-inline: 10px;
+        margin-bottom: 10px;
+        display: inline-block;
+        padding-block: 5px;
+      }
+
+      /* 리뷰 페이지 목록 */
+
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 32px;
+      }
+
+      .pagination a {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: #495057;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pagination a:hover {
+        background: #f1f5f9;
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+
+      .pagination span a {
+        min-width: 36px;
+        padding: 0;
+      }
+
+      .pagination a.active {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
     </style>
     <div th:replace="~{layout/chat_socket}"></div>
   </head>
@@ -221,16 +313,31 @@
             <section class="info-section">
               <div class="title">
                 <h2 class="review-title">플래너 리뷰</h2>
+                <div class="review-rating">
+                  <div class="stars">
+                    <div
+                      class="stars-fill"
+                      th:style="'width:' + (${reviewAverage} * 20.0) + '%'"
+                    ></div>
+                  </div>
+                  <p class="rating-num">
+                    [[${#numbers.formatDecimal(reviewAverage, 1, 1)}]]
+                    ([[${reviewPage.totalElements}]])
+                  </p>
+                </div>
               </div>
               <div
                 class="review-empty"
                 th:if="${#lists.isEmpty(reviewList)}"
                 style="text-align: center; color: #94a3b8; padding: 70px 0"
               >
-                아직 작성된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!
+                아직 작성된 리뷰가 없습니다.
               </div>
               <ul class="review-list" th:unless="${#lists.isEmpty(reviewList)}">
-                <li th:each="review : ${reviewList}">
+                <li
+                  th:each="review : ${reviewList}"
+                  th:title="${review.user.name+'님의 리뷰'}"
+                >
                   <div>
                     <strong th:text="${review.title}">리뷰 제목</strong>
                   </div>
@@ -243,7 +350,9 @@
                     </span>
                   </div>
 
-                  <p th:text="${review.content}">리뷰 내용</p>
+                  <p class="review-content" th:text="${review.content}">
+                    리뷰 내용
+                  </p>
 
                   <div class="review-actions">
                     <div>
@@ -334,12 +443,39 @@
                 </li>
               </ul>
 
-              <div class="detail-footer" th:if="${!hasReview}">
+              <div class="detail-footer" th:if="${!hasReview && isMember}">
                 <a
                   class="create-schedule-btn"
                   th:href="@{/planners/reviewForm(tid=${plannersDTO.tid})}"
                 >
                   <span class="btn-default"> 리뷰 쓰기 </span>
+                </a>
+              </div>
+              <div class="pagination" th:if="${reviewPage.totalPages > 1}">
+                <a
+                  th:if="${reviewPage.hasPrevious()}"
+                  th:href="@{/planners/review(tid=${plannersDTO.tid}, rvPage=${reviewPage.number})}"
+                >
+                  이전
+                </a>
+
+                <span
+                  th:each="i : ${#numbers.sequence(1, reviewPage.totalPages)}"
+                >
+                  <a
+                    th:href="@{/planners/review(tid=${plannersDTO.tid}, rvPage=${i})}"
+                    th:text="${i}"
+                    th:classappend="${i == reviewPage.number + 1} ? 'active' : ''"
+                  >
+                    1
+                  </a>
+                </span>
+
+                <a
+                  th:if="${reviewPage.hasNext()}"
+                  th:href="@{/planners/review(tid=${plannersDTO.tid}, rvPage=${reviewPage.number + 2})}"
+                >
+                  다음
                 </a>
               </div>
             </section>
@@ -350,6 +486,23 @@
     <script th:inline="javascript">
       window.addEventListener("load", () => {
         initPage();
+
+        let myReview = document
+          .querySelector(".review-list")
+          .querySelector(`li[title="${MY_NAME}님의 리뷰"]`);
+        let myReviewHTML;
+        let myReviewTag;
+        if (myReview != null) {
+          myReviewHTML = myReview.innerHTML;
+          myReview.remove();
+          myReview = document.createElement("li");
+          myReviewTag = document.createElement("mark");
+          myReviewTag.innerText = "내가 남긴 리뷰";
+          myReview.title = MY_NAME + "님의 리뷰";
+          myReview.innerHTML = myReviewHTML;
+          document.querySelector(".review-list").prepend(myReview);
+          myReview.prepend(myReviewTag);
+        }
       });
 
       function toggleReviewEdit(rid) {

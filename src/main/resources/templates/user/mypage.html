@@ -111,14 +111,25 @@
           </section>
 
           <section id="activity-section" class="activity-section">
-            <h3>알림</h3>
-
+            <div class="activity-header">
+              <h3>알림</h3>
+              <button
+                type="button"
+                class="clear-notifications-btn"
+                onclick="removeAllNotifications()"
+              >
+                모두 지우기
+              </button>
+            </div>
+            <p class="notification-guide">
+              ※ 최근 7일 이내의 알림만 표시됩니다.
+            </p>
             <div
               class="activity-list"
               th:if="${!#lists.isEmpty(notifications)}"
             >
               <div
-                class="activity-item"
+                class="activity-item notification-item"
                 th:each="notification: ${notifications}"
               >
                 <div
@@ -144,7 +155,11 @@
               </div>
             </div>
 
-            <div class="activity-list" th:if="${#lists.isEmpty(notifications)}">
+            <div
+              id="emptyNotification"
+              class="activity-list"
+              th:style="${#lists.isEmpty(notifications)} ? '' : 'display:none;'"
+            >
               <div class="activity-item activity-empty">
                 <div class="activity-icon activity-icon-empty">🔔</div>
                 <p>알림이 없습니다.</p>
@@ -192,9 +207,12 @@
     <script th:inline="javascript">
       const accountTab = document.querySelector("#accountTab");
       const socialTab = document.querySelector("#socialTab");
-
       const accountSection = document.querySelector("#accountSection");
       const socialSection = document.querySelector("#socialSection");
+      const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+      const csrfHeader = document.querySelector(
+        'meta[name="_csrf_header"]',
+      ).content;
 
       accountTab.addEventListener("click", () => {
         accountSection.style.display = "block";
@@ -214,16 +232,19 @@
 
       function removeNotification(nid, ele) {
         const url = "/notification?nid=";
-        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-        const csrfHeader = document.querySelector(
-          'meta[name="_csrf_header"]',
-        ).content;
         fetch(url + nid, {
           method: "DELETE",
           headers: { [csrfHeader]: csrfToken },
         }).then((res) => {
           if (res.status === 200) {
             ele.parentElement.remove();
+            const remainNotifications =
+              document.querySelectorAll(".notification-item");
+
+            if (remainNotifications.length === 0) {
+              document.getElementById("emptyNotification").style.display =
+                "block";
+            }
           }
         });
       }
@@ -237,6 +258,32 @@
 
         socialTab.classList.add("active");
         accountTab.classList.remove("active");
+      }
+
+      function removeAllNotifications() {
+        const notifications = document.querySelectorAll(".notification-item");
+        const notificationsCount =
+          /*[[${notificationsCount}]]*/ "notificationsCount";
+
+        if (notificationsCount.length === 0) {
+          return;
+        }
+
+        fetch("/notification/all", {
+          method: "DELETE",
+          headers: { [csrfHeader]: csrfToken },
+        }).then((res) => {
+          if (res.ok) {
+            notifications.forEach((item) => item.remove());
+
+            const emptyBox = document.getElementById("emptyNotification");
+            if (emptyBox) {
+              emptyBox.style.display = "block";
+            }
+          } else {
+            alert("예기치 못한 오류 발생");
+          }
+        });
       }
     </script>
     <script th:src="@{/js/header.js}"></script>

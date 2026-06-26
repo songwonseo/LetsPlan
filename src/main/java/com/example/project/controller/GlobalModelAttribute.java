@@ -1,15 +1,17 @@
 package com.example.project.controller;
 
-import com.example.project.entity.Notification;
-import com.example.project.security.dto.AuthUserDTO;
-import com.example.project.service.NotificationService;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import java.util.List;
+import com.example.project.entity.Notification;
+import com.example.project.security.dto.AuthUserDTO;
+import com.example.project.service.NotificationService;
+
+import lombok.RequiredArgsConstructor;
 
 @ControllerAdvice
 @RequiredArgsConstructor

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import com.example.project.common.ApplicationFormDefaults;
 
 import java.util.List;
 import java.util.Map;
@@ -37,8 +38,9 @@ public class ApplicationServiceImpl implements ApplicationService {
   public String getForm(Long tid) {
     Planners planners = plannersRepository.findById(tid).orElseThrow();
     String jsonSchema = planners.getFormSchema();
-    if (jsonSchema == null || jsonSchema.isEmpty()) {
-      return "[]";
+
+    if (ApplicationFormDefaults.isEmptySchema(jsonSchema)) {
+      return ApplicationFormDefaults.DEFAULT_FORM_SCHEMA_JSON;
     }
     return jsonSchema;
   }
@@ -47,9 +49,13 @@ public class ApplicationServiceImpl implements ApplicationService {
   public void saveForm(Long tid, ApplicationDTO.FormSaveRequest request) throws Exception {
     Planners planners = plannersRepository.findById(tid).orElseThrow();
 
-    // DTO 안의 객체를 JSON 문자열로 변환 (ObjectMapper 사용)
+    if(request.getFormSchema() == null || request.getFormSchema().isEmpty()){
+      planners.changeFormSchema(ApplicationFormDefaults.DEFAULT_FORM_SCHEMA_JSON);
+      plannersRepository.save(planners);
+      return;
+    }
+    
     String jsonSchema = objectMapper.writeValueAsString(request.getFormSchema());
-
     planners.changeFormSchema(jsonSchema);
     plannersRepository.save(planners);
   }
@@ -60,6 +66,11 @@ public class ApplicationServiceImpl implements ApplicationService {
     String jsonAnswers = objectMapper.writeValueAsString(request.getAnswers());
 
     Planners planners = plannersRepository.findById(tid).orElseThrow();
+
+    if (planners.getPopulation() == planners.getMaxPopulation()) {
+      return -1L;
+    }
+
     User user = userRepository.findById(uid).orElseThrow();
 
     if (applicationRepository.isSubmitted(tid, uid)) {

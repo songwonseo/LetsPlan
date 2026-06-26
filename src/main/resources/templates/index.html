@@ -13,6 +13,7 @@
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
   </head>
+
   <body>
     <div th:replace="~{layout/header :: header}"></div>
 
@@ -26,6 +27,18 @@
               id="timer"
               style="color: red"
             ></span>
+            <br />섭종을 막기 위해서는 여러분의
+            <a
+              href="#"
+              onclick="handlePayLink()"
+              style="
+                background: #000;
+                color: gold;
+                text-decoration: none;
+                padding-inline: 10px;
+              "
+              >후원</a
+            >이 필요해요🤑👌
           </h1>
 
           <form
@@ -184,7 +197,7 @@
         </div>
       </section>
     </main>
-
+    <div th:replace="~{widjet/kpay}"></div>
     <script th:inline="javascript">
       const isAuthenticated =
         /*[[${#authorization.expression('isAuthenticated()')}]]*/ "isAuthenticated";
@@ -195,7 +208,7 @@
       });
 
       let timerepeat = 0;
-      const targetDate = new Date("2026-06-26T16:40:00").getTime();
+      const targetDate = new Date("2026-07-01T16:40:00").getTime();
       const countdownTimer = setInterval(function () {
         const now = new Date().getTime();
         const difference = targetDate - now;
@@ -228,5 +241,6 @@
 
     <script th:src="@{/js/header.js}"></script>
     <div th:replace="~{layout/footer}"></div>
+    <div th:replace="~{widjet/starter}"></div>
   </body>
 </html>

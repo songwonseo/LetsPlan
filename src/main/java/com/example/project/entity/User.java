@@ -3,7 +3,9 @@ package com.example.project.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -47,6 +49,10 @@ public class User extends BasicEntity {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private UserStatus status;
+
+  @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<Notification> notifications = new ArrayList<>();
 
   public void changePassword(String password) {
     this.password = password;

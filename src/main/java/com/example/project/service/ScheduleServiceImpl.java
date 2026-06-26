@@ -15,8 +15,12 @@ import com.example.project.repository.ScheduleBlockRepository;
 import com.example.project.repository.ScheduleParticipantRepository;
 import com.example.project.repository.ScheduleRepository;
 import com.example.project.repository.UserRepository;
+
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+
+import org.springframework.boot.data.autoconfigure.web.DataWebProperties.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -40,6 +44,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 @Service
 @Log4j2
@@ -80,73 +85,25 @@ public class ScheduleServiceImpl implements ScheduleService {
     return null;
   }
 
-  // @Override
-  // public PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid,
-  // Long uid, PageRequestDTO pageRequestDTO) {
-  // // 동적 검색이 없을 경우
-  // Page<Schedule> result = scheduleRepository.findByPlanners_Tid(
-  // tid,
-  // pageRequestDTO.getPageable(Sort.by("sid").descending())
-  // );
-
-  // // 동적 검색이 있는 경우
-  // // Page<Schedule> page = scheduleRepository.searchPage(
-  // // pageRequestDTO.getKeyword(),
-  // // pageRequestDTO.getPageable(Sort.by("sid").descending())
-  // // );
-
-  // // ScheduleService에 default 정의
-  // Function<Schedule, ResponseScheduleDTO> fn = (schedule) -> {
-  // ResponseScheduleDTO dto = entityToDto(schedule);
-
-  // if (uid != null) {
-  // if (isCreator(schedule.getSid(), uid)) {
-  // dto.setUserStatus(ScheduleRole.CREATOR);
-  // } else if (isJoiner(schedule.getSid(), uid)) {
-  // dto.setUserStatus(ScheduleRole.FOLLOWER);
-  // } else {
-  // dto.setUserStatus(ScheduleRole.NONE);
-  // }
-  // } else {
-  // dto.setUserStatus(ScheduleRole.NONE); // 로그인하지 않은 경우
-  // }
-
-  // return dto;
-  // };
-  // }
-
   @Override
   public PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO,
       String filterStatus) {
-    scheduleRepository.findAll().forEach(m -> {
-      if (m.getEndDate().isBefore(LocalDateTime.now())) {
-        m.setScheduleStatus(ScheduleStatus.ENDED);
-        scheduleRepository.save(m);
-      }
-    });
 
-    // 기본 조회
-    Page<Schedule> result = scheduleRepository.findByPlanners_Tid(
-        tid,
-        pageRequestDTO.getPageable(Sort.by("sid").descending()));
+    Page<Schedule> result;
 
-    // 필터링 로직
-    Page<Schedule> filteredPage;
+    if (filterStatus == null || filterStatus.isBlank()) {
+      result = scheduleRepository.findByPlanners_TidAndScheduleStatusNot(
+          tid,
+          ScheduleStatus.ENDED,
+          pageRequestDTO.getPageable(Sort.by("sid").descending()));
+    } else {
+      result = scheduleRepository.findByPlanners_TidAndScheduleStatus(
+          tid,
+          ScheduleStatus.valueOf(filterStatus),
+          pageRequestDTO.getPageable(Sort.by("sid").descending()));
+    }
 
-    List<Schedule> filtered = result.getContent().stream()
-        .filter(s -> {
-          String status = s.getScheduleStatus().toString();
-          if (filterStatus == null) {
-            return !status.equals("ENDED"); // ENDED 제외
-          } else {
-            return !status.equals("ENDED") && status.equals(filterStatus);
-          }
-        })
-        .toList();
-    filteredPage = new PageImpl<>(filtered, result.getPageable(), filtered.size());
-
-    // 변환 함수 fn 그대로 적용
-    Function<Schedule, ResponseScheduleDTO> fn = (schedule) -> {
+    Function<Schedule, ResponseScheduleDTO> fn = schedule -> {
       ResponseScheduleDTO dto = entityToDto(schedule);
 
       if (uid != null) {
@@ -158,13 +115,46 @@ public class ScheduleServiceImpl implements ScheduleService {
           dto.setUserStatus(ScheduleRole.NONE);
         }
       } else {
-        dto.setUserStatus(ScheduleRole.NONE); // 로그인하지 않은 경우
+        dto.setUserStatus(ScheduleRole.NONE);
       }
 
       return dto;
     };
 
-    return new PageResultDTO<>(filteredPage, fn);
+    return new PageResultDTO<>(result, fn);
+  }
+
+  //관언시 잘 쓰겠습니다22
+  @Override
+  public PageResultDTO<ResponseScheduleDTO, Schedule> getUserScheduleList(Long tid, Long uid, int scPage, String filterStatus) {
+    PageRequest pageable = PageRequest.of(scPage - 1, 10);
+    Page<Schedule> result = null;
+    if (filterStatus == null || filterStatus.isBlank()) {
+      result = scheduleRepository.findByPlanners_TidAndUser_UidWithNoFilter(tid, uid, pageable);
+    } else {
+      ScheduleStatus status = ScheduleStatus.valueOf(filterStatus);
+      result = scheduleRepository.findByPlanners_TidAndUser_UidWithFilter(tid, uid, status, pageable);
+    }
+
+    Function<Schedule, ResponseScheduleDTO> fn = schedule -> {
+      ResponseScheduleDTO dto = entityToDto(schedule);
+
+      if (uid != null) {
+        if (isCreator(schedule.getSid(), uid)) {
+          dto.setUserStatus(ScheduleRole.CREATOR);
+        } else if (isJoiner(schedule.getSid(), uid)) {
+          dto.setUserStatus(ScheduleRole.FOLLOWER);
+        } else {
+          dto.setUserStatus(ScheduleRole.NONE);
+        }
+      } else {
+        dto.setUserStatus(ScheduleRole.NONE);
+      }
+
+      return dto;
+    };
+
+    return new PageResultDTO<>(result, fn);
   }
 
   // 관언시 잘 쓰겠습니다
@@ -302,8 +292,10 @@ public class ScheduleServiceImpl implements ScheduleService {
     Optional<Schedule> schedule = scheduleRepository.findById(sid);
 
     if (schedule.isPresent()) {
-      if (isCreator(sid, uid)) { // 일정 생성자가 맞거나 플래너즈 관리자일시
-        noteSchedule_canceled(sid);
+      if (isCreator(sid, uid)) { // 일정 생성자 혹은 플래너즈 관리자일시
+        if(schedule.get().getScheduleStatus() != ScheduleStatus.PENDING) {
+          noteSchedule_canceled(sid);
+        } 
         scheduleRepository.delete(schedule.get());
         return 1L;
       }
@@ -415,6 +407,12 @@ public class ScheduleServiceImpl implements ScheduleService {
     return scheduleRepository.isClosed(sid);
   }
 
+  @Scheduled(cron = "0 * * * * *") // 1분마다 일정 체크 갱신
+  @Transactional
+  public void updateEndedSchedules() {
+    scheduleRepository.updateEndedSchedules(LocalDateTime.now());
+  }
+
   // 하루 남은 일정에 대한 알림 전송
   @Scheduled(cron = "0 0 0 * * *")
   public void checkDday() {
@@ -427,7 +425,7 @@ public class ScheduleServiceImpl implements ScheduleService {
             .user(participant.getUser())
             .title(schedule.getTitle() + " 일정이 하루 남았습니다!")
             .isRead(false)
-            .url("/planners/schedule/detail?tid=" + schedule.getPlanners().getTid() + "&sid=" + schedule.getSid()) //내 일정 목록은 여기 추가
+            .url("/planners/schedule/detail?tid=" + schedule.getPlanners().getTid() + "&sid=" + schedule.getSid()) // 내 일정 목록은 여기서 추가
             .type(NotificationType.SCHEDULE)
             .build();
         notificationRepository.save(notification);
@@ -436,7 +434,7 @@ public class ScheduleServiceImpl implements ScheduleService {
   }
 
   public void noteSchedule_canceled(Long sid) {
-    
+
     Optional<Schedule> scheduleTmp = scheduleRepository.findById(sid);
     if (scheduleTmp.isPresent()) {
       Schedule schedule = scheduleTmp.get();

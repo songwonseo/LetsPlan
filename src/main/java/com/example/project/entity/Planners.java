@@ -77,6 +77,14 @@ public class Planners extends BasicEntity {
   @Builder.Default
   private List<PlannersApplication> applications = new ArrayList<>();
 
+  @OneToMany(mappedBy = "planners", cascade = CascadeType.REMOVE, orphanRemoval = true)
+  @Builder.Default
+  private List<Guestbook> guestbooks = new ArrayList<>();
+
+  @OneToMany(mappedBy = "planners", cascade = CascadeType.REMOVE, orphanRemoval = true)
+  @Builder.Default
+  private List<PlannersReview> reviews = new ArrayList<>();
+
   // 가입 양식
   @Column(columnDefinition = "TEXT")
   private String formSchema;

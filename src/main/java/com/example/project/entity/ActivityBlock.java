@@ -22,4 +22,9 @@ public class ActivityBlock extends BasicEntity {
   // 활동 이름
   @Column(nullable = false, length = 50)
   private String name;
+
+  //블록 삭제여부
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 50)
+  private BlockStatus status;
 }

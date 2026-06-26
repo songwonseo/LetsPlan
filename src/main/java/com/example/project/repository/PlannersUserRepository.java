@@ -4,6 +4,7 @@ import com.example.project.entity.PlannersUser;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,6 +13,7 @@ import java.util.List;
 
 public interface PlannersUserRepository extends JpaRepository<PlannersUser, Long> {
   // 플래너즈 운영자 조회
+  @EntityGraph(attributePaths = {"user"})
   @Query("select pu from PlannersUser pu where pu.planners.tid = :tid and pu.role = 'ADMIN'")
   PlannersUser getOwner(@Param("tid") Long tid);
   

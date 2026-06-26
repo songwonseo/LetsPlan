@@ -13,7 +13,7 @@
       <div class="menu-panel" id="menuPanel" sec:authorize="!isAuthenticated()">
         <a th:href="@{/user/register}">회원가입</a>
         <a th:href="@{/user/login}">로그인</a>
-        <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
+        <a th:href="@{/planners/list}">플래너즈 검색</a>
       </div>
 
       <div class="menu-panel" id="menuPanel2" sec:authorize="isAuthenticated()">
@@ -22,6 +22,7 @@
           th:text="${#authentication.principal.name + ' 님'}"
         ></p>
         <a th:href="@{/user/mypage}">마이페이지</a>
+        <a th:href="@{/planners/list}">플래너즈 검색</a>
         <form class="menu-form" th:action="@{/logout}" method="post">
           <input
             type="hidden"
@@ -30,7 +31,16 @@
           />
           <button class="menu-link-button" type="submit">로그아웃</button>
         </form>
-        <a th:href="@{/planners/list}">플래너즈 찾아보기</a>
+        <p class="header-border"></p>
+        <p
+          class="menu-user-name"
+          th:text="플래너즈"
+          style="margin-top: 30px"
+        ></p>
+        <a th:href="@{/planners/mylist}">가입한 플래너즈</a>
+        <a th:href="@{/planners/invited/list}">초대 받은 플래너즈</a>
+        <a th:href="@{/planners/created/list}">내가 만든 플래너즈</a>
+        <a th:href="@{/planners/favorite/list}">찜한 플래너즈</a>
       </div>
     </div>
 

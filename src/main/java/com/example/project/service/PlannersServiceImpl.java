@@ -11,6 +11,8 @@ import com.example.project.entity.NotificationType;
 import com.example.project.entity.Planners;
 import com.example.project.entity.PlannersRole;
 import com.example.project.entity.PlannersUser;
+import com.example.project.entity.Schedule;
+import com.example.project.entity.ScheduleParticipant;
 import com.example.project.entity.User;
 import com.example.project.entity.PlannersInvitation;
 import com.example.project.repository.FavoriteRepository;
@@ -18,6 +20,8 @@ import com.example.project.repository.NotificationRepository;
 import com.example.project.repository.PlannersApplicationRepository;
 import com.example.project.repository.PlannersRepository;
 import com.example.project.repository.PlannersUserRepository;
+import com.example.project.repository.ScheduleParticipantRepository;
+import com.example.project.repository.ScheduleRepository;
 import com.example.project.repository.UserRepository;
 import com.example.project.repository.PlannersInvitationRepository;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +49,7 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class PlannersServiceImpl implements PlannersService {
 
+  private final ScheduleRepository scheduleRepository;
   private final PlannersApplicationRepository plannersApplicationRepository;
   private final PlannersRepository plannersRepository;
   private final UserRepository userRepository;
@@ -52,6 +57,7 @@ public class PlannersServiceImpl implements PlannersService {
   private final PlannersUserRepository plannersUserRepository;
   private final PlannersInvitationRepository plannersInvitationRepository;
   private final NotificationRepository notificationRepository;
+  private final ScheduleParticipantRepository scheduleParticipantRepository;
   private final UserService userService;
 
   @Override
@@ -335,6 +341,16 @@ public class PlannersServiceImpl implements PlannersService {
       plannersUserRepository.deletePlannersUserByPlanners_TidAndUser_Uid(tid, uid);
       plannersApplicationRepository.deleteByPlanners_TidAndUser_Uid(tid, uid);
       plannersRepository.findById(tid).get().decreasePopulation();
+
+      List<ScheduleParticipant> tmp = scheduleParticipantRepository.findByUser_UidAndPlanners_Tid(uid, tid);
+      if (!tmp.isEmpty()) {
+        for (ScheduleParticipant scheduleParticipant : tmp) {
+          Schedule schedule = scheduleParticipant.getSchedule();
+          schedule.decreasePopulation();
+          scheduleRepository.save(schedule);
+          scheduleParticipantRepository.delete(scheduleParticipant);
+        }
+      }
       return uid;
     }
 

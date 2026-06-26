@@ -1,0 +1,413 @@
+<div id="owpick_overlay"></div>
+
+<style>
+  #owpick_overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 99999999;
+
+    width: 1500px;
+
+    display: none;
+    flex-direction: column;
+    align-items: center;
+
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .owpick_show {
+    animation: owpickIntro 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+  }
+
+  @keyframes owpickIntro {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(45px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  .owpick_header {
+    text-align: center;
+  }
+
+  .owpick_title {
+    color: #fff;
+    font-size: 42px;
+    font-weight: 900;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .owpick_sub {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 11px;
+    letter-spacing: 5px;
+  }
+
+  .owpick_roles {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .owpick_role {
+    width: 470px;
+    height: 185px;
+
+    padding: 14px 18px;
+    box-sizing: border-box;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.25))
+      drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+  }
+
+  .owpick_role_title {
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .owpick_cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .owpick_card {
+    width: 58px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    pointer-events: auto;
+
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45))
+      drop-shadow(0 16px 25px rgba(0, 0, 0, 0.22));
+
+    transition: 0.22s;
+  }
+
+  .owpick_card:hover {
+    transform: translateY(-6px) scale(1.08);
+  }
+  .owpick_preview {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 999999;
+
+    transform: translate(-50%, -50%) scale(4);
+
+    pointer-events: none;
+
+    filter: drop-shadow(0 30px 80px rgba(0, 0, 0, 0.6));
+
+    animation:
+      owpickHeroPop 0.45s cubic-bezier(0.18, 0.9, 0.2, 1),
+      owpickHeroGlow 1s ease-out;
+  }
+
+  .owpick_preview .owpick_portrait {
+    border: 4px solid #f6b93b;
+    box-shadow:
+      0 0 20px rgba(246, 185, 59, 0.9),
+      0 0 45px rgba(246, 185, 59, 0.6),
+      0 0 90px rgba(246, 185, 59, 0.3);
+  }
+
+  .owpick_preview::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+
+    border: 3px solid rgba(246, 185, 59, 0.85);
+    border-radius: 14px;
+
+    animation: owpickRing 0.6s ease-out;
+  }
+
+  .owpick_portrait {
+    width: 58px;
+    height: 78px;
+
+    overflow: hidden;
+    background: #111;
+
+    clip-path: polygon(
+      12px 0,
+      100% 0,
+      100% calc(100% - 12px),
+      calc(100% - 12px) 100%,
+      0 100%,
+      0 12px
+    );
+
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    transition: 0.2s;
+  }
+
+  .owpick_card:hover .owpick_portrait {
+    border-color: #f7b23b;
+    box-shadow: 0 0 18px rgba(247, 178, 59, 0.65);
+  }
+
+  .owpick_portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .owpick_namebox {
+    width: 56px;
+    margin-top: -5px;
+
+    background: rgba(18, 20, 24, 0.92);
+
+    padding: 5px 0;
+
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+
+    text-align: center;
+  }
+
+  .owpick_player {
+    font-size: 9px;
+    color: #39d0ff;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.3px;
+  }
+
+  @keyframes owpickHeroPop {
+    0% {
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+    }
+
+    70% {
+      transform: translate(-50%, -50%) scale(4.25);
+      opacity: 1;
+    }
+
+    100% {
+      transform: translate(-50%, -50%) scale(4);
+    }
+  }
+
+  @keyframes owpickHeroGlow {
+    0% {
+      filter: brightness(3);
+    }
+
+    100% {
+      filter: brightness(1);
+    }
+  }
+
+  @keyframes owpickRing {
+    from {
+      opacity: 1;
+      transform: scale(0.7);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
+</style>
+
+<script>
+  const roles = {
+    "🛡 돌격": [
+      {
+        name: "김정은",
+        img: "/plannersThumbnail/2026/06/10/d658649d-400e-4c3b-87c8-de58fbf89447_예에.png",
+      },
+      {
+        name: "엄준식",
+        img: "/img/엄준식.jpg",
+      },
+      {
+        name: "시진핑",
+        img: "/plannersThumbnail/2026/06/12/9f86ea25-db99-4bce-87f1-b390bdf50ebc_images.jpg",
+      },
+      {
+        name: "사채업자",
+        img: "/img/download.jpg",
+      },
+      {
+        name: "신창섭",
+        img: "/plannersThumbnail/2026/06/11/3a0da376-7f09-46b3-aea3-5de22d9a15af_shinchang.gif",
+      },
+      {
+        name: "이관언",
+        img: "/profile/2026/06/04/33c0a5c5-9bcb-4ead-89ce-d6d379ece10d_gorilla.jpg",
+      },
+    ],
+
+    "⚔ 공격": [
+      {
+        name: "햄찌",
+        img: "/plannersThumbnail/2026/06/11/4d170ec4-7a77-4f42-8f84-98f68d0f7a97_pf4.jpg",
+      },
+      {
+        name: "강얼쥐",
+        img: "/plannersThumbnail/2026/06/11/98a6b328-95c2-403b-a213-c11bf0095ce4_pf5.jpg",
+      },
+      {
+        name: "사후르",
+        img: "/plannersThumbnail/2026/06/11/2ddf12c8-e217-47fc-8abe-2be927b05b2f_sahur.jpg",
+      },
+      {
+        name: "샌즈",
+        img: "/plannersThumbnail/2026/06/11/ca789090-475e-43be-acb7-8fe2bb043764_sans.gif",
+      },
+      {
+        name: "료",
+        img: "/profile/2026/06/11/58063dec-0ec9-4c7e-8322-b4dc1f3ebc56_ryo.jpg",
+      },
+      {
+        name: "송용팔",
+        img: "/profile/2026/06/12/6d1930a3-9895-4957-a8e2-c8608537ff48_pf11.jpg",
+      },
+    ],
+
+    "✚ 지원": [
+      {
+        name: "이세돌",
+        img: "/plannersThumbnail/2026/06/11/24004fe2-2633-4994-85f8-7f72c538e530_이세돌2.jpg",
+      },
+      {
+        name: "히토리",
+        img: "/plannersThumbnail/2026/06/11/09b31cb8-cdcb-47bb-912d-cc8b9601af5e_bocchi.gif",
+      },
+      {
+        name: "이재용",
+        img: "/plannersThumbnail/2026/06/04/f32cd6c9-a245-4815-b29c-28096e427c71_nogada.jpg",
+      },
+      {
+        name: "니지카",
+        img: "/profile/2026/06/25/a3ecaddb-5b3a-40c8-8b13-02b3aa6ffba2_nizika.jpg",
+      },
+      {
+        name: "알파고",
+        img: "/profile/2026/06/11/ca5e22ae-2bcd-4224-a89e-65ba92f32b2d_robot.jpg",
+      },
+      {
+        name: "박진영",
+        img: "/profile/2026/06/11/3ef55993-3366-4bcf-be82-454c4aeaddf9_박진영2.jpg",
+      },
+    ],
+  };
+
+  const root = document.getElementById("owpick_overlay");
+
+  root.innerHTML = `
+<div class="owpick_header">
+  <div class="owpick_title">
+    영웅을 선택하세요
+  </div>
+
+  <div class="owpick_sub">
+    CHOOSE YOUR HERO
+  </div>
+</div>
+`;
+
+  const rolesWrap = document.createElement("div");
+  rolesWrap.className = "owpick_roles";
+
+  Object.entries(roles).forEach(([title, heroes]) => {
+    const role = document.createElement("div");
+
+    role.className = "owpick_role";
+
+    role.innerHTML = `
+    <div class="owpick_role_title">
+      ${title}
+    </div>
+
+    <div class="owpick_cards"></div>
+  `;
+
+    const cards = role.querySelector(".owpick_cards");
+
+    heroes.forEach((hero, i) => {
+      const image =
+        hero.img ||
+        `https://picsum.photos/seed/${encodeURIComponent(
+          hero.name + i,
+        )}/300/500`;
+
+      const card = document.createElement("div");
+      card.className = "owpick_card";
+
+      card.innerHTML = `
+      <div class="owpick_portrait">
+        <img
+          src="${image}"
+          loading="lazy"
+          alt="${hero.name}"
+        >
+      </div>
+
+      <div class="owpick_namebox">
+        <div class="owpick_player">
+          ${hero.name}
+        </div>
+      </div>
+    `;
+
+      cards.appendChild(card);
+    });
+
+    rolesWrap.appendChild(role);
+  });
+
+  root.appendChild(rolesWrap);
+
+  setTimeout(() => {
+    root.style.display = "flex";
+    root.classList.add("owpick_show");
+  }, 2500);
+
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".owpick_card");
+    if (!card) return;
+
+    sendOnly(
+      MY_NAME +
+        "님이 " +
+        card.querySelector(".owpick_player").innerText +
+        " 선택",
+    );
+    sendOnly("전투가 곧 시작됩니다..");
+
+    document.querySelector(".owpick_preview")?.remove();
+
+    const clone = card.cloneNode(true);
+    clone.classList.add("owpick_preview");
+
+    document.body.appendChild(clone);
+
+    setTimeout(() => {
+      clone.remove();
+    }, 2000);
+  });
+</script>

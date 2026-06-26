@@ -8,6 +8,7 @@ import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.Planners;
 import com.example.project.entity.PlannersUser;
 import com.example.project.entity.User;
+import com.example.project.common.ApplicationFormDefaults;
 
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
@@ -99,6 +100,7 @@ public interface PlannersService {
         .location(registerPlannersDTO.getLocation())
         .category(registerPlannersDTO.getCategory())
         .status(registerPlannersDTO.getStatus())
+        .formSchema(ApplicationFormDefaults.DEFAULT_FORM_SCHEMA_JSON)
         .build();
     return planners;
   }

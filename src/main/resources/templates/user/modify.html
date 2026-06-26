@@ -29,6 +29,20 @@
         appearance: none;
         cursor: pointer;
       }
+
+      .remove-img-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        cursor: pointer;
+        margin: 0;
+      }
     </style>
   </head>
   <body>
@@ -46,12 +60,23 @@
         <section class="form-column">
           <h2>회원정보 수정</h2>
           <div class="profile-upload">
-            <label for="profileFile" class="profile-preview">
+            <label
+              for="profileFile"
+              class="profile-preview"
+              style="position: relative"
+            >
               <img
                 id="profilePreview"
                 th:src="${user.profileImg}"
                 alt="프로필 이미지"
               />
+              <button
+                type="button"
+                class="remove-img-btn"
+                th:style="${user.profileImg == '/img/profile.png'} ? 'display: none;' : ''"
+              >
+                ×
+              </button>
             </label>
 
             <label for="profileFile" class="file-trigger">
@@ -183,6 +208,10 @@
 
     <script th:src="@{/js/header.js}"></script>
     <script>
+      const profileFile = document.getElementById("profileFile");
+      const profilePreview = document.getElementById("profilePreview");
+      const removeImgBtn = document.querySelector(".remove-img-btn");
+
       document
         .getElementById("modifyForm")
         .addEventListener("submit", function (e) {
@@ -207,9 +236,6 @@
           }
         });
 
-      const profileFile = document.getElementById("profileFile");
-      const profilePreview = document.getElementById("profilePreview");
-
       profileFile.addEventListener("change", function () {
         const file = this.files[0];
 
@@ -217,7 +243,32 @@
           return;
         }
 
+        const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+
+        if (file.size > MAX_SIZE) {
+          alert("이미지 용량이 너무 큽니다.");
+
+          input.value = "";
+
+          return;
+        }
+        removeImgBtn.style.display = "block";
+
         profilePreview.src = URL.createObjectURL(file);
+      });
+
+      document.querySelectorAll(".remove-img-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          e.stopPropagation();
+
+          profileFile.value = "";
+
+          profilePreview.src = "/img/profile.png";
+
+          btn.style.display = "none";
+        });
       });
     </script>
   </body>

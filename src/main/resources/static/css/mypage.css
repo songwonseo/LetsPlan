@@ -218,15 +218,35 @@ span {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: 380px;
+  overflow: auto;
+}
+
+.activity-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.activity-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.activity-list::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+.activity-list::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 
 .activity-item {
   display: flex;
   align-items: center;
   height: 64px;
-  border: 2px solid #111;
   border-radius: 12px;
+  border: 1px solid #d6d6d6;
   padding: 0 22px;
+  background: white;
 }
 
 .activity-icon {
@@ -242,20 +262,36 @@ span {
   background-color: #f7f8fa;
 }
 
-.activity-icon-activity {
-  background-color: #eaf1ff;
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
 }
 
-.activity-icon-schedule {
-  background-color: #ecfdf3;
+.activity-header h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
 }
 
-.activity-icon-group {
-  background-color: #fff4e6;
+.clear-notifications-btn {
+  padding: 8px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.activity-icon-empty {
-  background-color: #f3f4f6;
+.clear-notifications-btn:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
 }
 
 .notificationTitle {
@@ -263,6 +299,13 @@ span {
   font-size: 18px;
   margin: 0;
   width: 85%;
+}
+
+.notification-guide {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #868e96;
+  text-align: right;
 }
 
 .rmvBtn {

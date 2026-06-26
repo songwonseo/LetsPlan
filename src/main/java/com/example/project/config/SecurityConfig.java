@@ -23,7 +23,8 @@ public class SecurityConfig {
 
   // 인증이 필요한 주소 목록
   private static final String[] PRIVATE_URLS = {
-      "/user/logout/**", "/mypage/**", "/planners/create/**", "/planners/join/**", "/accessDenied", "/chat/**", "/user/mypage/**"
+      "/user/logout/**", "/mypage/**", "/planners/create/**", "/planners/join/**", "/chat/**", "/user/mypage/**",
+      "/planners/schedule/detail/**", "/planners/schedule/editor/**"
   };
 
   @Bean   // SecurityFilterChain 설정시 모든 시큐리티 설정은 직접 지정해줘야 함
@@ -67,7 +68,6 @@ public class SecurityConfig {
     httpSecurity.exceptionHandling(httpExceptionHandlingConfigurer -> {
       // 권한이 없을때 접근 불가 페이지 지정, AuthController 등록 필요
       httpExceptionHandlingConfigurer
-          // .accessDeniedPage("/accessDenied")
           .accessDeniedHandler(getAccessDeniedHandler());
     });
 

@@ -1,0 +1,146 @@
+<div id="planner-overlay"></div>
+<h1 onclick="stopPlannerText()">SKIP</h1>
+
+<style>
+  #planner-overlay {
+    position: fixed;
+    inset: 0;
+    background: black;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    z-index: 8000;
+  }
+
+  #planner-overlay + h1 {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    font-size: 120px;
+    text-shadow: 5px 5px 0 rgba(150, 150, 150, 0.6);
+    color: #fff;
+    z-index: 9000;
+  }
+
+  #planner-overlay + h1:before {
+    content: ">>> ";
+  }
+  @keyframes arrowmove {
+    0% {
+      content: ">";
+      color: gray;
+    }
+    50% {
+      content: ">>";
+      color: lightgray;
+    }
+    80% {
+      content: ">>>";
+      color: #fff;
+    }
+  }
+  #planner-overlay + h1:hover:before {
+    animation: 0.8s linear 0s infinite arrowmove;
+  }
+
+  .planner-text {
+    position: absolute;
+    color: #d00000;
+    font-family: "궁서", "Gungsuh", serif;
+    font-size: 100px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(1);
+    filter: blur(0px);
+    text-shadow: 0 0 8px rgba(255, 0, 0, 0.4);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const plannerTexts = [
+    "네 명이 오리라.",
+    "넷의 피로 길을 열리니.",
+    "네가 바란 자의 피다.",
+    "구원자여...어머니여...",
+    "성역으로 돌아오소서.",
+    "플래너즈...",
+  ];
+
+  let plannerStopped = false;
+  let plannerTimeouts = [];
+  function playPlannerText() {
+    const overlay = document.getElementById("planner-overlay");
+    overlay.style.display = "flex";
+    overlay.innerHTML = "";
+
+    const fadeInTime = 1500; // 1~2초 사이
+    const fadeOutTime = 2000; // 3초 미만
+    const visibleTime = 2000;
+    const overlap = 300;
+
+    let currentDelay = 0;
+
+    plannerTexts.forEach((text, index) => {
+      const setid = setTimeout(() => {
+        if (plannerStopped) return;
+
+        const el = document.createElement("div");
+        el.className = "planner-text";
+        el.textContent = text;
+        overlay.prepend(el);
+
+        // 페이드 인
+        requestAnimationFrame(() => {
+          el.style.transition = `opacity ${fadeInTime}ms ease,
+               transform ${fadeInTime}ms ease`;
+
+          el.style.opacity = "1";
+          el.style.transform = "scale(1.2)";
+        });
+
+        // 마지막 문구 처리
+        if (index === plannerTexts.length - 1) {
+          setTimeout(() => {
+            overlay.nextElementSibling.remove();
+            overlay.remove();
+          }, 3000);
+
+          return;
+        }
+
+        // 일반 문구 페이드 아웃
+        setTimeout(() => {
+          el.style.transition = `opacity ${fadeOutTime}ms ease,
+               filter ${fadeOutTime * 0.5}ms ease`;
+
+          el.style.filter = "blur(8px)";
+          el.style.opacity = "0";
+        }, visibleTime);
+
+        // 제거
+        setTimeout(() => {
+          el.remove();
+        }, visibleTime + fadeOutTime);
+      }, currentDelay);
+
+      currentDelay += visibleTime + fadeOutTime - overlap;
+      plannerTimeouts.push(setid);
+    });
+  }
+
+  function stopPlannerText() {
+    plannerStopped = true;
+
+    plannerTimeouts.forEach(clearTimeout);
+    plannerTimeouts.length = 0;
+
+    const overlay = document.getElementById("planner-overlay");
+    overlay.nextElementSibling.remove();
+    if (overlay) overlay.remove();
+  }
+
+  if (sessionStorage.length == 0) playPlannerText();
+  else document.querySelector('[onclick^="stopPlannerText"]').remove();
+</script>

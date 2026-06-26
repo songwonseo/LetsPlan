@@ -13,11 +13,16 @@ import java.util.List;
 
 public interface ScheduleService {
 
-  /*플래너즈 안에서 일정 목록 조회*/
-  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO, String filterStatus);
-    // PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO);
-  /*일정 등록*/
-  Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO, MultipartFile scheduleThumbnail, String uploadPath) throws IOException;
+  /* 플래너즈 안에서 일정 목록 조회 */
+  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO,
+      String filterStatus);
+
+  /* 플래너즈 안에서 내 일정 목록 조회 */
+  PageResultDTO<ResponseScheduleDTO, Schedule> getUserScheduleList(Long tid, Long uid, int scPage, String filterStatus);
+
+  /* 일정 등록 */
+  Long createSchedule(Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO, MultipartFile scheduleThumbnail,
+      String uploadPath) throws IOException;
 
   ResponseScheduleDTO get(Long sid, Long uid);
 

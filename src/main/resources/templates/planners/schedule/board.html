@@ -269,7 +269,8 @@
         }
 
         .create-schedule-btn:hover {
-            filter: invert(1) brightness(1.2);
+            background: var(--blue);
+            color: white;
         }
 
         .create-schedule-btn:hover:before {
@@ -357,6 +358,7 @@
 
         /* ========================= CARD ========================= */
         .schedule-item {
+            position: relative;
             display: flex;
             gap: 16px;
             min-height: 130px;
@@ -398,10 +400,7 @@
             object-fit: cover;
         }
 
-        .badge-pending,
-        .badge-scheduled,
-        .badge-ended,
-        .badge-closed {
+        [class^="badge-"] {
             position: absolute;
             top: 10px;
             left: 10px;
@@ -410,6 +409,14 @@
             font-size: 15px;
             font-weight: 700;
             color: #fff;
+        }
+
+        .badge-new {
+            top: -10px;
+            left: -5px;
+            z-index: 2;
+            color: goldenrod;
+            font-size: 1.2rem;
         }
 
         .badge-pending {
@@ -425,7 +432,8 @@
         }
 
         .badge-closed {
-            background: #c72323;
+            background: crimson;
+            ;
         }
 
         .schedule-content {
@@ -458,9 +466,17 @@
 
         .top-row .title>span {
             color: #fff;
-            background: var(--blue);
-            padding-inline: 10px;
+            padding: 8px 10px;
             margin-right: 10px;
+            font-size: 16px;
+        }
+
+        .createdMy {
+            background: var(--blue);
+        }
+
+        .joinedMy {
+            background: green;
         }
 
         .owner {
@@ -543,6 +559,7 @@
             cursor: pointer;
             box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
             transition: all .2s ease;
+            text-decoration: none;
         }
 
         .page-btn:hover {
@@ -668,6 +685,98 @@
             list-style: none;
             display: flex;
             justify-content: end;
+            margin-right: 10px;
+            gap: 8px;
+            margin: 10px 10px 16px 0;
+            padding: 0;
+        }
+
+        #scheduleFilterBar>form {
+            display: flex;
+            gap: 10px;
+            margin-right: 3px;
+        }
+
+        #scheduleFilterBar input[type="radio"] {
+            display: none;
+        }
+
+        #scheduleFilterBar label,
+        #scheduleFilterBar a {
+            display: inline-block;
+            padding: 7px 14px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fff;
+            color: #555;
+            font-size: 14px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        #scheduleFilterBar a:hover {
+            border-color: white;
+            filter: brightness(.7);
+        }
+
+        #scheduleFilterBar label:hover {
+            border-color: white;
+            filter: brightness(.7);
+        }
+
+        #scheduleFilterBar a {
+            background: dodgerblue;
+            color: #fff;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        #scheduleFilterBar input[type="radio"]:checked+label {
+            background-color: #1E3A8A;
+            border-color: #1E3A8A;
+            color: white;
+            font-weight: 600;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 32px;
+        }
+
+        .pagination a {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: #495057;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pagination a:hover {
+            background: #f1f5f9;
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .pagination span a {
+            min-width: 36px;
+            padding: 0;
+        }
+
+        .pagination a.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
         }
     </style>
 </head>
@@ -679,18 +788,33 @@
             <div class="detail-shell">
                 <div th:replace="~{layout/plannersTap}"></div>
                 <div class="schedule-wrapper">
-                    <form action="/planners/schedule" method="get">
-                        <div id="scheduleFilterBar">
-                            <li><input type="radio" id="status_filter_all" onclick="this.form.submit()" value="" name="filter"><label
+                    <div id="scheduleFilterBar" th:if="${!#lists.isEmpty(scheduleList.dtoList)}">
+                        <form action="/planners/schedule" method="get">
+                            <li><input type="radio" id="status_filter_all" value="" name="filter"><label
                                     for="status_filter_all">전체</label></li>
-                            <li><input type="radio" id="status_filter_pending" value="PENDING" onclick="this.form.submit()" name="filter"><label
+                            <li><input type="radio" id="status_filter_pending" value="PENDING" name="filter"><label
                                     for="status_filter_pending">조정 중</label></li>
-                            <li><input type="radio" id="status_filter_scheduled" value="SCHEDULED" onclick="this.form.submit()" name="filter"><label
+                            <li><input type="radio" id="status_filter_scheduled" value="SCHEDULED" name="filter"><label
                                     for="status_filter_scheduled">조정완료</label></li>
-                        </div>
-                    </form>
-                    <script>
-                            status_filter_all.checked=true;
+                        </form>
+                        <a th:if="${isMember}" th:href="@{/planners/schedule/calendar(tid=${plannersDTO.tid})}">내 일정</a>
+                    </div>
+                    <script th:inline="javascript">
+                        //페이지 리로드 될 때 파라미터에 따라 라디오버튼 체크 바뀜
+                        const param = new URLSearchParams(window.location.search);
+                        let nullpage = ['', 0, null, undefined].includes(param.get('scpage')) ? 1 : param.get('scpage');
+                        const nulltid = ['', 0, null, undefined].includes(param.get('tid')) ? 1 : param.get('tid');
+                        const nullfilter = ['', 0, null, undefined].includes(param.get('filter')) ? '' : param.get('filter');
+                        if (document.querySelector('#scheduleFilterBar') != null) {
+                            scheduleFilterBar.querySelector(`[value="${nullfilter}"]`) == null ? scheduleFilterbar.children[0].querySelector('input').checked = true
+                                : scheduleFilterBar.querySelector(`[value="${nullfilter}"]`).checked = true;
+
+                            [].forEach.call(scheduleFilterBar.querySelectorAll('input[type="radio"]'), s => { s.onclick = () => filterScheduleList(s); });
+                            function filterScheduleList(filtername) {
+                                if (nullfilter != filtername.value) nullpage = 1;
+                                location.href = location.href.split('?')[0] + '?' + [`tid=${nulltid}`, `scpage=${nullpage}`, `filter=${filtername.value}`].join('&');
+                            }
+                        }
                     </script>
                     <!-- 상세보기 패널 -->
                     <section id="scheduleDetailPanel" class="schedule-detail-panel">
@@ -744,9 +868,12 @@
                         <span sec:authorize="isAnonymous()">로그인 후에 일정을 생성할 수 있습니다</span>
                     </div>
                     <!-- 일정 목록 -->
-                    <ul class="schedule-list" th:if="${!#lists.isEmpty(scheduleList.dtoList)}">
+                    <ul class="schedule-list">
                         <li class="schedule-item" th:each="schedule : ${scheduleList.dtoList}"
                             th:data-sid="${schedule.sid}">
+                            <span class="badge-new"
+                                th:if="${#temporals.format(schedule.regdate, 'yyyy-MM-dd') == #temporals.format(T(java.time.LocalDate).now(), 'yyyy-MM-dd')}">⭐
+                                신규</span>
                             <div class="schedule-thumb">
                                 <img th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/thumbnail.png'?'/img/엄준식.jpg':schedule.scheduleThumbnail}"
                                     alt="">
@@ -766,7 +893,10 @@
                             <div class="schedule-content">
                                 <div class="top-row">
                                     <div class="title">
-                                        <span th:if="${schedule.creatorUid == currentUserUid}">내 일정</span>
+                                        <span class="createdMy" th:if="${schedule.creatorUid == currentUserUid}">내
+                                            일정</span>
+                                        <span class="joinedMy"
+                                            th:if="${schedule.creatorUid != currentUserUid && schedule.userStatus==T(com.example.project.entity.ScheduleRole).FOLLOWER}">참가 중</span>
                                         [[${schedule.title}]]
                                     </div>
                                     <div class="owner">
@@ -803,22 +933,43 @@
                         </li>
                     </ul>
                     <!-- 페이지네이션 -->
-                    <div class="schedule-pagination" th:if="${scheduleList.totalPage > 0}">
-                        <!-- 이전 버튼 -->
+                    <!-- <div class="schedule-pagination" th:if="${scheduleList.totalPage > 0}">
+
                         <a class="page-btn" th:if="${scheduleList.page > 1}"
-                            th:href="@{/planners/schedule( tid=${param.tid}, page=${scheduleList.page - 1} )}"><span
+                            th:href="@{/planners/schedule( tid=${param.tid}, scpage=${scheduleList.page - 1} )}"><span
                                 class="material-symbols-outlined">chevron_left</span></a>
                         <button class="page-btn" th:unless="${scheduleList.page > 1}" disabled><span
                                 class="material-symbols-outlined">chevron_left</span></button>
-                        <!-- 현재페이지 / 전체페이지 -->
+
                         <span class="page-info"><span th:text="${#numbers.formatInteger(scheduleList.page,2)}">01</span>
                             / <span th:text="${#numbers.formatInteger(scheduleList.totalPage,2)}">05</span></span>
-                        <!-- 다음 버튼 -->
+
                         <a class="page-btn" th:if="${scheduleList.page < scheduleList.totalPage}"
-                            th:href="@{/planners/schedule( tid=${param.tid}, page=${scheduleList.page + 1} )}"><span
+                            th:href="@{/planners/schedule( tid=${param.tid}, scpage=${scheduleList.page + 1} )}"><span
                                 class="material-symbols-outlined">chevron_right</span></a>
                         <button class="page-btn" th:unless="${scheduleList.page < scheduleList.totalPage}"
                             disabled><span class="material-symbols-outlined">chevron_right</span></button>
+                    </div> -->
+                    <div class="pagination" th:if="${scheduleList.totalPage > 0}">
+                        <!-- 이전 -->
+                        <a th:if="${scheduleList.page > 1}"
+                            th:href="@{/planners/schedule(tid=${param.tid}, scpage=${scheduleList.page - 1})}">
+                            이전
+                        </a>
+
+                        <!-- 페이지 번호들 -->
+                        <span th:each="i : ${#numbers.sequence(1, scheduleList.totalPage)}">
+                            <a th:href="@{/planners/schedule(tid=${param.tid}, scpage=${i})}" th:text="${i}"
+                                th:classappend="${i == scheduleList.page} ? 'active' : ''">
+                                1
+                            </a>
+                        </span>
+
+                        <!-- 다음 -->
+                        <a th:if="${scheduleList.page < scheduleList.totalPage}"
+                            th:href="@{/planners/schedule(tid=${param.tid}, scpage=${scheduleList.page + 1})}">
+                            다음
+                        </a>
                     </div>
                 </div>
             </div>

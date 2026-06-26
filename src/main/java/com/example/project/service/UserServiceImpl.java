@@ -150,6 +150,8 @@ public class UserServiceImpl implements UserService {
         String dbPath = "/profile/" + folderPath.replace(File.separator, "/") + "/" + uuid + "_" + fileName;
 
         user.changeProfileImg(dbPath);
+      } else {
+        user.changeProfileImg("/img/profile.png");
       }
 
       User savedUser = userRepository.save(user);

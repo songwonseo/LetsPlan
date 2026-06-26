@@ -12,4 +12,6 @@ public interface NotificationService {
   void removeNotification(Long nid);
 
   void markAsRead(Long nid);
+
+  void removeAllNotifications(Long uid);
 }

@@ -266,6 +266,9 @@
           if (response.status === 200) {
             alert("가입 신청이 완료되었습니다. 관리자 승인을 기다려주세요.");
             window.location.href = "/planners?tid=" + tid;
+          } else if (response.status === 409) {
+            alert("참가 인원 제한에 도달하였습니다.");
+            return;
           } else {
             alert("이미 가입신청을 넣은 플래너즈입니다.");
             window.location.href = "/planners?tid=" + tid;

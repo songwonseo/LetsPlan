@@ -1,0 +1,94 @@
+<style>
+  /* 모달창 배경 스타일 */
+  .pay-modal {
+    display: none;
+    /* 기본적으로 안 보임 */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+
+  /* 모달창 박스 스타일 */
+  .pay-modal-content {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    max-width: 300px;
+    width: 100%;
+  }
+
+  .pay-modal-content img {
+    width: 100%;
+    max-width: 200px;
+    margin: 15px 0;
+  }
+
+  .close-btn {
+    background: #eee;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .close-btn:hover {
+    background: #ddd;
+  }
+
+  /* 카카오페이 노란색 버튼 스타일 */
+  .kakaopay-btn {
+    background-color: #ffeb00;
+    color: #3a1d1d;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+</style>
+<!-- PC 유저용 QR코드 팝업 모달창 -->
+<div id="payModal" class="pay-modal">
+  <div class="pay-modal-content">
+    <h3 style="margin-top: 0">카카오페이 송금</h3>
+    <p style="font-size: 14px; color: #666; margin-bottom: 5px">
+      스마트폰 카메라로<br />아래 QR코드를 스캔해 주세요.
+    </p>
+    <!-- ⚠️ 여기에 1단계에서 다운받은 내 QR코드 이미지 경로를 넣으세요 -->
+    <img th:src="@{/img/pay.png}" alt="카카오페이 QR코드" />
+    <br />
+    <button class="close-btn" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<script>
+  // ⚠️ 여기에 내 카카오페이 딥링크 주소를 넣으세요 (방법 1이나 2로 뽑은 주소)
+  const KAKAO_PAY_URL = "https://qr.kakaopay.com/Ej9CdzQpi";
+
+  function handlePayLink() {
+    // 사용자가 스마트폰(모바일)으로 접속했는지 판별
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+    if (isMobile) {
+      // 모바일이면 팝업 없이 바로 카카오톡 앱 열기
+      window.location.href = KAKAO_PAY_URL;
+    } else {
+      // PC 브라우저면 화면에 QR코드 모달창 띄우기
+      document.getElementById("payModal").style.display = "flex";
+    }
+  }
+
+  // 모달창 닫기 함수
+  function closeModal() {
+    document.getElementById("payModal").style.display = "none";
+  }
+</script>

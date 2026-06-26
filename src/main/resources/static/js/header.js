@@ -103,6 +103,10 @@ filterDropdowns.forEach((dropdown) => {
       setDropdownValue(dropdown, item);
       dropdown.classList.remove("open");
       button.setAttribute("aria-expanded", "false");
+
+      if (plannerSearchForm) {
+        plannerSearchForm.requestSubmit();
+      }
     });
   });
 });

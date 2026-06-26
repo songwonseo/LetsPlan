@@ -94,7 +94,10 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function leaveByTid(tid) {
-  yandere_switch(tid);
+  // yandere_switch(tid);
+  if (confirm("플래너즈를 탈퇴하시겠습니까?")) {
+    leaveComplete(tid);
+  }
 }
 
 function leaveComplete(tid) {
@@ -127,7 +130,7 @@ function leaveComplete(tid) {
         //     "body > main > div > article > section.summary-section > div > dl > div:nth-child(1) > dd",
         //   ) - 1,
         // );
-      } else alert("가입정보를 확인 못하겠는데요");
+      } else alert("예기치 못한 오류 발생");
     })
     .catch((err) => alert(err));
   // location.reload();

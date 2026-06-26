@@ -1,44 +1,50 @@
 package com.example.project.controller;
 
-import com.example.project.dto.*;
-import com.example.project.repository.UserRepository;
-import com.example.project.security.dto.AuthUserDTO;
-import com.example.project.service.PlannersService;
-import com.example.project.service.UserService;
-import com.example.project.service.ScheduleService;
-import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.time.DateTimeException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
-
 import org.springframework.web.client.RestTemplate; // RestTemplate
-import tools.jackson.core.type.TypeReference; // 제네릭 타입 참조
-import tools.jackson.databind.ObjectMapper; // 핵심 Mapper
+
+import com.example.project.dto.ChatDTO;
+import com.example.project.dto.ChatSocketDTO;
+import com.example.project.dto.ChatStatusDTO;
+import com.example.project.dto.CursorBatchDTO;
+import com.example.project.dto.DragMoveDTO;
+import com.example.project.dto.DragStateDTO;
+import com.example.project.dto.ResponseUserDTO;
+import com.example.project.dto.TaskMoveDTO;
+import com.example.project.repository.UserRepository;
+import com.example.project.security.dto.AuthUserDTO;
+import com.example.project.service.PlannersService;
+import com.example.project.service.ScheduleService;
+import com.example.project.service.UserService;
+
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
 public class RealtimeController {
   private final UserRepository userRepository;
   private final PlannersService plannersService;
+  private final ScheduleService scheduleService;
   private final SimpMessagingTemplate messagingTemplate;
   private final UserService userService;
 
@@ -53,13 +59,14 @@ public class RealtimeController {
       put("/", "메인에서 노는 중");
       put("/user/login", "로그인 중");
       put("/user/register", "회원가입 중");
-      put("/planners", "플래너즈 메인");
+      put("/planners", "어떤 플래너즈 메인");
       put("/planners/list", "플래너즈 둘러보는 중");
       put("/planners/member", "플래너즈 인간 세는 중");
       put("/planners/create", "플래너즈 만드는 중");
       put("/planners/admin", "플래너즈 관리 중");
       put("/planners/schedule", "일정 살피는 중");
       put("/planners/schedule/invite", "일정 생성 중");
+      put("/planners/schedule/calendar", "지 일정 보는 중");
       put("/planners/review", "리뷰 확인 중");
       put("/planners/schedule/editor", "일정시간표 편집 중");
       put("/planners/schedule/detail", "일정시간표 보는 중");
@@ -385,9 +392,9 @@ private void weatherNews(ChatDTO message){
     Long myId = 0L; // 0은 시스템 알림
 
     ChatDTO state = new ChatDTO();
-
     if (message.getSenderId() != null)
       state.setSenderId(0L);
+
     state.setSid(message.getSid());
     state.setSender(message.getSender());
     state.setSenderId(message.getSenderId());
@@ -396,8 +403,6 @@ private void weatherNews(ChatDTO message){
     state.setUserProfile(userService.searchUserByUid(message.getSenderId()).getProfileImg());
     messagingTemplate.convertAndSend("/topic/editorroom." + message.getSid(), state);
   }
-
-  private final ScheduleService scheduleService;
 
   // 오창
   @MessageMapping("/chat.admin")

@@ -1,3 +1,15 @@
+.planners-name {
+  margin-left: 10px;
+  margin-right: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  white-space: nowrap;
+}
+
+.tap-btn {
+}
+
 .detail-tabs {
   display: flex;
   align-items: center;

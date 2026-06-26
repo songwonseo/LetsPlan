@@ -191,22 +191,33 @@ body {
 }
 
 .menu-panel p {
-  text-align: center;
+  padding: 14px 14px;
   font-weight: bolder;
+}
+.menu-panel p:first-child {
+  margin-top: 30px;
+}
+.menu-panel .header-border {
+  border: 1px solid #eee;
+  width: 95%;
+  margin: 0 auto;
+  margin-top: 50px;
+  margin-bottom: 40px;
+  padding: 0;
 }
 
 .menu-panel a,
 .menu-link-button {
   display: block;
   width: 100%;
-  padding: 14px 14px;
+  padding: 10px 14px;
   border: 0;
   border-radius: 12px;
   background: transparent;
   text-decoration: none;
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
 }
@@ -1036,6 +1047,10 @@ body {
   border-color: var(--blue);
 }
 
+details summary::-webkit-details-marker {
+  display: none;
+}
+
 @media (max-width: 1200px) {
   .planners-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1063,4 +1078,17 @@ body {
   .planners-list {
     grid-template-columns: 1fr;
   }
+}
+
+.timer-container {
+  text-align: center;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+#timer {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #e74c3c;
 }
