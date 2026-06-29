@@ -257,20 +257,38 @@
         }
 
         .create-schedule-btn {
-            width: 140px;
-            height: 40px;
-            border: none;
-            border-radius: 10px;
-            background: #fff;
-            color: darkslategray;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid #2563eb;
+            border-radius: 7px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
-            transition: all .25s ease;
-            box-shadow: .1rem .1rem 0 slategray;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.05);
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease,
+                box-shadow 0.15s ease,
+                transform 0.15s ease;
         }
 
         .create-schedule-btn:hover {
-            background: var(--blue);
-            color: white;
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
+        transform: translateY(-1px);
+        }
+
+        .create-schedule-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
         }
 
         .create-schedule-btn:hover:before {
@@ -682,60 +700,78 @@
 
         /*결과 필터링 바*/
         #scheduleFilterBar {
-            list-style: none;
             display: flex;
-            justify-content: end;
-            margin-right: 10px;
-            gap: 8px;
-            margin: 10px 10px 16px 0;
-            padding: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
         }
 
         #scheduleFilterBar>form {
             display: flex;
-            gap: 10px;
-            margin-right: 3px;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #scheduleFilterBar li {
+            list-style: none;
         }
 
         #scheduleFilterBar input[type="radio"] {
-            display: none;
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
         }
 
         #scheduleFilterBar label,
         #scheduleFilterBar a {
-            display: inline-block;
-            padding: 7px 14px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background-color: #fff;
-            color: #555;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 0 14px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: #4b5563;
             font-size: 14px;
-            transition: 0.2s;
+            font-weight: 700;
+            text-decoration: none;
             cursor: pointer;
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease,
+                color 0.15s ease;
         }
 
-        #scheduleFilterBar a:hover {
-            border-color: white;
-            filter: brightness(.7);
-        }
-
+        #scheduleFilterBar a:hover,
         #scheduleFilterBar label:hover {
-            border-color: white;
-            filter: brightness(.7);
+            background: #f3f4f6;
+            color: #111827;
         }
 
         #scheduleFilterBar a {
-            background: dodgerblue;
-            color: #fff;
-            font-weight: bold;
-            text-decoration: none;
+            border-color: #d1d5db;
+            background: #f9fafb;
+        }
+
+        #scheduleFilterBar a:hover {
+            border-color: #a7f3d0;
+            background: #ecfdf5;
+            color: #047857;
         }
 
         #scheduleFilterBar input[type="radio"]:checked+label {
-            background-color: #1E3A8A;
-            border-color: #1E3A8A;
-            color: white;
-            font-weight: 600;
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
         }
 
         .pagination {
@@ -788,16 +824,25 @@
             <div class="detail-shell">
                 <div th:replace="~{layout/plannersTap}"></div>
                 <div class="schedule-wrapper">
-                    <div id="scheduleFilterBar" th:if="${!#lists.isEmpty(scheduleList.dtoList)}">
+                    <div id="scheduleFilterBar">
                         <form action="/planners/schedule" method="get">
-                            <li><input type="radio" id="status_filter_all" value="" name="filter"><label
-                                    for="status_filter_all">전체</label></li>
-                            <li><input type="radio" id="status_filter_pending" value="PENDING" name="filter"><label
-                                    for="status_filter_pending">조정 중</label></li>
-                            <li><input type="radio" id="status_filter_scheduled" value="SCHEDULED" name="filter"><label
-                                    for="status_filter_scheduled">조정완료</label></li>
+                            <input type="hidden" name="tid" th:value="${plannersDTO.tid}" />
+                            <li>
+                            <input type="radio" id="status_filter_all" value="" name="filter">
+                            <label for="status_filter_all">전체</label>
+                            </li>
+                            <li>
+                            <input type="radio" id="status_filter_pending" value="PENDING" name="filter">
+                            <label for="status_filter_pending">조정중</label>
+                            </li>
+                            <li>
+                            <input type="radio" id="status_filter_scheduled" value="SCHEDULED" name="filter">
+                            <label for="status_filter_scheduled">조정완료</label>
+                            </li>
                         </form>
-                        <a th:if="${isMember}" th:href="@{/planners/schedule/calendar(tid=${plannersDTO.tid})}">내 일정</a>
+                        <a th:if="${isMember}" th:href="@{/planners/schedule/calendar(tid=${plannersDTO.tid})}">
+                            내 일정
+                        </a>
                     </div>
                     <script th:inline="javascript">
                         //페이지 리로드 될 때 파라미터에 따라 라디오버튼 체크 바뀜

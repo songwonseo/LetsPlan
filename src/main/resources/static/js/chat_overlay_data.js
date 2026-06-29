@@ -16,7 +16,7 @@ const cheatImg = {
     "https://search.pstatic.net/sunny/?src=https%3A%2F%2Fi.namu.wiki%2Fi%2FHOB8ROQUd53etOv1Kk4uy1uCwEWXx1yfaByYFQUgyP8_HwTGknVVMWTdYqQ2-aVb7ZYcPOlzdtdzydIdDwTYCg.webp&type=sc960_832",
   전술핵:
     "https://lh6.googleusercontent.com/proxy/rKz65NwzMobA0gD82nY0SvPaAkARlOcMfpUW1oFBuFMERMJlBfbhopJE4bCY9LpnyCPQMcqqzfwxWfZRpxjb5V4H_tjZkjJPtHM7q1_sgDkXfcpYwNW-LJkHZ_Egt6goDHHjcWRVhi7qdP4hkXfew0c3tRcJERo",
-  gay: "https://live.staticflickr.com/2250/1760984358_04d0dff0a9.jpg",
+  gay: "https://imgfiles-cdn.plaync.com/file/LoveBeat/download/20091113c1d13dd-124ed81c41b--725c",
   신창섭: "/img/god.gif",
   수령동지:
     "/plannersThumbnail/2026/06/11/14118005-4a85-4a5b-b719-983b7c21e988_clap.gif",
@@ -24,4 +24,6 @@ const cheatImg = {
     "https://i.namu.wiki/i/u6Y8JJClrrMRUrDfmSeN49rqf55i48j_TSlv3QYI2NTtLKiU56fIfYlW4c2PIyy6oN1bWj7Tg7H601hfNfDZeg.gif",
   니코니코니:
     "https://i.namu.wiki/i/iio2J6nDVWkMc6o0WQbDDxXcFIdJa7EvkAbH53fFH6gQCv-XKS1n9UBNVK6yeJqkTl3GCoPxs9tTRRr1KyCnrA.gif",
+  드럼통:
+    "/profile/2026/06/29/731b827f-584c-4ea0-a2f0-c18f59128ff2_drumtong.png",
 };

@@ -577,6 +577,8 @@ body {
   transition: all 0.2s ease;
   z-index: 1000;
   padding: 10px;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
 }
 
 .filter-dropdown.open .dropdown-menu {
@@ -1091,4 +1093,31 @@ details summary::-webkit-details-marker {
   font-size: 2.5rem;
   font-weight: bold;
   color: #e74c3c;
+}
+
+.popup.hidden {
+  display: none;
+}
+
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-box {
+  width: 360px;
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+}
+
+#closePatchnoteBtn {
+  background: white;
+}
+#closePatchnoteBtn:hover {
+  background: gray;
 }

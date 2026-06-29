@@ -35,6 +35,7 @@ import com.example.project.service.ApplicationService;
 import com.example.project.service.FavoriteService;
 import com.example.project.service.PlannersReviewService;
 import com.example.project.service.PlannersService;
+import com.example.project.service.ScheduleService;
 import com.example.project.service.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -232,16 +233,17 @@ public class PlannersController {
     return "/planners/join";
   }
 
-  //플래너즈 탈퇴 페이지
+  //플래너즈 탈퇴
   @PostMapping("/leave/{tid}")
   @ResponseBody
-  public ResponseEntity<Long> leavePlanners(@AuthenticationPrincipal AuthUserDTO user, @PathVariable("tid") Long tid) {
+  public ResponseEntity<Long> leavePlanners(@AuthenticationPrincipal AuthUserDTO user, @PathVariable("tid") Long tid,
+                                            @RequestParam("exists") boolean exists) {
     Long result = 0L;
     System.out.println("탈퇴 메서드 실행");
     // 사용자가 로그인 상태이며 (null 아님), 이미 가입된 멤버인지 확인
     if (user != null && plannersService.isMember(tid, user.getUid())) {
       // 이미 가입된 회원이면 플래너즈 상세 페이지로 강제 리다이렉트
-      result = plannersService.deleteUserFromPlanners(tid, user.getUid());
+      result = plannersService.deleteUserFromPlanners(tid, user.getUid(), exists);
     }
 
     return new ResponseEntity<>(result, HttpStatus.OK);
@@ -332,10 +334,12 @@ public class PlannersController {
       RegisterPlannersDTO registerPlannersDTO,
       @RequestParam(value = "plannersThumbnailFile", required = false) MultipartFile plannersThumbnail,
       @RequestParam(value = "plannersBannerFile", required = false) MultipartFile plannersBanner,
+      @RequestParam(value = "removeThumbnail", required = false) boolean removeThumbnail,
+      @RequestParam(value = "removeBanner", required = false) boolean removeBanner,
       RedirectAttributes ra) {
     try {
       Long newPlanners = plannersService.modifyPlanners(registerPlannersDTO, user.getUid(), plannersThumbnail,
-          plannersBanner, uploadPath);
+          plannersBanner, uploadPath, removeThumbnail, removeBanner);
       ra.addAttribute("tid", newPlanners);
     } catch (IllegalArgumentException | IOException e) {
       return "redirect:/planners/admin/modify?modifyError=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
@@ -421,4 +425,14 @@ public class PlannersController {
     
     return new ResponseEntity<>(result, HttpStatus.OK);
   }
+
+  // @GetMapping("hasSchedule")
+  // @ResponseBody
+  //   public ResponseEntity<Integer> getMethodName(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
+  //     plannersService.deleteUserFromPlanners(tid, user.getUid());
+  //     Integer result = 0;
+  //       // scheduleRepository // 아 쿼리가 없으면 불가능..
+  //       return new ResponseEntity<>(result, HttpStatus.OK);
+  //   }
+    
 }

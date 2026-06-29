@@ -324,4 +324,12 @@ public class ScheduleController {
     }
     return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
   }
+
+  // 내 일정이 존재하는지 여부 조회
+  @GetMapping("/mylist")
+  @ResponseBody
+  public boolean existsMySchedule(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
+    Long uid = (user != null) ? user.getUid() : null;
+    return scheduleService.existsMySchedule(tid, uid);
+  }
 }

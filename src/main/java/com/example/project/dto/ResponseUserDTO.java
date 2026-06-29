@@ -3,7 +3,6 @@ package com.example.project.dto;
 import lombok.*;
 
 @Data
-@Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

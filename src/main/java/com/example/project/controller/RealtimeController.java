@@ -6,8 +6,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,11 +33,13 @@ import com.example.project.dto.DragMoveDTO;
 import com.example.project.dto.DragStateDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.dto.TaskMoveDTO;
+import com.example.project.entity.User;
 import com.example.project.repository.UserRepository;
 import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.PlannersService;
 import com.example.project.service.ScheduleService;
 import com.example.project.service.UserService;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -404,12 +408,13 @@ private void weatherNews(ChatDTO message){
     messagingTemplate.convertAndSend("/topic/editorroom." + message.getSid(), state);
   }
 
-  // 오창
+  // 오창 : 동작 안함
   @MessageMapping("/chat.admin")
   public void socketControll(ChatSocketDTO message) {
 
     if (scheduleService.isCreator(message.getSid(), message.getUid()))// 관리자가 맞으면!
       message.setReqCode(false);// 끝! 닫을 때만 쓸거라
+
 
     messagingTemplate.convertAndSend("/topic/chatlive." + message.getSid(), message);
   }
@@ -492,4 +497,38 @@ private void weatherNews(ChatDTO message){
 
     messagingTemplate.convertAndSend("/topic/task." + message.getSid(), message);
   }
+
+@MessageMapping("/player.move")
+public void move(Map<String, Object> msg) {
+
+    String sid = String.valueOf(msg.get("sid"));
+
+    if (sid == null || "null".equals(sid)) return;
+
+    messagingTemplate.convertAndSend(
+        "/topic/game." + sid,
+        (Object) msg
+    );
+}
+
+@MessageMapping("/chat.attend")
+public void attend(Long uid) {
+    if(uid!=null){
+      Optional<User> optionalUser = userRepository.findById(uid);
+      if (optionalUser.isPresent()) {
+        ResponseUserDTO mydto = userService.entityToDto(optionalUser.get());
+        List<Long> myplanners = plannersService.getMyPlannersTid(uid);
+        if (!myplanners.isEmpty()) {
+          // 각 tid별로 메시지 브로드캐스트
+          myplanners.forEach(tid -> {
+            System.out.println(">>>" + tid);
+            messagingTemplate.convertAndSend(
+                "/topic/planners." + tid,
+                mydto
+            );
+          });
+        }
+      }
+    }
+}
 }

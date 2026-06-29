@@ -30,12 +30,12 @@ public interface PlannersService {
   PageResultDTO<ResponsePlannersDTO, Planners> getFavoritePlannersList(PageRequestDTO pageRequestDTO, Long uid);
 
   Long createPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
-                      MultipartFile plannersThumbnail, MultipartFile plannersBanner,
-                      String uploadPath) throws IOException;
+      MultipartFile plannersThumbnail, MultipartFile plannersBanner,
+      String uploadPath) throws IOException;
 
   Long modifyPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid,
-                      MultipartFile plannersThumbnail, MultipartFile plannersBanner,
-                      String uploadPath) throws IOException;
+      MultipartFile plannersThumbnail, MultipartFile plannersBanner,
+      String uploadPath, boolean removeThumbnail, boolean removeBanner) throws IOException;
 
   void deletePlanners(Long tid);
 
@@ -62,8 +62,11 @@ public interface PlannersService {
 
   Long declineInvitation(Long uid, Long tid);
 
-    //오창 20260618 멤버 삭제 (추방 탈퇴용)
-  Long deleteUserFromPlanners(Long tid, Long uid);
+  // 오창 20260618 멤버 삭제 (추방 탈퇴용)
+  Long deleteUserFromPlanners(Long tid, Long uid, boolean exists);
+
+  // 오창 20260629 내 플래너즈 tid리스트 추출용
+  List<Long> getMyPlannersTid(Long uid);
 
   List<ResponsePlannersDTO> getMyPlanners(Long uid);
 

@@ -4,6 +4,7 @@ import com.example.project.dto.PageRequestDTO;
 import com.example.project.dto.PageResultDTO;
 import com.example.project.dto.RegisterPlannersDTO;
 import com.example.project.dto.ResponsePlannersDTO;
+import com.example.project.dto.ResponseScheduleDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.entity.InvitationStatus;
 import com.example.project.entity.Notification;
@@ -173,7 +174,7 @@ public class PlannersServiceImpl implements PlannersService {
 
   @Override
   public Long modifyPlanners(RegisterPlannersDTO registerPlannersDTO, Long uid, MultipartFile plannersThumbnail,
-      MultipartFile plannersBanner, String uploadPath) throws IOException {
+      MultipartFile plannersBanner, String uploadPath, boolean removeThumbnail, boolean removeBanner) throws IOException {
     Optional<Planners> result = plannersRepository.findById(registerPlannersDTO.getTid());
     if (result.isEmpty()) {
       throw new IllegalArgumentException("존재하지 않는 플래너즈입니다.");
@@ -184,26 +185,34 @@ public class PlannersServiceImpl implements PlannersService {
     if (planners.getPopulation() > registerPlannersDTO.getMaxPopulation()) {
       throw new IllegalArgumentException("인원 제한은 현재 인원 수보다 작을 수 없습니다.");
     }
+    System.out.println(">>>" + plannersThumbnail.getOriginalFilename());
+    if (removeThumbnail) {
+      registerPlannersDTO.setPlannersThumbnail("/img/thumbnail.png");
+    } else {
+      validateImage(plannersThumbnail);
+      if (plannersThumbnail == null || plannersThumbnail.isEmpty()) {
+        registerPlannersDTO.setPlannersThumbnail(planners.getPlannersThumbnail());
+      } else {
+        registerPlannersDTO.setPlannersThumbnail(savePlannersImage(
+          plannersThumbnail, uploadPath, "thumbnail", "/plannersThumbnail/"));
+      }
+    }
+    if (removeBanner) {
+      registerPlannersDTO.setPlannersBanner("/img/banner.png");
+    } else {
+      validateImage(plannersBanner);
+      if (plannersBanner == null || plannersBanner.isEmpty()) {
+        registerPlannersDTO.setPlannersBanner(planners.getPlannersBanner());
+      } else {
+        registerPlannersDTO.setPlannersBanner(savePlannersImage(
+            plannersBanner, uploadPath, "banner", "/plannersBanner/"));
+      }
+    }
 
     // 이미지 유효성 검사
-    validateImage(plannersThumbnail);
-    validateImage(plannersBanner);
-
+    
     // 기존 이미지 경로 유지
-    if (plannersThumbnail == null || plannersThumbnail.isEmpty()) {
-      registerPlannersDTO.setPlannersThumbnail(planners.getPlannersThumbnail());
-    } else {
-      registerPlannersDTO.setPlannersThumbnail(savePlannersImage(
-          plannersThumbnail, uploadPath, "thumbnail", "/plannersThumbnail/"));
-    }
-
-    if (plannersBanner == null || plannersBanner.isEmpty()) {
-      registerPlannersDTO.setPlannersBanner(planners.getPlannersBanner());
-    } else {
-      registerPlannersDTO.setPlannersBanner(savePlannersImage(
-          plannersBanner, uploadPath, "banner", "/plannersBanner/"));
-    }
-
+    
     // 플래너즈 정보 업데이트
     planners.changeDescription(registerPlannersDTO.getDescription());
     planners.changeStatus(registerPlannersDTO.getStatus());
@@ -332,12 +341,18 @@ public class PlannersServiceImpl implements PlannersService {
     return members;
   }
   
-  //오창 20260618 플래너 삭제
+  //관언 20260629
   @Override
   @Transactional
-  public Long deleteUserFromPlanners(Long tid, Long uid){
+  public Long deleteUserFromPlanners(Long tid, Long uid, boolean exists){
     boolean result = plannersUserRepository.existsByPlanners_TidAndUser_Uid(tid, uid);
     if(result) {
+      if (exists) {
+        List<Schedule> schedules = scheduleRepository.findByPlanners_TidAndUser_UidWithNoFilterNoPage(tid, uid);
+        for (Schedule schedule : schedules) {
+          scheduleRepository.delete(schedule);
+        }
+      }
       plannersUserRepository.deletePlannersUserByPlanners_TidAndUser_Uid(tid, uid);
       plannersApplicationRepository.deleteByPlanners_TidAndUser_Uid(tid, uid);
       plannersRepository.findById(tid).get().decreasePopulation();
@@ -351,9 +366,8 @@ public class PlannersServiceImpl implements PlannersService {
           scheduleParticipantRepository.delete(scheduleParticipant);
         }
       }
-      return uid;
+      return 1L;
     }
-
     return 0L;
   }
 
@@ -468,6 +482,18 @@ public class PlannersServiceImpl implements PlannersService {
       responsePlannersDTO.setFavorite(favoriteRepository.existsByUidAndTid(uid, responsePlannersDTO.getTid()));
     });
     return dto;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<Long> getMyPlannersTid(Long uid) {
+    List<Planners> result = plannersRepository.findMyPlanners(uid);
+    List<ResponsePlannersDTO> dto = result.stream().map(this::entityToDto).toList();
+    List<Long> tList = new ArrayList<>();
+    dto.forEach(responsePlannersDTO -> {
+      tList.add(responsePlannersDTO.getTid());
+    });
+    return tList;
   }
 
   @Override

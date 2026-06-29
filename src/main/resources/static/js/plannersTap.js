@@ -4,7 +4,7 @@ function initPage() {
   const path = window.location.pathname;
   const detail = document.querySelector(".detail");
   const member = document.querySelector(".member");
-  const schedule = document.querySelector(".schedule");
+  const schedule = document.querySelector(".detail-tabs .tab-schedule");
   const review = document.querySelector(".review");
   const admin = document.querySelector(".admin");
 
@@ -94,44 +94,42 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function leaveByTid(tid) {
-  // yandere_switch(tid);
-  if (confirm("플래너즈를 탈퇴하시겠습니까?")) {
-    leaveComplete(tid);
-  }
-}
-
-function leaveComplete(tid) {
-  const leaveBtnEle = document.querySelector(".leave-btn");
   const csrfToken = document.querySelector('meta[name="_csrf"]').content;
   const csrfHeader = document.querySelector(
     'meta[name="_csrf_header"]',
   ).content;
-  fetch(`/planners/leave/${tid}`, {
-    method: "POST",
-    headers: { [csrfHeader]: csrfToken },
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      // 탈퇴 완료
-      console.log(data);
-      if (Number(data) > 0) {
-        alert("탈퇴 되었습니다.");
-        location.reload();
-        // leaveBtnEle.href = "/planners/join?tid=" + tid;
-        // leaveBtnEle.textContent = "가입하기";
-        // leaveBtnEle.removeAttribute("onclick");
-        // leaveBtnEle.className = "create-btn";
-        // document.querySelectorAll(".member-list")[1].outerHTML =
-        //   '<p class="empty-message">플래너즈에 가입된 회원만 확인 가능합니다</p>';
-        // document.querySelector(
-        //   "body > main > div > article > section.summary-section > div > dl > div:nth-child(1) > dd",
-        // ).value = parseInt(
-        //   document.querySelector(
-        //     "body > main > div > article > section.summary-section > div > dl > div:nth-child(1) > dd",
-        //   ) - 1,
-        // );
-      } else alert("예기치 못한 오류 발생");
-    })
-    .catch((err) => alert(err));
-  // location.reload();
+  if (confirm("플래너즈를 탈퇴하시겠습니까?")) {
+    fetch("/planners/schedule/mylist?tid=" + tid)
+      .then((res) => res.json())
+      .then((exists) => {
+        if (
+          exists &&
+          !confirm(
+            "해당 플래너즈에 현재 참가중인 일정이 있습니다. 그래도 떠나시겠습니까?",
+          )
+        ) {
+          return;
+        }
+
+        return fetch(`/planners/leave/${tid}?exists=${exists}`, {
+          method: "POST",
+          headers: { [csrfHeader]: csrfToken },
+        });
+      })
+      .then((res) => {
+        if (!res) return;
+        return res.json();
+      })
+      .then((data) => {
+        if (data == null) return;
+
+        if (Number(data) > 0) {
+          alert("탈퇴되었습니다.");
+          location.reload();
+        } else {
+          alert("예기치 못한 오류 발생");
+        }
+      })
+      .catch((err) => alert(err));
+  }
 }

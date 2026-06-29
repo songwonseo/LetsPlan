@@ -266,25 +266,43 @@
     }
 
     .create-schedule-btn {
-      width: 140px;
-      height: 40px;
-      border: none;
-      border-radius: 10px;
-      background: #fff;
-      color: darkslategray;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      box-shadow: 0.1rem 0.1rem 0 slategray;
-    }
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid #2563eb;
+            border-radius: 7px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.05);
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease,
+                box-shadow 0.15s ease,
+                transform 0.15s ease;
+        }
 
-    .create-schedule-btn:hover {
-      background: var(--blue);
-      color: white;
-    }
+        .create-schedule-btn:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
+        transform: translateY(-1px);
+        }
 
-    .create-schedule-btn:hover:before {
-      content: "+ ";
-    }
+        .create-schedule-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
+        }
+
+        .create-schedule-btn:hover:before {
+            content: "+ ";
+        }
 
     .join-planners-btn {
       width: 140px;
@@ -695,66 +713,78 @@
 
     /*결과 필터링 바*/
     #scheduleFilterBar {
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      margin-right: 10px;
-      gap: 8px;
-      margin: 10px 10px 16px 0;
-      padding: 0;
-      padding-left: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #ffffff;
     }
 
     #scheduleFilterBar>form {
-      display: flex;
-      gap: 10px;
-      margin-right: 3px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    #scheduleFilterBar li {
+        list-style: none;
     }
 
     #scheduleFilterBar input[type="radio"] {
-      display: none;
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
     }
 
-    #scheduleFilterBar label {
-      display: inline-block;
-      padding: 7px 14px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      background-color: #fff;
-      color: #555;
-      font-size: 14px;
-      transition: 0.2s;
-      cursor: pointer;
+    #scheduleFilterBar label,
+    #scheduleFilterBar a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 0 14px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        background: transparent;
+        color: #4b5563;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
     }
 
+    #scheduleFilterBar a:hover,
     #scheduleFilterBar label:hover {
-      background-color: #f5f7ff;
-      border-color: #9bb5ff;
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    #scheduleFilterBar a {
+        border-color: #d1d5db;
+        background: #f9fafb;
+    }
+
+    #scheduleFilterBar a:hover {
+        border-color: #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
     }
 
     #scheduleFilterBar input[type="radio"]:checked+label {
-      background-color: dodgerblue;
-      border-color: dodgerbluebff;
-      color: white;
-      font-weight: 600;
-    }
-
-
-    #scheduleFilterBar>a {
-      border-radius: 50%;
-      text-decoration: none;
-      color: dimgrey;
-      font-size:2rem;
-    }
-
-
-    #scheduleFilterBar>a:hover {
-      color: dimgrey;
-      transform: translate(-5px);
-    }
-
-    #scheduleFilterBar>a:visited {
-      color: dimgrey;
+        border-color: #bfdbfe;
+        background: #eff6ff;
+        color: #1d4ed8;
     }
 
     .pagination {
@@ -809,7 +839,7 @@
         <div class="schedule-wrapper"></div>
 
         <div id="scheduleFilterBar">
-          <a th:href="@{/planners/schedule(tid=${plannersDTO.tid})}">←</a><h2 style="margin-left: 160px; margin-bottom: -20px; margin-top: -1px;">내 일정</h2>
+          <a th:href="@{/planners/schedule(tid=${plannersDTO.tid})}">←</a><h2 style="margin-left: 160px; margin-bottom: 0px; margin-top: -1px;">내 일정</h2>
           <form action="/planners/schedule" method="get">
             <li><input type="radio" id="status_filter_all" value="" name="filter"><label
                 for="status_filter_all">전체</label></li>

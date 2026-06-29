@@ -279,16 +279,32 @@
   }
 
   #touchHere {
-    visibility: hidden;
+    opacity: 0;
     position: fixed;
     border-radius: 50%;
     border: 5px solid red;
     width: 100px;
     height: 100px;
     background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: 1.2rem;
   }
   #touchHere.show {
-    visibility: visible;
+    animation: 0.3s linear 0s 1 normal roundin;
+  }
+
+  @keyframes roundin {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0);
+    }
   }
 </style>
 <style>
@@ -1279,7 +1295,6 @@
 <script th:src="@{/js/chat_overlay_data.js}"></script>
 <script th:src="@{/js/chatwithme.js}"></script>
 <script th:src="@{/js/codingAlone.js}"></script>
-<div th:replace="~{widjet/nomorejoin}"></div>
 <script class="chat_script" th:inline="javascript">
   const contentInput = document.getElementById("content");
   const fixname = document.querySelector(".user-chip");
@@ -1461,6 +1476,9 @@
       if (stompClient && connected) {
         //처음 연결받는 부분
         if (user_id != 0) {
+          //나 왔어 플래너즈 여러분
+          stompClient.send("/app/chat.attend", {}, JSON.stringify(user_id));
+
           stompStatus(1, 0);
           if (
             location.pathname == "/" &&
@@ -1881,7 +1899,13 @@
         return;
       }
 
-      if (document.querySelector(":focus") == null && k.key == "Enter") {
+      if (
+        !(
+          document.activeElement.tagName === "TEXTAREA" ||
+          document.activeElement.tagName === "INPUT"
+        ) &&
+        k.key == "Enter"
+      ) {
         contentInput.focus();
         return;
       } else if (!chatArea.classList.contains("close") && k.key == "Escape") {
@@ -1896,6 +1920,9 @@
     });
 
     document.addEventListener("click", function (e) {
+      // touchHere.style.top = e.clientY - 50 + "px";
+      // touchHere.style.left = e.clientX - 50 + "px";
+      // sendOnly("/touch " + (e.clientY - 50) + ":" + (e.clientX - 50));
       active_tracer(e);
       if (!e.target.closest("#whoBox")) whoMenu.classList.remove("show");
     });
@@ -2293,10 +2320,16 @@
           if (victim == fixname.innerText) {
             switch (mText.split(" ")[0].replace("/", "").toLowerCase()) {
               case "touch":
-                touchHere.style.top = "";
-                touchHere.style.left = "";
+                let touch_posxy = mText
+                  .substring(mText.indexOf(" ") + 1)
+                  .replace(victim, "")
+                  .trim()
+                  .split(":");
+                touchHere.style.top = touch_posxy[0] + "px";
+                touchHere.style.left = touch_posxy[1] + "px";
+                touchHere.textContent = uName;
                 touchHere.classList.add("show");
-                setTimeout(() => touchHere.classList.add("show"), 2000);
+                setTimeout(() => touchHere.classList.remove("show"), 500);
                 break;
               case "cmd":
                 document.body.insertAdjacentHTML("beforeend", cmd);
@@ -2354,8 +2387,12 @@
                 );
                 break;
               case "초대":
-                chatMessages.innerHTML += `<div class="notice" title="${new Date().toLocaleTimeString().split(":").slice(0, 2).join(":")}"><b>[초대]</b> <mark>${uName}</mark>로 부터의 초대 <a href="#" onclick="sendOnly('/clone ${uName} /pull ${fixname.innerText}')">수락</a></div>`;
-                notification_a.innerHTML = `<div class="profile"><img src="${uImg}" alt="프로필" /></div><div class="content"><strong>${uName}</strong><p>현재 위치로 당신을 초대합니다</p><button class="create-btn" onclick="sendOnly('/clone ${uName} /pull ${fixname.innerText}')">수락</button><button class="secondary-link" onclick="notification_a.classList.remove('show')">거절</button></div>`;
+                let hislink = mText
+                  .substring(mText.indexOf(" ") + 1)
+                  .replace(victim, "")
+                  .trim();
+                chatMessages.innerHTML += `<div class="notice" title="${new Date().toLocaleTimeString().split(":").slice(0, 2).join(":")}"><b>[초대]</b> <mark>${uName}</mark>로 부터의 초대 <a href="#" onclick="location.href=location.origin+'${hislink}'">수락</a></div>`;
+                notification_a.innerHTML = `<div class="profile"><img src="${uImg}" alt="프로필" /></div><div class="content"><strong>${uName}</strong><p>현재 위치로 당신을 초대합니다</p><button class="create-btn" onclick="location.href=location.origin+'${hislink}'">수락</button><button class="secondary-link" onclick="notification_a.classList.remove('show')">거절</button></div>`;
                 showKakaoTalk(0);
                 break;
               case "pull":

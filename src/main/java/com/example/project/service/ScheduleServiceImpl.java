@@ -124,6 +124,11 @@ public class ScheduleServiceImpl implements ScheduleService {
     return new PageResultDTO<>(result, fn);
   }
 
+  @Override
+  public boolean existsMySchedule(Long tid, Long uid) {
+    return scheduleRepository.existsMySchedule(tid, uid);
+  }
+
   //관언시 잘 쓰겠습니다22
   @Override
   public PageResultDTO<ResponseScheduleDTO, Schedule> getUserScheduleList(Long tid, Long uid, int scPage, String filterStatus) {

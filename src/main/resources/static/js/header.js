@@ -203,7 +203,7 @@ function loadPopularPlanners() {
         }
         popularPlanners.innerHTML = str;
       } else {
-        `<div
+        str = `<div
           class="inform-login"
           style="
             display: flex;
@@ -363,4 +363,26 @@ function handleNotificationClick(nid, url) {
       }
     })
     .catch((error) => console.error("알림 읽음 처리 실패:", error));
+}
+
+//비동기 좀 편하게 쓰느 함수(매번 세줄네줄 귀찮어서...) 사용예시 : let 받을데이터변수 = getFetch(url)
+// 응답 JSON에서 body만 바로 꺼내주는 함수
+function getFetch(url, method = "GET") {
+  const options = { method };
+
+  return fetch(url, options)
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      return res.json(); // JSON 전체 반환
+    })
+    .then((data) => {
+      // JSON 안에서 body 필드만 꺼내서 반환
+      return data.body;
+    })
+    .catch((error) => {
+      alert("에러가 발생했습니다.\n" + error);
+      throw error;
+    });
 }

@@ -576,11 +576,21 @@ span {
     box-shadow 0.2s;
 }
 
-.profile-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 1;
+.profile-preview {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.profile-preview.has-uploaded-image img {
+  display: none;
+}
+
+#defaultImg {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  opacity: 0.72;
 }
 
 .profile-guide {

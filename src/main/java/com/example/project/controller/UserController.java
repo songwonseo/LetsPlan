@@ -95,13 +95,16 @@ public class UserController {
   @PostMapping("/modify")
   public String modify(RegisterUserDTO registerUserDTO, @RequestParam(value = "profileFile", required = false)
                        MultipartFile profileFile, @AuthenticationPrincipal AuthUserDTO user,
-                       RedirectAttributes redirectAttributes) {
+                       @RequestParam("removeFile") boolean removeFile, RedirectAttributes redirectAttributes) {
     try {
       ResponseUserDTO updatedUser = userService.modifyUser(registerUserDTO, profileFile, uploadPath);
-
-      if (user != null) {
+      if (user != null) {//
         user.setName(updatedUser.getName());
-        user.setProfileImg(updatedUser.getProfileImg());
+        if(!removeFile) {
+          if (!updatedUser.getProfileImg().equals("/img/profile.png")) {
+            user.setProfileImg(updatedUser.getProfileImg());
+          }
+        } else user.setProfileImg("/img/profile.png");
         user.setLocation(updatedUser.getLocation());
         user.setCategory(updatedUser.getCategory());
       }

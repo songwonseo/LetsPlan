@@ -97,17 +97,50 @@
                   <button type="button" class="dropdown-item" data-value="부산">
                     부산
                   </button>
-                  <button type="button" class="dropdown-item" data-value="제주">
-                    제주
+                  <button type="button" class="dropdown-item" data-value="대구">
+                    대구
                   </button>
                   <button type="button" class="dropdown-item" data-value="인천">
                     인천
                   </button>
-                  <button type="button" class="dropdown-item" data-value="대구">
-                    대구
+                  <button type="button" class="dropdown-item" data-value="광주">
+                    광주
                   </button>
-                  <button type="button" class="dropdown-item" data-value="평양">
-                    평양
+                  <button type="button" class="dropdown-item" data-value="대전">
+                    대전
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="울산">
+                    울산
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="세종">
+                    세종
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="경기">
+                    경기
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="강원">
+                    강원
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="충북">
+                    충북
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="충남">
+                    충남
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="전북">
+                    전북
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="전남">
+                    전남
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="경북">
+                    경북
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="경남">
+                    경남
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="제주">
+                    제주
                   </button>
                 </div>
               </div>
@@ -154,12 +187,89 @@
                   <button
                     type="button"
                     class="dropdown-item"
-                    data-value="스포츠"
+                    data-value="운동/스포츠"
                   >
-                    스포츠
+                    운동/스포츠
                   </button>
                   <button type="button" class="dropdown-item" data-value="음식">
                     음식
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="카페">
+                    카페
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="게임">
+                    게임
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="영화/드라마"
+                  >
+                    영화/드라마
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="공연/문화"
+                  >
+                    공연/문화
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="사진">
+                    사진
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="드라이브"
+                  >
+                    드라이브
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="반려동물"
+                  >
+                    반려동물
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="봉사활동"
+                  >
+                    봉사활동
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="자기계발"
+                  >
+                    자기계발
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="독서">
+                    독서
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="음악">
+                    음악
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="전시회"
+                  >
+                    전시회
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="쇼핑">
+                    쇼핑
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    data-value="맛집탐방"
+                  >
+                    맛집탐방
+                  </button>
+                  <button type="button" class="dropdown-item" data-value="기타">
+                    기타
                   </button>
                 </div>
               </div>
@@ -197,7 +307,9 @@
         </div>
       </section>
     </main>
+
     <div th:replace="~{widjet/kpay}"></div>
+    <div th:replace="~{widjet/patchnote :: patchnote}"></div>
     <script th:inline="javascript">
       const isAuthenticated =
         /*[[${#authorization.expression('isAuthenticated()')}]]*/ "isAuthenticated";
@@ -240,6 +352,7 @@
     </script>
 
     <script th:src="@{/js/header.js}"></script>
+    <script src="/js/popup.js"></script>
     <div th:replace="~{layout/footer}"></div>
     <div th:replace="~{widjet/starter}"></div>
   </body>

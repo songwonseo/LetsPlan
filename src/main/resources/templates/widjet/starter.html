@@ -1,146 +1,255 @@
-<div id="planner-overlay"></div>
-<h1 onclick="stopPlannerText()">SKIP</h1>
+<div id="intro1">
+  <div id="line"></div>
+</div>
+
+<div id="intro2">
+  <div id="planners">PLANNERS</div>
+</div>
 
 <style>
-  #planner-overlay {
+  #intro1,
+  #intro2 {
     position: fixed;
     inset: 0;
-    background: black;
-    display: none;
+    display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
-    z-index: 8000;
   }
 
-  #planner-overlay + h1 {
-    position: fixed;
-    bottom: 10px;
-    right: 10px;
-    font-size: 120px;
-    text-shadow: 5px 5px 0 rgba(150, 150, 150, 0.6);
-    color: #fff;
-    z-index: 9000;
+  #intro1 {
+    background: #fff;
+    color: royalblue;
+    font-family: "맑은 고딕", "나눔스퀘어", sans-serif;
+    font-weight: bold;
+    font-size: 80px;
+    z-index: 1000;
   }
 
-  #planner-overlay + h1:before {
-    content: ">>> ";
-  }
-  @keyframes arrowmove {
-    0% {
-      content: ">";
-      color: gray;
-    }
-    50% {
-      content: ">>";
-      color: lightgray;
-    }
-    80% {
-      content: ">>>";
-      color: #fff;
-    }
-  }
-  #planner-overlay + h1:hover:before {
-    animation: 0.8s linear 0s infinite arrowmove;
+  #line {
+    white-space: pre;
   }
 
-  .planner-text {
-    position: absolute;
-    color: #d00000;
-    font-family: "궁서", "Gungsuh", serif;
-    font-size: 100px;
-    white-space: nowrap;
+  #intro2 {
+    background: #0050d8;
+    display: none;
+    z-index: 2000;
+  }
+
+  #planners {
+    color: white;
+    font-size: 140px;
+    font-style: italic;
+    font-weight: bold;
     opacity: 0;
-    transform: scale(1);
-    filter: blur(0px);
-    text-shadow: 0 0 8px rgba(255, 0, 0, 0.4);
-    pointer-events: none;
+    transform: scale(0.2);
   }
 </style>
 
 <script>
-  const plannerTexts = [
-    "네 명이 오리라.",
-    "넷의 피로 길을 열리니.",
-    "네가 바란 자의 피다.",
-    "구원자여...어머니여...",
-    "성역으로 돌아오소서.",
-    "플래너즈...",
-  ];
+  const line = document.getElementById("line");
+  const intro1 = document.getElementById("intro1");
+  const intro2 = document.getElementById("intro2");
+  const planners = document.getElementById("planners");
 
-  let plannerStopped = false;
-  let plannerTimeouts = [];
-  function playPlannerText() {
-    const overlay = document.getElementById("planner-overlay");
-    overlay.style.display = "flex";
-    overlay.innerHTML = "";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const TYPE_SPEED = 120;
 
-    const fadeInTime = 1500; // 1~2초 사이
-    const fadeOutTime = 2000; // 3초 미만
-    const visibleTime = 2000;
-    const overlap = 300;
-
-    let currentDelay = 0;
-
-    plannerTexts.forEach((text, index) => {
-      const setid = setTimeout(() => {
-        if (plannerStopped) return;
-
-        const el = document.createElement("div");
-        el.className = "planner-text";
-        el.textContent = text;
-        overlay.prepend(el);
-
-        // 페이드 인
-        requestAnimationFrame(() => {
-          el.style.transition = `opacity ${fadeInTime}ms ease,
-               transform ${fadeInTime}ms ease`;
-
-          el.style.opacity = "1";
-          el.style.transform = "scale(1.2)";
-        });
-
-        // 마지막 문구 처리
-        if (index === plannerTexts.length - 1) {
-          setTimeout(() => {
-            overlay.nextElementSibling.remove();
-            overlay.remove();
-          }, 3000);
-
-          return;
-        }
-
-        // 일반 문구 페이드 아웃
-        setTimeout(() => {
-          el.style.transition = `opacity ${fadeOutTime}ms ease,
-               filter ${fadeOutTime * 0.5}ms ease`;
-
-          el.style.filter = "blur(8px)";
-          el.style.opacity = "0";
-        }, visibleTime);
-
-        // 제거
-        setTimeout(() => {
-          el.remove();
-        }, visibleTime + fadeOutTime);
-      }, currentDelay);
-
-      currentDelay += visibleTime + fadeOutTime - overlap;
-      plannerTimeouts.push(setid);
-    });
+  async function typeText(text) {
+    for (const ch of text) {
+      line.textContent += ch;
+      await sleep(TYPE_SPEED);
+    }
   }
 
-  function stopPlannerText() {
-    plannerStopped = true;
+  async function playIntro() {
+    // ===== 저기, =====
+    line.textContent = "마!";
 
-    plannerTimeouts.forEach(clearTimeout);
-    plannerTimeouts.length = 0;
+    await line.animate(
+      [
+        {
+          transform: "scale(0)",
+          opacity: 0,
+        },
+        {
+          transform: "scale(1.4)",
+          opacity: 1,
+          offset: 0.45,
+        },
+        {
+          transform: "scale(.9)",
+          offset: 0.7,
+        },
+        {
+          transform: "scale(1.08)",
+          offset: 0.88,
+        },
+        {
+          transform: "scale(1)",
+        },
+      ],
+      {
+        duration: 550,
+        fill: "forwards",
+        easing: "ease-out",
+      },
+    ).finished;
 
-    const overlay = document.getElementById("planner-overlay");
-    overlay.nextElementSibling.remove();
-    if (overlay) overlay.remove();
+    await sleep(500);
+
+    // ===== 내일 뭐해? =====
+    await typeText(" 내일 머하노!");
+
+    await sleep(500);
+
+    // ===== 왼쪽으로 슉 사라짐 =====
+    await line.animate(
+      [
+        {
+          transform: "translateX(0)",
+          opacity: 1,
+        },
+        {
+          transform: "translateX(-250px)",
+          opacity: 0,
+        },
+      ],
+      {
+        duration: 350,
+        fill: "forwards",
+        easing: "ease-in",
+      },
+    ).finished;
+
+    // 리셋
+    line.textContent = "";
+    line.getAnimations().forEach((a) => a.cancel());
+
+    line.style.opacity = "1";
+    line.style.transform = "none";
+
+    await sleep(200);
+
+    // ===== 같이 갈래? =====
+    line.animate(
+      [
+        { transform: "scale(.9)" },
+        { transform: "scale(1.08)" },
+        { transform: "scale(1)" },
+      ],
+      {
+        duration: 250,
+        fill: "forwards",
+      },
+    );
+
+    await typeText("같이 가자 안카나!");
+
+    await sleep(700);
+
+    // ===== 아래에서 물결처럼 차오르는 파란 막 =====
+    const wave = document.createElement("div");
+
+    wave.style.cssText = `
+    position:fixed;
+    left:0;
+    bottom:-100%;
+    width:100%;
+    height:120%;
+    background:dodgerblue;
+    border-radius:45% 45% 0 0;
+    z-index:1500;
+  `;
+
+    document.body.appendChild(wave);
+
+    await wave.animate(
+      [
+        {
+          transform: "translateY(100%) scaleX(1)",
+        },
+        {
+          transform: "translateY(-15%) scaleX(1.1)",
+        },
+        {
+          transform: "translateY(0)",
+        },
+      ],
+      {
+        duration: 300,
+        fill: "forwards",
+        easing: "ease-out",
+      },
+    ).finished;
+
+    intro1.style.display = "none";
+    wave.remove();
+
+    // ===== PLANNERS =====
+    intro2.style.display = "flex";
+
+    await planners.animate(
+      [
+        {
+          opacity: 0,
+          transform: "scale(.1)",
+        },
+        {
+          opacity: 1,
+          transform: "scale(1.25)",
+        },
+        {
+          transform: "scale(.95)",
+        },
+        {
+          transform: "scale(1.08)",
+        },
+        {
+          opacity: 1,
+          transform: "scale(1)",
+        },
+      ],
+      {
+        duration: 500,
+        fill: "forwards",
+        easing: "ease-out",
+      },
+    ).finished;
+
+    await sleep(2000);
+
+    // ===== 글씨 팝아웃 =====
+    planners.animate(
+      [
+        {
+          opacity: 1,
+          transform: "scale(1)",
+        },
+        {
+          opacity: 0,
+          transform: "scale(.2)",
+        },
+      ],
+      {
+        duration: 300,
+        fill: "forwards",
+        easing: "ease-in",
+      },
+    );
+
+    // ===== 화면 디졸브 =====
+    await intro2.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 1000,
+      fill: "forwards",
+    }).finished;
+
+    intro1.remove();
+    intro2.remove();
   }
 
-  if (sessionStorage.length == 0) playPlannerText();
-  else document.querySelector('[onclick^="stopPlannerText"]').remove();
+  if (sessionStorage.length == 0) playIntro();
+  else {
+    intro1.remove();
+    intro2.remove;
+  }
 </script>

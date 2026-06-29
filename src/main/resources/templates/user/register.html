@@ -77,6 +77,7 @@
 
       .profile-preview {
         display: flex;
+        position: relative;
         align-items: center;
         justify-content: center;
         overflow: hidden;
@@ -93,8 +94,14 @@
       }
 
       .profile-preview img {
-        width: 52px;
-        height: 52px;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .profile-preview img[src="/img/profile.png"] {
+        width: 56px;
+        height: 56px;
         object-fit: contain;
         opacity: 0.72;
       }
@@ -255,6 +262,20 @@
         box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
       }
 
+      .remove-img-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        cursor: pointer;
+        margin: 0;
+      }
+
       @media (max-width: 660px) {
         .register-panel {
           width: min(100%, 430px);
@@ -289,7 +310,19 @@
               id="profilePreview"
               for="profileImage"
             >
-              <img th:src="@{/img/profile.png}" alt="기본 프로필" />
+              <img
+                id="defaultImg"
+                th:src="@{/img/profile.png}"
+                alt="기본 프로필"
+              />
+              <button
+                type="button"
+                id="removeBtn"
+                class="remove-img-btn"
+                style="display: none"
+              >
+                ×
+              </button>
             </label>
             <label
               class="file-trigger"
@@ -348,10 +381,21 @@
                 <option value="">지역 선택</option>
                 <option value="서울">서울</option>
                 <option value="부산">부산</option>
-                <option value="제주">제주</option>
-                <option value="인천">인천</option>
                 <option value="대구">대구</option>
-                <option value="평양">평양</option>
+                <option value="인천">인천</option>
+                <option value="광주">광주</option>
+                <option value="대전">대전</option>
+                <option value="울산">울산</option>
+                <option value="세종">세종</option>
+                <option value="경기">경기</option>
+                <option value="강원">강원</option>
+                <option value="충북">충북</option>
+                <option value="충남">충남</option>
+                <option value="전북">전북</option>
+                <option value="전남">전남</option>
+                <option value="경북">경북</option>
+                <option value="경남">경남</option>
+                <option value="제주">제주</option>
               </select>
             </div>
 
@@ -364,8 +408,23 @@
                 <option value="여행">여행</option>
                 <option value="스터디">스터디</option>
                 <option value="취미">취미</option>
-                <option value="스포츠">스포츠</option>
+                <option value="운동/스포츠">운동/스포츠</option>
                 <option value="음식">음식</option>
+                <option value="카페">카페</option>
+                <option value="게임">게임</option>
+                <option value="영화/드라마">영화/드라마</option>
+                <option value="공연/문화">공연/문화</option>
+                <option value="사진">사진</option>
+                <option value="드라이브">드라이브</option>
+                <option value="반려동물">반려동물</option>
+                <option value="봉사활동">봉사활동</option>
+                <option value="자기계발">자기계발</option>
+                <option value="독서">독서</option>
+                <option value="음악">음악</option>
+                <option value="전시회">전시회</option>
+                <option value="쇼핑">쇼핑</option>
+                <option value="맛집탐방">맛집탐방</option>
+                <option value="기타">기타</option>
               </select>
             </div>
           </div>
@@ -452,21 +511,50 @@
               return;
             }
 
+            const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+
+            if (file.size > MAX_SIZE) {
+              alert("이미지 용량이 너무 큽니다.");
+
+              input.value = "";
+
+              return;
+            }
+
             const reader = new FileReader();
             reader.onload = function (event) {
               const preview = document.getElementById("profilePreview");
-              preview.style.backgroundImage =
-                "url(" + event.target.result + ")";
+              preview.style.backgroundImage = `url(${event.target.result})`;
               preview.style.backgroundSize = "cover";
               preview.style.backgroundPosition = "center";
-              preview.innerHTML = "";
+              defaultImg.style.display = "none";
+              removeBtn.style.display = "block";
             };
             reader.readAsDataURL(file);
           });
+
+        document.querySelectorAll(".remove-img-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+
+            e.stopPropagation();
+
+            profileImage.value = "";
+
+            profilePreview.style.backgroundImage = "";
+
+            defaultImg.style.display = "block";
+            btn.style.display = "none";
+          });
+        });
       })();
 
       //오창
       const location1 = document.querySelector("[name=location]");
+      const selectableValues = (select) =>
+        Array.from(select.options)
+          .map((option) => option.value)
+          .filter(Boolean);
 
       email.addEventListener("keyup", function (k) {
         if (k.key == " ") {
@@ -475,10 +563,8 @@
             email.value = keyval.repeat(3) + "@" + keyval.repeat(3);
             password.value = keyval.repeat(3);
             passwordConfirm.value = keyval.repeat(3);
-            location1.value = rand(
-              location1.innerText.split("\n").slice(1, 10),
-            );
-            category.value = rand(category.innerText.split("\n").slice(1, 10));
+            location1.value = rand(selectableValues(location1));
+            category.value = rand(selectableValues(category));
           }
         }
       });

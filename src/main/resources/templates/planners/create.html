@@ -92,6 +92,7 @@
 
       .image-preview {
         display: flex;
+        position: relative;
         align-items: center;
         justify-content: center;
         overflow: hidden;
@@ -376,6 +377,20 @@
         box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
       }
 
+      .remove-img-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        cursor: pointer;
+        margin: 0;
+      }
+
       @media (max-width: 760px) {
         .page-container {
           padding: 88px 18px 40px;
@@ -438,7 +453,19 @@
               id="thumbnailPreview"
               for="plannersThumbnail"
             >
-              <img th:src="@{/img/thumbnail.png}" alt="기본 썸네일" />
+              <img
+                id="thumbnail"
+                th:src="@{/img/thumbnail.png}"
+                alt="기본 썸네일"
+              />
+              <button
+                type="button"
+                id="thumbnailRemoveBtn"
+                class="remove-img-btn"
+                style="display: none"
+              >
+                ×
+              </button>
             </label>
             <p class="image-size"></p>
             <label
@@ -467,7 +494,15 @@
               id="bannerPreview"
               for="plannersBanner"
             >
-              <img th:src="@{/img/banner.png}" alt="기본 배너" />
+              <img id="banner" th:src="@{/img/banner.png}" alt="기본 배너" />
+              <button
+                type="button"
+                id="bannerRemoveBtn"
+                class="remove-img-btn"
+                style="display: none"
+              >
+                ×
+              </button>
             </label>
             <p class="image-size"></p>
             <label
@@ -547,10 +582,21 @@
                 <option value="">지역 선택</option>
                 <option value="서울">서울</option>
                 <option value="부산">부산</option>
-                <option value="제주">제주</option>
-                <option value="인천">인천</option>
                 <option value="대구">대구</option>
-                <option value="평양">평양</option>
+                <option value="인천">인천</option>
+                <option value="광주">광주</option>
+                <option value="대전">대전</option>
+                <option value="울산">울산</option>
+                <option value="세종">세종</option>
+                <option value="경기">경기</option>
+                <option value="강원">강원</option>
+                <option value="충북">충북</option>
+                <option value="충남">충남</option>
+                <option value="전북">전북</option>
+                <option value="전남">전남</option>
+                <option value="경북">경북</option>
+                <option value="경남">경남</option>
+                <option value="제주">제주</option>
               </select>
               <p class="field-help">플래너즈의 활동 지역을 선택하세요.</p>
             </div>
@@ -564,8 +610,23 @@
                 <option value="여행">여행</option>
                 <option value="스터디">스터디</option>
                 <option value="취미">취미</option>
-                <option value="스포츠">스포츠</option>
+                <option value="운동/스포츠">운동/스포츠</option>
                 <option value="음식">음식</option>
+                <option value="카페">카페</option>
+                <option value="게임">게임</option>
+                <option value="영화/드라마">영화/드라마</option>
+                <option value="공연/문화">공연/문화</option>
+                <option value="사진">사진</option>
+                <option value="드라이브">드라이브</option>
+                <option value="반려동물">반려동물</option>
+                <option value="봉사활동">봉사활동</option>
+                <option value="자기계발">자기계발</option>
+                <option value="독서">독서</option>
+                <option value="음악">음악</option>
+                <option value="전시회">전시회</option>
+                <option value="쇼핑">쇼핑</option>
+                <option value="맛집탐방">맛집탐방</option>
+                <option value="기타">기타</option>
               </select>
               <p class="field-help">플래너즈의 카테고리를 선택하세요.</p>
             </div>
@@ -632,9 +693,17 @@
           return;
         }
 
-        function bindImagePreview(inputId, previewId) {
+        function bindImagePreview(
+          inputId,
+          previewId,
+          removeBtnId,
+          imgId,
+          defaultSrc,
+        ) {
           const input = document.getElementById(inputId);
           const preview = document.getElementById(previewId);
+          const removeBtn = document.getElementById(removeBtnId);
+          const img = document.getElementById(imgId);
 
           input.addEventListener("change", function (e) {
             const file = e.target.files[0];
@@ -643,20 +712,53 @@
               return;
             }
 
+            const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+
+            if (file.size > MAX_SIZE) {
+              alert("이미지 용량이 너무 큽니다.");
+
+              input.value = "";
+
+              return;
+            }
+
             const reader = new FileReader();
             reader.onload = function (event) {
-              preview.style.backgroundImage =
-                "url(" + event.target.result + ")";
+              preview.style.backgroundImage = `url(${event.target.result})`;
               preview.style.backgroundSize = "cover";
               preview.style.backgroundPosition = "center";
-              preview.innerHTML = "";
+              img.style.display = "none";
+              removeBtn.style.display = "block";
             };
             reader.readAsDataURL(file);
           });
+
+          removeBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            input.value = "";
+            preview.style.backgroundImage = "";
+            img.src = defaultSrc;
+            img.style.display = "block";
+            removeBtn.style.display = "none";
+          });
         }
 
-        bindImagePreview("plannersThumbnail", "thumbnailPreview");
-        bindImagePreview("plannersBanner", "bannerPreview");
+        bindImagePreview(
+          "plannersThumbnail",
+          "thumbnailPreview",
+          "thumbnailRemoveBtn",
+          "thumbnail",
+          "/img/thumbnail.png",
+        );
+        bindImagePreview(
+          "plannersBanner",
+          "bannerPreview",
+          "bannerRemoveBtn",
+          "banner",
+          "/img/banner.png",
+        );
 
         form.addEventListener("submit", function (e) {
           const requiredFields = [

@@ -14,8 +14,10 @@ import java.util.List;
 public interface ScheduleService {
 
   /* 플래너즈 안에서 일정 목록 조회 */
-  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO,
-      String filterStatus);
+  PageResultDTO<ResponseScheduleDTO, Schedule> getScheduleList(Long tid, Long uid, PageRequestDTO pageRequestDTO, String filterStatus);
+
+  /* 플래너즈 안에서 내 일정이 존재하는지 여부 조회 */
+  boolean existsMySchedule(Long tid, Long uid);
 
   /* 플래너즈 안에서 내 일정 목록 조회 */
   PageResultDTO<ResponseScheduleDTO, Schedule> getUserScheduleList(Long tid, Long uid, int scPage, String filterStatus);
