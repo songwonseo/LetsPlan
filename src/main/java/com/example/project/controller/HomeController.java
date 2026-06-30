@@ -25,4 +25,18 @@ public class HomeController {
   public String test() {
     return "/test";
   }
+
+  
+  @GetMapping("confirm")
+  public void confirm() {
+  }
+
+    @GetMapping("privacy")
+  public void privacy() {
+  }
+
+    @GetMapping("intro")
+  public String introduce() {
+    return "introduction";
+  }
 }

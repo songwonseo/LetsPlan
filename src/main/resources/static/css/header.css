@@ -473,6 +473,11 @@ body {
   opacity: 1;
 }
 
+.search-box input::-webkit-search-cancel-button {
+  margin-right: 30px;
+  cursor: pointer;
+}
+
 .search-box button {
   width: 96px;
   height: 64px;

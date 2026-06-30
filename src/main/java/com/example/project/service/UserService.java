@@ -21,7 +21,7 @@ public interface UserService {
 
   List<ResponseUserDTO> searchUsersByEmail(String email);
 
-  ResponseUserDTO modifyUser(RegisterUserDTO registerUserDTO, MultipartFile profileFile, String uploadPath) throws IOException;
+  ResponseUserDTO modifyUser(RegisterUserDTO registerUserDTO, MultipartFile profileFile, String uploadPath, boolean removeFile) throws IOException;
 
   default User dtoToEntity(RegisterUserDTO registerUserDTO) {
     User user = User.builder()

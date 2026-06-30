@@ -328,7 +328,8 @@ private void weatherNews(ChatDTO message){
 
   @GetMapping("/chat")
   public String chatPage(@AuthenticationPrincipal AuthUserDTO user, Model model) {
-    model.addAttribute("username", user.getName());
+    ResponseUserDTO userDTO = userService.searchUserByUid(user.getUid());
+    model.addAttribute("username", userDTO.getName());
     return "chat";
   }
 
@@ -511,24 +512,43 @@ public void move(Map<String, Object> msg) {
     );
 }
 
+@MessageMapping("/player.hit")
+public void hit(Map<String, Object> msg) {
+    String sid = String.valueOf(msg.get("sid"));
+    if (sid == null || "null".equals(sid)) return;
+
+    msg.put("type", "hit");
+
+    messagingTemplate.convertAndSend(
+        "/topic/game." + sid,
+        (Object) msg
+    );
+}
+
 @MessageMapping("/chat.attend")
-public void attend(Long uid) {
+public void attend(Map<String,Object> userattend) {
+  Long uid = Long.valueOf(userattend.get("uid").toString());
     if(uid!=null){
       Optional<User> optionalUser = userRepository.findById(uid);
       if (optionalUser.isPresent()) {
         ResponseUserDTO mydto = userService.entityToDto(optionalUser.get());
         List<Long> myplanners = plannersService.getMyPlannersTid(uid);
+        Map<String,Object> userType = new HashMap<>();
+        userType.put("user", mydto);
+        userType.put("url", userattend.get("url").toString());
         if (!myplanners.isEmpty()) {
           // 각 tid별로 메시지 브로드캐스트
           myplanners.forEach(tid -> {
-            System.out.println(">>>" + tid);
+            // System.out.println(">>>" + tid);
             messagingTemplate.convertAndSend(
                 "/topic/planners." + tid,
-                mydto
+                (Object) userType
             );
           });
         }
       }
     }
 }
+
+
 }

@@ -2,6 +2,7 @@
 <div id="owpick_overlay"></div>
 <div id="fpsLobby">
   <canvas id="fpsCanvas"></canvas>
+  <div id="scopeOverlay"></div>
   <div id="crosshair"></div>
   <div class="weapon left"></div>
   <div class="weapon right"></div>
@@ -15,6 +16,24 @@
   </div>
 </div>
 <style>
+  #scopeOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999999;
+    pointer-events: none;
+    display: none;
+
+    background: radial-gradient(
+      circle,
+      transparent 0 34%,
+      rgba(0, 0, 0, 0.85) 36%
+    );
+  }
+
+  #scopeOverlay img {
+    width: min(90vh, 90vw);
+  }
+
   #scoreHud {
     position: fixed;
     left: 25px;
@@ -460,6 +479,14 @@
   const playerHeight = 0.5;
   const groundY = 0;
 
+  let zooming = false;
+  const NORMAL_FOV = 75;
+  const ZOOM_FOV = 10;
+  const weaponLeft = document.querySelector(".weapon.left");
+  const weaponRight = document.querySelector(".weapon.right");
+
+  const scopeOverlay = document.getElementById("scopeOverlay");
+
   const root = document.getElementById("owpick_overlay");
   root.innerHTML = `
   <div class="owpick_header">
@@ -644,6 +671,10 @@
 
   document.addEventListener("keydown", (e) => {
     // if (!fpsLobby.classList.contains("show")) return;
+    if (e.key.toLowerCase() === "x" && gameStarted) {
+      endGameAndSendScore();
+    }
+
     if (!gameStarted) return;
 
     if (e.key === " ") {
@@ -727,11 +758,17 @@
       isGrounded = true;
     }
 
-    document.querySelector(".weapon.left").style.transform =
-      `rotate(-25deg) translate(${yaw * 40}px, ${pitch * 20}px)`;
-    document.querySelector(".weapon.right").style.transform =
-      `rotate(25deg) translate(${yaw * 40}px, ${pitch * 20}px)`;
+    weaponLeft.style.transform = `
+rotate(-25deg)
+translate(${yaw * 40}px,${pitch * 20}px)
+translateY(${zooming ? 40 : 0}px)
+`;
 
+    weaponRight.style.transform = `
+rotate(25deg)
+translate(${yaw * 40}px,${pitch * 20}px)
+translateY(${zooming ? 40 : 0}px)
+`;
     if (targetBoard.userData.shake > 0) {
       targetBoard.position.z =
         -15 + Math.sin(Date.now() * 0.05) * targetBoard.userData.shake;
@@ -764,12 +801,22 @@
     for (const id in enemies) {
       const e = enemies[id];
 
-      const smooth = getSmoothedState(e); // ⭐ 여기 호출
-      if (!smooth) continue;
+      const state = getSmoothedState(e);
+      if (!state) continue;
 
-      e.position.copy(smooth.pos); // ⭐ 렌더 반영
-      e.rotation.y = smooth.yaw;
+      e.position.copy(state.pos);
+
+      // ⭐ 이미지 평면만 카메라를 바라봄
+      e.userData.body.lookAt(camera.position);
+
+      // 이름표도 항상 카메라 바라보게
+      e.userData.nameSprite.lookAt(camera.position);
     }
+
+    const targetFov = zooming ? ZOOM_FOV : NORMAL_FOV;
+
+    camera.fov += (targetFov - camera.fov) * 0.08;
+    camera.updateProjectionMatrix();
 
     renderer.render(scene, camera);
   }
@@ -787,7 +834,30 @@
     if (!fpsLobby.classList.contains("show")) return;
     if (e.button === 0) {
       shoot();
-    } else endGameAndSendScore();
+    }
+  });
+
+  document.addEventListener("mousedown", (e) => {
+    if (!fpsLobby.classList.contains("show")) return;
+    if (e.button === 2) {
+      zooming = true;
+      camera.fov = 35;
+      camera.updateProjectionMatrix();
+      scopeOverlay.style.display = "block";
+      scopeOverlay.style.display = zooming ? "flex" : "none";
+      crosshair.style.opacity = zooming ? 0 : 1;
+    }
+  });
+
+  document.addEventListener("mouseup", (e) => {
+    if (e.button === 2) {
+      zooming = false;
+      camera.fov = 75;
+      camera.updateProjectionMatrix();
+      scopeOverlay.style.display = "none";
+      scopeOverlay.style.display = zooming ? "flex" : "none";
+      crosshair.style.opacity = zooming ? 0 : 1;
+    }
   });
 
   function shoot() {
@@ -973,15 +1043,23 @@
   function createEnemy(data) {
     const group = new THREE.Group();
 
-    // 몸통 (임시 큐브 or 나중에 모델)
+    const texuser = new THREE.TextureLoader().load(data.image);
+
     const body = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 1.8, 1),
-      new THREE.MeshStandardMaterial({ color: 0xff4444 }),
+      new THREE.PlaneGeometry(1.3, 1.8),
+      new THREE.MeshBasicMaterial({
+        map: texuser,
+        transparent: true,
+        side: THREE.DoubleSide,
+      }),
     );
 
     group.add(body);
 
-    // 이름표 (HTML 느낌 대신 간단 mesh or sprite)
+    // ⭐ 추가
+    group.userData.body = body;
+
+    // 이름표
     const canvas = document.createElement("canvas");
     canvas.width = 256;
     canvas.height = 64;
@@ -999,7 +1077,9 @@
 
     group.add(sprite);
 
-    // 위치 초기화
+    // ⭐ 추가 (선택사항)
+    group.userData.nameSprite = sprite;
+
     group.position.set(data.x, data.y, data.z);
 
     scene.add(group);
@@ -1038,6 +1118,7 @@
         sid: sid,
         name: selectedHero?.name,
         uid: MY_USER_ID,
+        image: selectedHero?.image,
         x: camera.position.x,
         y: camera.position.y,
         z: camera.position.z,

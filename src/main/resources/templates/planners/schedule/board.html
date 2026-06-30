@@ -39,12 +39,26 @@
         }
 
         /* ========================= BACKGROUND ========================= */
+
+        /* 썸네일 있을때(꽉차게) */
         .detail-overlay {
             position: absolute;
             inset: 0;
-            background-size: auto;
-            background-position: top;
+            background-size: contain;
+            background-position: center;
             background-repeat: repeat;
+            opacity: 0;
+            transition: opacity .35s ease;
+        }
+
+        /* 썸네일 없을때(딱맞게) */ 
+        .detail-overlay[style*="letsplan.png"] {
+            position: absolute;
+            inset: 0;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #d1d5db;
             opacity: 0;
             transition: opacity .35s ease;
         }
@@ -280,19 +294,15 @@
         }
 
         .create-schedule-btn:hover {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
-        transform: translateY(-1px);
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
+            transform: translateY(-1px);
         }
 
         .create-schedule-btn:active {
-        transform: translateY(0);
-        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
-        }
-
-        .create-schedule-btn:hover:before {
-            content: "+ ";
+            transform: translateY(0);
+            box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
         }
 
         .join-planners-btn {
@@ -305,6 +315,7 @@
             cursor: pointer;
             transition: all .25s ease;
             box-shadow: .1rem .1rem 0 slategray;
+            font-weight: 600;
         }
 
         .join-planners-btn:hover {
@@ -416,6 +427,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            background-color: #e5e7eb;
         }
 
         [class^="badge-"] {
@@ -828,16 +840,16 @@
                         <form action="/planners/schedule" method="get">
                             <input type="hidden" name="tid" th:value="${plannersDTO.tid}" />
                             <li>
-                            <input type="radio" id="status_filter_all" value="" name="filter">
-                            <label for="status_filter_all">전체</label>
+                                <input type="radio" id="status_filter_all" value="" name="filter">
+                                <label for="status_filter_all">전체</label>
                             </li>
                             <li>
-                            <input type="radio" id="status_filter_pending" value="PENDING" name="filter">
-                            <label for="status_filter_pending">조정중</label>
+                                <input type="radio" id="status_filter_pending" value="PENDING" name="filter">
+                                <label for="status_filter_pending">조정중</label>
                             </li>
                             <li>
-                            <input type="radio" id="status_filter_scheduled" value="SCHEDULED" name="filter">
-                            <label for="status_filter_scheduled">조정완료</label>
+                                <input type="radio" id="status_filter_scheduled" value="SCHEDULED" name="filter">
+                                <label for="status_filter_scheduled">조정완료</label>
                             </li>
                         </form>
                         <a th:if="${isMember}" th:href="@{/planners/schedule/calendar(tid=${plannersDTO.tid})}">
@@ -892,7 +904,7 @@
                                 </button>
                                 <button class="create-schedule-btn"
                                     th:onclick="|location.href='@{/planners/schedule/invite(tid=${plannersDTO.tid})}'|"><span
-                                        class="btn-default">새 일정 만들기</span>
+                                        class="btn-default"> + 새 일정 만들기</span>
                                 </button>
                             </div>
                         </div>
@@ -908,7 +920,7 @@
                         <div sec:authorize="isAuthenticated()" th:if="${isMember}"><span>일정을 만들어 볼까요?</span><br>
                             <button class="create-schedule-btn"
                                 th:onclick="|location.href='@{/planners/schedule/invite(tid=${plannersDTO.tid})}'|"><span
-                                    class="btn-default">새 일정 만들기</span></button>
+                                    class="btn-default">+ 새 일정 만들기</span></button>
                         </div>
                         <span sec:authorize="isAnonymous()">로그인 후에 일정을 생성할 수 있습니다</span>
                     </div>
@@ -918,9 +930,9 @@
                             th:data-sid="${schedule.sid}">
                             <span class="badge-new"
                                 th:if="${#temporals.format(schedule.regdate, 'yyyy-MM-dd') == #temporals.format(T(java.time.LocalDate).now(), 'yyyy-MM-dd')}">⭐
-                                신규</span>
+                                오늘 생성</span>
                             <div class="schedule-thumb">
-                                <img th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/thumbnail.png'?'/img/엄준식.jpg':schedule.scheduleThumbnail}"
+                                <img th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/letsplan.png'?'/img/letsplan2.png':schedule.scheduleThumbnail}"
                                     alt="">
                                 <span class="badge-pending"
                                     th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).PENDING}">일정
@@ -941,7 +953,8 @@
                                         <span class="createdMy" th:if="${schedule.creatorUid == currentUserUid}">내
                                             일정</span>
                                         <span class="joinedMy"
-                                            th:if="${schedule.creatorUid != currentUserUid && schedule.userStatus==T(com.example.project.entity.ScheduleRole).FOLLOWER}">참가 중</span>
+                                            th:if="${schedule.creatorUid != currentUserUid && schedule.userStatus==T(com.example.project.entity.ScheduleRole).FOLLOWER}">참가
+                                            중</span>
                                         [[${schedule.title}]]
                                     </div>
                                     <div class="owner">
@@ -1062,7 +1075,7 @@
                         });
                 }
 
-                //디테일 html 생성 함수 (매개변수는 비동기 데이타)
+                // 디테일 html 생성 함수 (매개변수는 비동기 데이타)
                 function renderDetail(responseBody) {
                     const scheduleDTO = responseBody.schDTO;
                     scheduleDetailPanel.innerHTML = `
@@ -1092,7 +1105,7 @@
                             ${scheduleDTO.userStatus === 'CREATOR' && scheduleDTO.status !== 'CLOSED' ? `<button id="removeBtn" class="remove-btn" data-sid="${scheduleDTO.sid}" onclick="removeSchedule(this.dataset.sid)">삭제하기</button>` : ''}
                             ${scheduleDTO.status === 'PENDING' ? `<button id="joinBtn" class="join-btn" data-sid="${scheduleDTO.sid}" onclick="participate(this.dataset.sid, '${scheduleDTO.status}')">참가하기</button>` :
                                 `<button id="joinBtn" class="detail-btn" data-sid="${scheduleDTO.sid}" onclick="participate(this.dataset.sid, '${scheduleDTO.status}')">상세보기</button>`}
-                            <button class="create-schedule-btn" onclick="location.href='/planners/schedule/invite?tid=${new URLSearchParams(window.location.search).get('tid')}'">새 일정 만들기</button>
+                            <button class="create-schedule-btn" onclick="location.href='/planners/schedule/invite?tid=${new URLSearchParams(window.location.search).get('tid')}'"> + 새 일정 만들기</button>
                         </div>`)) +
                         `</div>`;
                 }

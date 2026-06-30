@@ -21,9 +21,9 @@
       <section class="home-hero" aria-label="플래너즈 검색">
         <div class="hero-inner">
           <h1>
-            <!-- 취미를 공유하고,<br /> -->
-            <!-- <span>플래너즈</span>와 함께 특별한 순간을 만들어보세요! -->
-            <span> 플래너즈 </span> 섭종까지 <br /><span
+            취미를 공유하고,<br />
+            <span>플래너즈</span>와 함께 특별한 순간을 만들어보세요!
+            <!-- <span> 플래너즈 </span> 섭종까지 <br /><span
               id="timer"
               style="color: red"
             ></span>
@@ -38,7 +38,16 @@
                 padding-inline: 10px;
               "
               >후원</a
-            >이 필요해요🤑👌
+            >이 필요해요🤑👌 <br /><a
+              style="text-decoration: none"
+              href="http://simsim.dothome.co.kr/"
+              >게임하러 가기</a
+            >
+            <br /><a
+              style="text-decoration: none"
+              href="http://10.100.105.20:3000"
+              >게임하러 가기2</a
+            > -->
           </h1>
 
           <form
@@ -308,8 +317,8 @@
       </section>
     </main>
 
-    <div th:replace="~{widjet/kpay}"></div>
-    <div th:replace="~{widjet/patchnote :: patchnote}"></div>
+    <!-- <div th:replace="~{widjet/kpay}"></div> -->
+    <!-- <div th:replace="~{widjet/patchnote :: patchnote}"></div> -->
     <script th:inline="javascript">
       const isAuthenticated =
         /*[[${#authorization.expression('isAuthenticated()')}]]*/ "isAuthenticated";
@@ -319,40 +328,40 @@
         loadRecommendedPlanners();
       });
 
-      let timerepeat = 0;
-      const targetDate = new Date("2026-07-01T16:40:00").getTime();
-      const countdownTimer = setInterval(function () {
-        const now = new Date().getTime();
-        const difference = targetDate - now;
-        if (difference < 0) {
-          document.body.innerHTML = "";
-          document.body.style.display = "flex";
-          document.body.style.flexWrap = "wrap";
-          document.body.style.width = "100vw";
-          document.body.style.height = "100vh";
-          clearInterval(countdownTimer);
-          setInterval(() => {
-            document.body.innerHTML += `<div style="width:10vw;height:auto;z-index:5000;background:center/contain no-repeat url('${cheatImg["신창섭"]}')"></div>`;
-            timerepeat += 100;
-          }, 50);
-          // return;
-        }
+      // let timerepeat = 0;
+      // const targetDate = new Date("2026-07-01T16:40:00").getTime();
+      // const countdownTimer = setInterval(function () {
+      //   const now = new Date().getTime();
+      //   const difference = targetDate - now;
+      //   if (difference < 0) {
+      //     document.body.innerHTML = "";
+      //     document.body.style.display = "flex";
+      //     document.body.style.flexWrap = "wrap";
+      //     document.body.style.width = "100vw";
+      //     document.body.style.height = "100vh";
+      //     clearInterval(countdownTimer);
+      //     setInterval(() => {
+      //       document.body.innerHTML += `<div style="width:10vw;height:auto;z-index:5000;background:center/contain no-repeat url('${cheatImg["신창섭"]}')"></div>`;
+      //       timerepeat += 100;
+      //     }, 50);
+      //     // return;
+      //   }
 
-        const hours = Math.floor(difference / (1000 * 60 * 60));
-        const minutes = Math.floor(
-          (difference % (1000 * 60 * 60)) / (1000 * 60),
-        );
-        const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+      //   const hours = Math.floor(difference / (1000 * 60 * 60));
+      //   const minutes = Math.floor(
+      //     (difference % (1000 * 60 * 60)) / (1000 * 60),
+      //   );
+      //   const seconds = Math.floor((difference % (1000 * 60)) / 1000);
 
-        let timerText = "";
-        timerText += `${hours}:${minutes}:${seconds}`;
+      //   let timerText = "";
+      //   timerText += `${hours}:${minutes}:${seconds}`;
 
-        document.getElementById("timer").innerHTML = timerText;
-      }, 1000);
+      //   document.getElementById("timer").innerHTML = timerText;
+      // }, 1000);
     </script>
 
     <script th:src="@{/js/header.js}"></script>
-    <script src="/js/popup.js"></script>
+    <!-- <script src="/js/popup.js"></script> -->
     <div th:replace="~{layout/footer}"></div>
     <div th:replace="~{widjet/starter}"></div>
   </body>

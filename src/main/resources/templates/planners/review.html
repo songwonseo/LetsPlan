@@ -14,292 +14,260 @@
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <style>
-      .title {
-        border-bottom: 1px solid var(--border);
-      }
+           .title {
+             border-bottom: 1px solid var(--border);
+           }
 
-      .review-title {
-        font-size: 2.5rem;
-        font-weight: bold;
-        margin-top: 0px;
-        width: 100%;
-        text-align: center;
-        height: fit-content;
-      }
+           .review-title {
+             font-size: 2.5rem;
+             font-weight: bold;
+             margin-top: 0px;
+             width: 100%;
+             text-align: center;
+             height: fit-content;
+           }
 
-      .review-empty {
-        margin: 28px 0 0;
-        padding: 50px 0;
-        text-align: center;
-        color: #94a3b8;
-        font-size: 1rem;
-      }
+           .review-empty {
+             margin: 28px 0 0;
+             padding: 50px 0;
+             text-align: center;
+             color: #94a3b8;
+             font-size: 1rem;
+           }
 
-      .review-list {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        margin: 28px 0 0;
-        padding: 0;
-        list-style: none;
-      }
+           .review-list {
+             display: flex;
+             flex-direction: column;
+             gap: 16px;
+             margin: 28px 0 0;
+             padding: 0;
+             list-style: none;
+           }
 
-      .review-list li {
-        padding: 20px 22px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: #fff;
-      }
+           .review-list li {
+             padding: 20px 22px;
+             border: 1px solid var(--border);
+             border-radius: 8px;
+             background: #fff;
+           }
 
-      .review-list strong {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 1.1rem;
-        color: var(--text);
-      }
+           .review-list strong {
+             display: block;
+             margin-bottom: 8px;
+             font-size: 1.1rem;
+             color: var(--text);
+           }
 
-      .review-list p {
-        margin: 12px 0;
-        line-height: 1.6;
-        color: #495057;
-      }
+           .review-list p {
+             margin: 12px 0;
+             line-height: 1.6;
+             color: #495057;
+           }
 
-      .review-list small {
-        display: block;
-        color: #868e96;
-        font-size: 0.9rem;
-      }
+           .review-list small {
+             display: block;
+             color: #868e96;
+             font-size: 0.9rem;
+           }
 
-      /* 리뷰 수정 */
-      .review-actions {
-        display: flex;
-        gap: 8px;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 16px;
-      }
+           /* 리뷰 수정 */
+           .review-actions {
+             display: flex;
+             gap: 8px;
+             justify-content: space-between;
+             align-items: center;
+             margin-top: 16px;
+           }
 
-      .review-action-btn {
-        min-width: 64px;
-        height: 34px;
-        padding: 0 12px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: #fff;
-        color: #495057;
-        font-weight: 600;
-        cursor: pointer;
-      }
+           .review-action-btn {
+             min-width: 64px;
+             height: 34px;
+             padding: 0 12px;
+             border: 1px solid var(--border);
+             border-radius: 6px;
+             background: #fff;
+             color: #495057;
+             font-weight: 600;
+             cursor: pointer;
+           }
 
-      .review-action-btn:hover {
-        background: #f8f9fa;
-      }
+           .review-action-btn:hover {
+             background: #f8f9fa;
+           }
 
-      .review-edit-form {
-        width: 100%;
-        display: none;
-        margin-top: 16px;
-        padding: 16px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: #f8fafc;
-      }
+           .review-edit-form {
+             width: 100%;
+             display: none;
+             margin-top: 16px;
+             padding: 16px;
+             border: 1px solid var(--border);
+             border-radius: 8px;
+             background: #f8fafc;
+           }
 
-      .review-edit-form input,
-      .review-edit-form select,
-      .review-edit-form textarea {
-        width: 100%;
-        margin-bottom: 10px;
-        padding: 10px 12px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: #fff;
-        font-size: 0.95rem;
-        box-sizing: border-box;
-      }
+           .review-edit-form input,
+           .review-edit-form select,
+           .review-edit-form textarea {
+             width: 100%;
+             margin-bottom: 10px;
+             padding: 10px 12px;
+             border: 1px solid var(--border);
+             border-radius: 6px;
+             background: #fff;
+             font-size: 0.95rem;
+             box-sizing: border-box;
+           }
 
-      .review-edit-form textarea {
-        min-height: 120px;
-        resize: vertical;
-        line-height: 1.5;
-      }
+           .review-edit-form textarea {
+             min-height: 120px;
+             resize: vertical;
+             line-height: 1.5;
+           }
 
-      .review-edit-buttons {
-        display: flex;
-        gap: 8px;
-        justify-content: flex-end;
-      }
+           .review-edit-buttons {
+             display: flex;
+             gap: 8px;
+             justify-content: flex-end;
+           }
 
-      .review-rating-edit {
-        display: flex;
-        gap: 4px;
-        margin-bottom: 10px;
-      }
+           .review-rating-edit {
+             display: flex;
+             gap: 4px;
+             margin-bottom: 10px;
+           }
 
-      .rating-star {
-        border: none;
-        background: transparent;
-        color: #f59f00;
-        font-size: 1.6rem;
-        line-height: 1;
-        padding: 2px;
-      }
+           .rating-star {
+             border: none;
+             background: transparent;
+             color: #f59f00;
+             font-size: 1.6rem;
+             line-height: 1;
+             padding: 2px;
+           }
 
-      .rating-star:hover {
-        transform: scale(1.08);
-      }
+           .rating-star:hover {
+             transform: scale(1.08);
+           }
 
-      .review-save-btn {
-        min-width: 80px;
-        height: 36px;
-        padding: 0 14px;
-        border: none;
-        border-radius: 6px;
-        background: var(--blue);
-        color: #fff;
-        font-weight: 700;
-        cursor: pointer;
-      }
+           .review-save-btn {
+             min-width: 80px;
+             height: 36px;
+             padding: 0 14px;
+             border: none;
+             border-radius: 6px;
+             background: var(--blue);
+             color: #fff;
+             font-weight: 700;
+             cursor: pointer;
+           }
 
-      .review-save-btn:hover {
-        background: #2563eb;
-      }
+           .review-save-btn:hover {
+             background: #2563eb;
+           }
 
-      .review-cancel-btn {
-        min-width: 64px;
-        height: 36px;
-        padding: 0 14px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: #fff;
-        color: #495057;
-        font-weight: 600;
-        cursor: pointer;
-      }
+           .review-cancel-btn {
+             min-width: 64px;
+             height: 36px;
+             padding: 0 14px;
+             border: 1px solid var(--border);
+             border-radius: 6px;
+             background: #fff;
+             color: #495057;
+             font-weight: 600;
+             cursor: pointer;
+           }
 
-      .review-cancel-btn:hover {
-        background: #f1f3f5;
-      }
+           .review-cancel-btn:hover {
+             background: #f1f3f5;
+           }
 
-      /* 리뷰 쓰기 */
-      .detail-footer {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 24px;
-      }
+           /* 리뷰 쓰기 */
+           .detail-footer {
+             display: flex;
+             justify-content: flex-end;
+             margin-top: 24px;
+           }
 
-      .create-schedule-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 120px;
-        height: 40px;
-        padding: 0 18px;
-        border: none;
-        border-radius: 8px;
-        background: var(--blue);
-        color: #fff !important;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-      }
+           .create-schedule-btn {
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             min-width: 120px;
+             height: 40px;
+             padding: 0 18px;
+             border: none;
+             border-radius: 8px;
+             background: var(--blue);
+             color: #fff !important;
+             font-weight: 700;
+             text-decoration: none;
+             cursor: pointer;
+           }
 
-      .create-schedule-btn:hover {
-        background: #2563eb;
-      }
+           .create-schedule-btn:hover {
+             background: #2563eb;
+           }
 
-      .review-rating {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
-        margin-top: -20px;
-      }
+           .review-rating {
+             display: flex;
+             flex-direction: row;
+             align-items: center;
+             justify-content: center;
+             margin-top: -20px;
+           }
 
-      .info-section p.rating-num {
-        all: unset;
-        margin-left: 10px;
-        padding-bottom: 15px;
-      }
+           .info-section p.rating-num {
+             all: unset;
+             margin-left: 10px;
+             padding-bottom: 15px;
+           }
 
-      .stars {
-        position: relative;
-        display: inline-block;
-        line-height: 1;
-        margin-bottom: 20px;
-      }
+           .stars {
+             position: relative;
+             display: inline-block;
+             line-height: 1;
+             margin-bottom: 20px;
+           }
 
-      .stars::before {
-        content: "★★★★★";
-        color: #ddd;
-        font-size: 40px;
-      }
+           .stars::before {
+             content: "★★★★★";
+             color: #ddd;
+             font-size: 40px;
+           }
 
-      .stars-fill {
-        position: absolute;
-        left: 0;
-        top: 0;
-        overflow: hidden;
-        white-space: nowrap;
-      }
+           .stars-fill {
+             position: absolute;
+             left: 0;
+             top: 0;
+             overflow: hidden;
+             white-space: nowrap;
+           }
 
-      .stars-fill::before {
-        content: "★★★★★";
-        color: gold;
-        font-size: 40px;
-      }
+           .stars-fill::before {
+             content: "★★★★★";
+             color: gold;
+             font-size: 40px;
+           }
 
-      .review-list > li > mark {
-        background: var(--blue);
-        color: #fff;
-        padding-inline: 10px;
-        margin-bottom: 10px;
-        display: inline-block;
-        padding-block: 5px;
-      }
+           .review-list > li > mark {
+             background: var(--blue);
+             color: #fff;
+             padding-inline: 10px;
+             margin-bottom: 10px;
+             display: inline-block;
+             padding-block: 5px;
+           }
 
-      /* 리뷰 페이지 목록 */
+           .create-schedule-btn:hover {
+             background: #1d4ed8;
+             border-color: #1d4ed8;
+             box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
+             transform: translateY(-1px);
+           }
 
-      .pagination {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        margin-top: 32px;
-      }
+           /* 리뷰 페이지 목록 */
 
-      .pagination a {
-        min-width: 36px;
-        height: 36px;
-        padding: 0 12px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: #fff;
-        color: #495057;
-        font-size: 0.95rem;
-        font-weight: 600;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .pagination a:hover {
-        background: #f1f5f9;
-        border-color: var(--blue);
-        color: var(--blue);
-      }
-
-      .pagination span a {
-        min-width: 36px;
-        padding: 0;
-      }
-
-      .pagination a.active {
-        background: var(--blue);
-        border-color: var(--blue);
-        color: #fff;
-      }
+      */
     </style>
     <div th:replace="~{layout/chat_socket}"></div>
   </head>
@@ -455,6 +423,7 @@
                 <a
                   th:if="${reviewPage.hasPrevious()}"
                   th:href="@{/planners/review(tid=${plannersDTO.tid}, rvPage=${reviewPage.number})}"
+                  class="page-link"
                 >
                   이전
                 </a>
@@ -466,6 +435,7 @@
                     th:href="@{/planners/review(tid=${plannersDTO.tid}, rvPage=${i})}"
                     th:text="${i}"
                     th:classappend="${i == reviewPage.number + 1} ? 'active' : ''"
+                    class="page-link"
                   >
                     1
                   </a>
@@ -474,6 +444,7 @@
                 <a
                   th:if="${reviewPage.hasNext()}"
                   th:href="@{/planners/review(tid=${plannersDTO.tid}, rvPage=${reviewPage.number + 2})}"
+                  class="page-link"
                 >
                   다음
                 </a>

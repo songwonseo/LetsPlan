@@ -185,7 +185,6 @@ public class PlannersServiceImpl implements PlannersService {
     if (planners.getPopulation() > registerPlannersDTO.getMaxPopulation()) {
       throw new IllegalArgumentException("인원 제한은 현재 인원 수보다 작을 수 없습니다.");
     }
-    System.out.println(">>>" + plannersThumbnail.getOriginalFilename());
     if (removeThumbnail) {
       registerPlannersDTO.setPlannersThumbnail("/img/thumbnail.png");
     } else {
@@ -280,8 +279,6 @@ public class PlannersServiceImpl implements PlannersService {
     dto.forEach(responsePlannersDTO -> {
       responsePlannersDTO.setFavorite(favoriteRepository.existsByUidAndTid(uid, responsePlannersDTO.getTid()));
     });
-    System.out.println(uid);
-    System.out.println(dto);
     return dto;
   }
 

@@ -3,7 +3,9 @@
 </div>
 
 <div id="intro2">
-  <div id="planners">PLANNERS</div>
+  <div id="planners">Let's Plan</div>
+  <!-- <div id="planners">レッツプラン</div> -->
+  <!-- <div id="planners">LET'S PLAN</div> -->
 </div>
 
 <style>
@@ -31,6 +33,8 @@
 
   #intro2 {
     background: #0050d8;
+    /* background: center/cover no-repeat
+      url(https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShV9SSgV30Jnr1ToQcZGnbk-Jy-8YspZIl1eO-uHP-Lf19Uq_V_VmHPHU&s=10); */
     display: none;
     z-index: 2000;
   }
@@ -63,7 +67,7 @@
 
   async function playIntro() {
     // ===== 저기, =====
-    line.textContent = "마!";
+    line.textContent = "마! ";
 
     await line.animate(
       [
@@ -98,7 +102,7 @@
     await sleep(500);
 
     // ===== 내일 뭐해? =====
-    await typeText(" 내일 머하노!");
+    await typeText("내일 머하노!");
 
     await sleep(500);
 

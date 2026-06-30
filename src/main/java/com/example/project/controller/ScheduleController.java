@@ -34,6 +34,7 @@ import com.example.project.security.dto.AuthUserDTO;
 import com.example.project.service.FavoriteService;
 import com.example.project.service.PlannersService;
 import com.example.project.service.ScheduleService;
+import com.example.project.service.UserService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -54,6 +55,7 @@ public class ScheduleController {
   private final PlannersService plannersService;
   private final ScheduleService scheduleService;
   private final FavoriteService favoriteService;
+  private final UserService userService;
 
   private void getPlannersDTO(Long tid, Model model, @AuthenticationPrincipal AuthUserDTO user) {
     // 플래너즈 정보
@@ -204,10 +206,10 @@ public class ScheduleController {
     if (schedule.getStatus().equals(ScheduleStatus.SCHEDULED)) {
       return "redirect:/planners/schedule/detail?tid=" + tid + "&sid=" + sid;
     }
+    model.addAttribute("user", userService.searchUserByUid(uid));
     model.addAttribute("schedule", schedule);
     // 주인장인지 보내주기
     model.addAttribute("isCreator", scheduleService.isCreator(sid, uid));
-    System.out.println(scheduleService.isCreator(sid, uid));
     // 여기에 scheduleRepo에서 sid로 find한 모델전송
     model.addAttribute("sid", sid);
     model.addAttribute("tid", tid);

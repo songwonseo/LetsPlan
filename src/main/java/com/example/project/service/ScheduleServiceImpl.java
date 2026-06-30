@@ -79,7 +79,6 @@ public class ScheduleServiceImpl implements ScheduleService {
         dto.setUserStatus(ScheduleRole.NONE);
       }
 
-      System.out.println(">>" + dto);
       return dto;
     }
     return null;
@@ -172,7 +171,7 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     validateImage(scheduleThumbnail);
 
-    registerScheduleDTO.setScheduleThumbnail("/img/thumbnail.png");
+    registerScheduleDTO.setScheduleThumbnail("/img/letsplan.png");
 
     if (scheduleThumbnail != null && !scheduleThumbnail.isEmpty()) {
       registerScheduleDTO.setScheduleThumbnail(saveScheduleImage(

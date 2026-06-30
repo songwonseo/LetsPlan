@@ -48,14 +48,27 @@
     }
 
     /* ========================= BACKGROUND ========================= */
+    /* 썸네일 있을때(꽉차게) */
     .detail-overlay {
-      position: absolute;
-      inset: 0;
-      background-size: auto;
-      background-position: top;
-      background-repeat: repeat;
-      opacity: 0;
-      transition: opacity 0.35s ease;
+        position: absolute;
+        inset: 0;
+        background-size: auto;
+        background-position: top;
+        background-repeat: repeat;
+        opacity: 0;
+        transition: opacity .35s ease;
+    }
+
+    /* 썸네일 없을때(딱맞게) */ 
+    .detail-overlay[style*="letsplan.png"] {
+        position: absolute;
+        inset: 0;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-color: #d1d5db;
+        opacity: 0;
+        transition: opacity .35s ease;
     }
 
     .schedule-detail-panel.active .detail-overlay {
@@ -300,10 +313,6 @@
         box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
         }
 
-        .create-schedule-btn:hover:before {
-            content: "+ ";
-        }
-
     .join-planners-btn {
       width: 140px;
       height: 40px;
@@ -314,6 +323,7 @@
       cursor: pointer;
       transition: all 0.25s ease;
       box-shadow: 0.1rem 0.1rem 0 slategray;
+      font-weight: 600;
     }
 
     .join-planners-btn:hover {
@@ -897,7 +907,7 @@
               </button>
               <button class="create-schedule-btn"
                 th:onclick="|location.href='@{/planners/schedule/invite(tid=${plannersDTO.tid})}'|"><span
-                  class="btn-default">새 일정 만들기</span>
+                  class="btn-default"> + 새 일정 만들기</span>
               </button>
             </div>
           </div>
@@ -913,7 +923,7 @@
           <div sec:authorize="isAuthenticated()" th:if="${isMember}"><span>일정을 만들어 볼까요?</span><br>
             <button class="create-schedule-btn"
               th:onclick="|location.href='@{/planners/schedule/invite(tid=${plannersDTO.tid})}'|"><span
-                class="btn-default">새 일정 만들기</span></button>
+                class="btn-default">+ 새 일정 만들기</span></button>
           </div>
           <span sec:authorize="isAnonymous()">로그인 후에 일정을 생성할 수 있습니다</span>
         </div>
@@ -922,10 +932,10 @@
           <li class="schedule-item" th:each="schedule : ${scheduleList.dtoList}" th:data-sid="${schedule.sid}">
             <span class="badge-new"
               th:if="${#temporals.format(schedule.regdate, 'yyyy-MM-dd') == #temporals.format(T(java.time.LocalDate).now(), 'yyyy-MM-dd')}">⭐
-              신규</span>
+              오늘 생성</span>
             <div class="schedule-thumb">
               <img
-                th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/thumbnail.png'?'/img/엄준식.jpg':schedule.scheduleThumbnail}"
+                th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/letsplan.png'?'/img/letsplan2.png':schedule.scheduleThumbnail}"
                 alt="">
               <span class="badge-pending"
                 th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).PENDING}">일정
@@ -1085,7 +1095,7 @@
                             ${scheduleDTO.userStatus === 'CREATOR' && scheduleDTO.status !== 'CLOSED' ? `<button id="removeBtn" class="remove-btn" data-sid="${scheduleDTO.sid}" onclick="removeSchedule(this.dataset.sid)">삭제하기</button>` : ''}
                             ${scheduleDTO.status === 'PENDING' ? `<button id="joinBtn" class="join-btn" data-sid="${scheduleDTO.sid}" onclick="participate(this.dataset.sid, '${scheduleDTO.status}')">참가하기</button>` :
               `<button id="joinBtn" class="detail-btn" data-sid="${scheduleDTO.sid}" onclick="participate(this.dataset.sid, '${scheduleDTO.status}')">상세보기</button>`}
-                            <button class="create-schedule-btn" onclick="location.href='/planners/schedule/invite?tid=${new URLSearchParams(window.location.search).get('tid')}'">새 일정 만들기</button>
+                            <button class="create-schedule-btn" onclick="location.href='/planners/schedule/invite?tid=${new URLSearchParams(window.location.search).get('tid')}'">+ 새 일정 만들기</button>
                         </div>`)) +
           `</div>`;
       }

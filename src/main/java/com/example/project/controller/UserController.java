@@ -5,7 +5,11 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.project.dto.RegisterUserDTO;
 import com.example.project.dto.ResponseUserDTO;
 import com.example.project.security.dto.AuthUserDTO;
+import com.example.project.security.service.CustomUserDetailsService;
 import com.example.project.service.NotificationService;
 import com.example.project.service.UserService;
 
@@ -35,6 +40,7 @@ public class UserController {
 
   private final UserService userService;
   private final NotificationService notificationService;
+  private final CustomUserDetailsService customUserDetailsService;
 
   // 로그인 페이지
   @GetMapping("/login")
@@ -97,17 +103,13 @@ public class UserController {
                        MultipartFile profileFile, @AuthenticationPrincipal AuthUserDTO user,
                        @RequestParam("removeFile") boolean removeFile, RedirectAttributes redirectAttributes) {
     try {
-      ResponseUserDTO updatedUser = userService.modifyUser(registerUserDTO, profileFile, uploadPath);
-      if (user != null) {//
-        user.setName(updatedUser.getName());
-        if(!removeFile) {
-          if (!updatedUser.getProfileImg().equals("/img/profile.png")) {
-            user.setProfileImg(updatedUser.getProfileImg());
-          }
-        } else user.setProfileImg("/img/profile.png");
-        user.setLocation(updatedUser.getLocation());
-        user.setCategory(updatedUser.getCategory());
-      }
+      ResponseUserDTO updatedUser = userService.modifyUser(registerUserDTO, profileFile, uploadPath, removeFile);
+
+      // 정보 수정 후 Authentication 갱신
+      UserDetails userDetails = customUserDetailsService.loadUserByUsername(updatedUser.getEmail());
+      Authentication currentAuth = SecurityContextHolder.getContext().getAuthentication();
+      Authentication newAuth = new UsernamePasswordAuthenticationToken(userDetails, currentAuth.getCredentials(), userDetails.getAuthorities());
+      SecurityContextHolder.getContext().setAuthentication(newAuth);
 
       return "redirect:/user/mypage";
 

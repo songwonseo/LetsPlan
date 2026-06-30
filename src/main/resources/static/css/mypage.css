@@ -37,7 +37,7 @@ body {
 .mypage-title {
   text-align: center;
   font-size: 34px;
-  font-weight: 500;
+  font-weight: 600;
   margin: 55px 0 25px;
 }
 
@@ -54,26 +54,36 @@ body {
 .mypage-tabs .tab {
   width: 180px;
   text-align: center;
-  padding: 0 0 14px;
   color: #999;
   font-size: 17px;
-  text-decoration: none;
-  background: none;
-  border: none;
   cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.mypage-tabs .tab:hover {
+  color: #4f83e8;
+  transform: translateY(-1px);
 }
 
 .mypage-tabs .tab.active {
   color: #4f83e8;
   font-weight: 700;
-  border-bottom: 6px solid #4f83e8;
+  border-bottom: 4px solid #4f83e8;
+}
+.mypage-tabs .tab.active:hover {
+  color: #4f83e8;
+  background-color: transparent;
+  transform: none;
 }
 
 /* =========================
    공통 콘텐츠 영역
 ========================= */
 .mypage-content {
-  width: 760px;
+  width: 960px;
   margin: 35px auto 0;
   position: relative;
 }
@@ -127,7 +137,7 @@ span {
 .profile-info p {
   margin-top: 8px;
   font-size: 18px;
-  color: #999;
+  color: #666;
 }
 
 /* =========================
@@ -187,7 +197,10 @@ span {
 }
 
 .edit-row button:hover {
-  background: #3d6fd1;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
+  transform: translateY(-1px);
 }
 
 /* =========================
@@ -204,14 +217,12 @@ span {
 .activity-section {
   margin-top: 70px;
   margin-bottom: 60px;
-  padding-top: 35px;
-  border-top: 2px solid #eeeeee;
+  padding: 35px 20px 0;
 }
 
 .activity-section h3 {
   font-size: 24px;
   font-weight: bold;
-  margin: 0 0 28px;
 }
 
 .activity-list {

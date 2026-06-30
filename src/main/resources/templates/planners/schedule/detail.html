@@ -375,14 +375,14 @@
                   <div class="column activity-block-list" data-zone="activity"
                     style="flex: 2; overflow-y: auto; min-height: 0; margin-bottom: 0;">
                     <div class="schedule-thumb">
-                      <img th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/thumbnail.png'?'/img/엄준식.jpg':schedule.scheduleThumbnail}">
+                      <img th:src="${schedule.scheduleThumbnail==' '||schedule.scheduleThumbnail=='/img/letsplan.png'?'/img/letsplan2.png':schedule.scheduleThumbnail}">
                     </div>
                     <div class="schedule-description" th:text="${schedule.description}">
                     </div>
                     <h2 style="text-align: center;">참가하는 인원들 <span th:text="${participants.size()+'명'}" style="color:gray;font-size:.9rem;vertical-align:8px;"></span></h2>
                     <div class="schedule-participants">
                       <div class="participant" th:each="participant : ${participants}">
-                        <img th:src="${participant.profileImage != null && participant.profileImage != '' ? participant.profileImage : '/img/download.jpg'}" class=participant-profileImage  th:style="${#authentication.principal.name==participant.nickname?'border:3px solid red;':'border:none;'}"/>
+                        <img th:src="${participant.profileImage != null && participant.profileImage != '' ? participant.profileImage : '/img/profile.png'}" class=participant-profileImage  th:style="${#authentication.principal.name==participant.nickname?'border:3px solid red;':'border:none;'}"/>
                         <div th:if="${participant.uid == schedule.creatorUid}" style="display: flex; align-self: center; margin-left: 7px; margin-right: -8px;">👑</div>
                         <div class="participant-name">[[${participant.nickname}]]</div>
                       </div>

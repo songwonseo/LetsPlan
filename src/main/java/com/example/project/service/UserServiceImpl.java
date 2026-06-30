@@ -59,7 +59,7 @@ public class UserServiceImpl implements UserService {
 
     registerUserDTO.setProfileImg("/img/profile.png");
 
-    if (!profileImage.isEmpty()) {
+    if (profileImage != null && !profileImage.isEmpty()) {
       // 실제 파일 이름
       String originalName = profileImage.getOriginalFilename();
       String fileName = originalName.substring(originalName.lastIndexOf("\\") + 1);
@@ -82,12 +82,7 @@ public class UserServiceImpl implements UserService {
     registerUserDTO.setPassword(passwordEncoder.encode(registerUserDTO.getPassword()));
     User user = userRepository.save(dtoToEntity(registerUserDTO));
 
-    System.out.println("회원가입 service 진입");
-    System.out.println("email = " + registerUserDTO.getEmail());
-
     User savedUser = userRepository.save(user);
-
-    System.out.println("저장된 uid = " + savedUser.getUid());
 
     return user.getUid();
   }
@@ -112,11 +107,10 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public ResponseUserDTO modifyUser(RegisterUserDTO registerUserDTO, MultipartFile profileFile, String uploadPath) throws IOException {
+  public ResponseUserDTO modifyUser(RegisterUserDTO registerUserDTO, MultipartFile profileFile, String uploadPath, boolean removeFile) throws IOException {
 
-    User user = userRepository.findById(registerUserDTO.getUid())
-    .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
-
+    User user = userRepository.findById(registerUserDTO.getUid()).orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+      
       // 이름 수정
       if (registerUserDTO.getName() != null && !registerUserDTO.getName().isBlank()) {
         user.changeName(registerUserDTO.getName());
@@ -131,26 +125,27 @@ public class UserServiceImpl implements UserService {
       user.changeCategory(registerUserDTO.getCategory());
 
       // 프로필 이미지 수정
-      if (profileFile != null && !profileFile.isEmpty()) {
-        if(!profileFile.getContentType().startsWith("image")) {
-          throw new IllegalArgumentException("이미지 파일만 업로드할 수 있습니다.");
-        }
+      if(!removeFile) {
+        if (profileFile != null && !profileFile.isEmpty()) {
+          if(!profileFile.getContentType().startsWith("image")) {
+            throw new IllegalArgumentException("이미지 파일만 업로드할 수 있습니다.");
+          }
+          String originalName = profileFile.getOriginalFilename();
+          String fileName = originalName.substring(originalName.lastIndexOf("\\") + 1);
 
-        String originalName = profileFile.getOriginalFilename();
-        String fileName = originalName.substring(originalName.lastIndexOf("\\") + 1);
+          String folderPath = makeFolder(uploadPath);
+          String uuid = UUID.randomUUID().toString();
 
-        String folderPath = makeFolder(uploadPath);
-        String uuid = UUID.randomUUID().toString();
+          String saveName= uploadPath + File.separator + "profile" + File.separator + folderPath + File.separator + uuid + "_" + fileName;
 
-        String saveName= uploadPath + File.separator + "profile" + File.separator + folderPath + File.separator + uuid + "_" + fileName;
+          Path savePath = Paths.get(saveName);
+          profileFile.transferTo(savePath);
 
-        Path savePath = Paths.get(saveName);
-        profileFile.transferTo(savePath);
+          String dbPath = "/profile/" + folderPath.replace(File.separator, "/") + "/" + uuid + "_" + fileName;
 
-        String dbPath = "/profile/" + folderPath.replace(File.separator, "/") + "/" + uuid + "_" + fileName;
-
-        user.changeProfileImg(dbPath);
-      } else {
+          user.changeProfileImg(dbPath);
+        } 
+      } else { 
         user.changeProfileImg("/img/profile.png");
       }
 

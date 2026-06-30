@@ -540,6 +540,7 @@
       float: right;
       padding-inline: 10px;
       border-radius: 10px;
+      margin-bottom: 15px;
     }
 
     .beFrozen {
@@ -563,6 +564,183 @@
     .beMelt:before {
       content: "☀️풀기"
     }
+
+    /*플래너 드롭다운*/
+    .invite-modal {
+      display: none;
+      /* 처음엔 숨김 */
+      position: fixed;
+      inset: 0;
+
+      background: rgba(0, 0, 0, .45);
+
+      justify-content: center;
+      align-items: center;
+
+      z-index: 9999;
+    }
+
+    .invite-modal.show {
+      display: flex;
+      /* show 클래스가 붙으면 보임 */
+    }
+
+    .invite-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      padding: 20px 24px;
+
+      border-bottom: 1px solid #eee;
+    }
+
+    .invite-modal-header h3 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .invite-modal-header button {
+      width: 34px;
+      height: 34px;
+
+      border: none;
+      border-radius: 50%;
+
+      background: #f3f4f6;
+
+      cursor: pointer;
+
+      font-size: 18px;
+    }
+
+    .invite-modal-header button:hover {
+      background: #e5e7eb;
+    }
+
+    .invite-modal-content {
+      width: 420px;
+      max-height: 600px;
+
+      background: #fff;
+      border-radius: 18px;
+
+      box-shadow: 0 15px 40px rgba(0, 0, 0, .18);
+
+      overflow: hidden;
+    }
+
+    .planner-list {
+
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 12px 20px;
+    }
+
+    .planner-avatar {
+
+      width: 48px;
+      height: 48px;
+
+      border-radius: 50%;
+
+      object-fit: cover;
+    }
+
+    .planner-name {
+
+      flex: 1;
+      min-width: 0;
+      /* flex에서 말줄임 필수 */
+
+      font-size: 16px;
+      font-weight: 600;
+
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .invite-btn {
+
+      padding: 8px 18px;
+
+      border: none;
+      border-radius: 8px;
+
+      background: mediumseagreen;
+      color: white;
+
+      font-weight: 600;
+
+      cursor: pointer;
+
+      transition: .2s;
+    }
+
+    .invite-modal .invite-btn {
+      margin-left: auto;
+
+      flex-shrink: 0;
+
+      width: 68px;
+      height: 36px;
+
+      border: none;
+      border-radius: 8px;
+
+      background: #45b36b;
+      color: white;
+
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .invite-btn:not([disabled]):hover {
+
+      background: seagreen;
+    }
+
+    .invite-btn:not[disabled] {
+      background: dimgray;
+    }
+
+    .invite-modal .invite-btn:not([disabled]):before {
+      content: "초대";
+    }
+
+    .invite-modal .invite-btn[disabled]:before {
+      content: "보냄";
+    }
+
+    .planner-item {
+      display: flex;
+      align-items: center;
+      /* 세로 가운데 */
+      gap: 14px;
+
+      padding: 10px 0;
+    }
+
+    .planner-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .invite-modal h3 {
+      position: relative;
+    }
+
+    #inviteStandbyCount {
+      position: absolute;
+      top: 5px;
+      display: contents;
+    }
+
+    #inviteStandbyCount:after {
+      content: "명"
+    }
   </style>
   <div th:replace="~{layout/invite_css}"></div>
   <link rel="stylesheet" th:href="@{/css/schedule_editor.css}" />
@@ -583,6 +761,55 @@
           <div class="board-area">
             <div class="section-header">
               <h2 class="board-title" th:text="|${schedule.title}의 일정|"></h2>
+
+              <button id="inviteBtn" class="invite-btn"><span class="material-symbols-outlined">
+                  groups
+                </span> 플래너 초대</button>
+
+              <div id="inviteModal" class="invite-modal">
+                <div class="invite-modal-content">
+
+                  <div class="invite-modal-header">
+                    <h3>현재 접속 중 <sub id="inviteStandbyCount">0</sub></h3>
+                    <button id="closeInviteModal">&times;</button>
+                  </div>
+
+                  <div id="plannerList" class="planner-list"></div>
+
+                </div>
+              </div>
+              <script>
+                const plannerList = document.getElementById("plannerList");
+                const inviteBtn = document.getElementById("inviteBtn");
+                const inviteModal = document.getElementById("inviteModal");
+                const closeInviteModal = document.getElementById("closeInviteModal");
+
+                inviteBtn.addEventListener("click", () => {
+                  inviteModal.classList.add("show");
+                });
+
+
+                inviteBtn.addEventListener("click", () => {
+                  inviteModal.classList.add("show");
+                });
+
+                closeInviteModal.addEventListener("click", () => {
+                  inviteModal.classList.remove("show");
+                });
+
+                inviteModal.addEventListener("click", (e) => {
+                  if (e.target === inviteModal) {
+                    inviteModal.classList.remove("show");
+                  }
+                });
+
+                function sendInvitation(plannerwho) {
+                  let tg_invitee = plannerwho.parentElement.title;
+                  contentInput.value = "/초대 " + tg_invitee + " " + location.href.replace(location.origin, '');
+                  sendMessage();
+                  plannerwho.disabled = true;
+                }
+              </script>
               <button class="submit-btn" th:if="${currentUserUid == schedule.creatorUid}" onclick="submitSchedule()">일정
                 등록</button>
             </div>
@@ -1198,6 +1425,11 @@
         connected = true;
 
         sendOnly("하잇~! 등장이요");
+        const msgattendbody = {
+          uid: MY_USER_ID, // 예시
+          url: location.pathname + location.search
+        };
+        stompClient.send("/app/chat.attend", {}, JSON.stringify(msgattendbody));
 
         stompClient.subscribe("/topic/chatlive." + sid, function (message) {
           const data = JSON.parse(message.body);
@@ -1226,6 +1458,13 @@
             } else contentInput.placeholder = '채팅방을 얼렸습니다';
             return;
           } else if (msgbody.content == '하잇~! 등장이요') {
+
+            const msgattend = {
+              uid: msgbody.senderId, // 예시
+              url: location.pathname + location.search
+            };
+            stompClient.send("/app/chat.attend", {}, JSON.stringify(msgattend));
+
             if (logout())
               sendOnly(frozenBtn.classList[0]);
             return;
@@ -1263,21 +1502,31 @@
         });
 
 
+        //초대 등록
         stompClient.subscribe("/topic/planners." + tid, function (attended) {//
-          const user = JSON.parse(attended.body); // 서버에서 보낸 ResponseUserDTO 복원
-          console.log("참석한 유저:", user);
+          const a_planner = JSON.parse(attended.body); // 서버에서 보낸 ResponseUserDTO 복원
+          if (a_planner.url == location.pathname + location.search) {
+            //만약 유저의 위치와 지금 위치가 같다면 삭제 : 같은 경우 == 나 자신인 경우, 방 안의 유저인 경우
+            if (plannerList.querySelector(`[title="${a_planner.user.name}"]`) != null) plannerList.querySelector(`[title="${a_planner.user.name}"]`).remove();
+          } else {
+            //유저 위치가 다르면 추가
+            if (plannerList.querySelector(`[title="${a_planner.user.name}"]`) == null)
+              plannerList.innerHTML += `
+            <div class="planner-item" title="${a_planner.user.name}">
+    <img class="planner-avatar" src="${a_planner.user.profileImg}">
 
-          // ResponseUserDTO 필드 접근
-          console.log("UID:", user.uid);
-          console.log("이름:", user.username);
-          console.log("프로필 이미지:", user.profileImg);
+    <div class="planner-info">
+        <span class="planner-name">${a_planner.user.name}</span>
+    </div>
 
-          // 예: 화면에 표시
-          // const profile = document.createElement("img");
-          // profile.src = user.profileImg;
-          // profile.alt = user.username;
-          // document.body.appendChild(profile);
+    <button class="invite-btn" onclick="sendInvitation(this)"></button>
+</div>
+        `;
+          }
+          inviteStandbyCount.textContent = plannerList.childElementCount;
         });
+
+        //           // console.log("UID:", a_planner.uid);
 
         //
         stompClient.subscribe("/topic/game." + sid, (msg) => {
@@ -1292,6 +1541,10 @@
               posBuffer: [],
               lastUpdate: Date.now()
             };
+          }
+
+          if (data.type === "hit" && String(data.targetUid) === String(MY_USER_ID)) {
+            window.takeDamage?.(Number(data.damage) || 10);
           }
 
           const e = enemies[data.uid];
@@ -1517,7 +1770,7 @@
               loadActivityList();
               notifyActivityListChanged("ACTIVITY_REFRESH")
             } else {
-              alert("예기치 못한 오류 발생");
+              alert("활동 이름이 너무 깁니다.");
             }
           });
 
@@ -1980,7 +2233,12 @@
   <script th:src="@{/js/header.js}"></script>
   <script th:src="@{/js/plannersTap.js}"></script>
   <div th:replace="~{layout/footer_nonechat}"></div>
-  <div th:replace="~{widjet/chooseOne}"></div>
+  <!-- <div th:if="${schedule.sid==124}">
+    <div th:replace="~{widjet/chooseOne}"></div>
+  </div>
+  <div th:if="${schedule.sid!=124}">
+    <div th:replace="~{widjet/chooseOneTest}"></div>
+  </div> -->
 </body>
 
 </html>
