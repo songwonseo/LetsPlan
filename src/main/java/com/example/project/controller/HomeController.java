@@ -28,15 +28,17 @@ public class HomeController {
 
   
   @GetMapping("confirm")
-  public void confirm() {
+  public String confirm() {
+    return "/confirm";
   }
 
-    @GetMapping("privacy")
-  public void privacy() {
+  @GetMapping("privacy")
+  public String privacy() {
+    return "/privacy";
   }
 
-    @GetMapping("intro")
+  @GetMapping("intro")
   public String introduce() {
-    return "introduction";
+    return "/introduction";
   }
 }

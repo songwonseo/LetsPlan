@@ -31,6 +31,7 @@ public class Schedule extends BasicEntity {
   private User creator;
 
   // 스케줄 이름
+  @Setter
   @Column(nullable = false, length = 50)
   private String title;
 

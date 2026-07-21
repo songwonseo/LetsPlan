@@ -53,7 +53,6 @@ public interface PlannersService {
 
   List<ResponseUserDTO> getMemberList(Long tid);
 
-  // Map<String, List<Object>> getPlannersUserByTid(Long tid);
   Map<String, Object> getPlannersUserByTid(Long tid, int memberPage);
 
   Long inviteUser(Long uid, Long tid, String email);

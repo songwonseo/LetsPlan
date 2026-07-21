@@ -12,7 +12,9 @@
   <link rel="stylesheet" th:href="@{/css/header.css}" />
   <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
   <link rel="stylesheet" th:href="@{/css/footer.css}" />
-  <div th:replace="~{layout/chat_socket}"></div>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
   <style>
     .page {
       display: flex;
@@ -49,6 +51,40 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 12px;
+    }
+
+    #srpv2-root .section-header:nth-of-type(n) {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      /* 왼쪽 텍스트, 오른쪽 버튼 2개 */
+      align-items: center;
+      width: 100%;
+    }
+
+    #srpv2-root .section-header>[class^=title] {
+      justify-self: start;
+    }
+
+    #srpv2-root .section-header input.board-title {
+      outline: none;
+      border: none;
+      border-bottom: 2px dashed darkred;
+      padding: 0;
+    }
+
+    #srpv2-root .section-header .board-title:after {
+      content: "의 일정";
+    }
+
+    #srpv2-root .section-header .edit-title {
+      background: rgba(230, 230, 230);
+      width: fit-content;
+      border-radius: 50%;
+      padding: 5px;
+    }
+
+    #srpv2-root .section-header>[class$=btn] {
+      justify-self: end;
     }
 
     .board-title,
@@ -702,7 +738,7 @@
       background: seagreen;
     }
 
-    .invite-btn:not[disabled] {
+    .invite-btn[disabled] {
       background: dimgray;
     }
 
@@ -760,8 +796,10 @@
         <div class="page">
           <div class="board-area">
             <div class="section-header">
-              <h2 class="board-title" th:text="|${schedule.title}의 일정|"></h2>
-
+              <h2 class="board-title" th:title="${schedule.title}" th:text="|${schedule.title}|"></h2>
+              <input class="board-title" style="display:none" placeholder="변경할 일정 제목">
+              <div class="edit-title" th:if="${isCreator}" onclick="editTitle('try');">✏️</div>
+              <div class="edit-title" th:if="${isCreator}" style="display:none" onclick="editTitle('commit');">👌</div>
               <button id="inviteBtn" class="invite-btn"><span class="material-symbols-outlined">
                   groups
                 </span> 플래너 초대</button>
@@ -1446,16 +1484,22 @@
             else location.href = location.href.replace('/editor', '').split('&sid=')[0];
             return;
           } else if (msgbody.content == 'beFrozen') {
-            if (msgbody.senderId != MY_USER_ID) {
+            if (document.querySelector('#frozenBtn') == null) {
               contentInput.disabled = false;
               contentInput.value = ''; contentInput.focus();
-            } else contentInput.placeholder = '';
+            } else {
+              document.querySelector('#frozenBtn').classList = 'beFrozen';
+              contentInput.placeholder = '';
+            }
             return;
           } else if (msgbody.content == 'beMelt') {
-            if (msgbody.senderId != MY_USER_ID) {
+            if (document.querySelector('#frozenBtn') == null) {
               contentInput.disabled = true;
               contentInput.value = '방장이 채팅을 얼렸습니다';
-            } else contentInput.placeholder = '채팅방을 얼렸습니다';
+            } else {
+              document.querySelector('#frozenBtn').classList = 'beMelt';
+              contentInput.placeholder = '채팅방을 얼렸습니다';
+            }
             return;
           } else if (msgbody.content == '하잇~! 등장이요') {
 
@@ -1467,6 +1511,9 @@
 
             if (logout())
               sendOnly(frozenBtn.classList[0]);
+            return;
+          }else if(msgbody.content.startsWith('/title')&&msgbody.content.substring(msgbody.content.indexOf(' ')).trim().length>0){
+            document.querySelector('#srpv2-root .board-title').innerText = msgbody.content.substring(msgbody.content.indexOf(' ')).trim();
             return;
           }
           showMessage(msgbody);
@@ -2229,16 +2276,56 @@
           })
       }
     }
+
+    document.querySelector('input.board-title').addEventListener('keyup', (e) => {
+      if (e.key == 'Enter')
+        editTitle('commit');
+      else if(e.key == 'Escape') editTitle('cancel');
+    })
+
+    function editTitle(workcode) {
+      const titleFix = document.querySelector('.board-title');
+      const titleCustom = document.querySelector('input.board-title');
+      const titbtnEdit = document.querySelectorAll('.edit-title')[0];
+      const titbtnComplete = document.querySelectorAll('.edit-title')[1];
+      if (workcode == 'try') {
+        titleCustom.disabled = false;
+        titleCustom.value = titleFix.innerText;
+        titleFix.style.display = 'none';
+        titleCustom.style.display = 'inline-block';
+        titbtnEdit.style.display = 'none';
+        titbtnComplete.style.display = 'inline-block';
+        titleCustom.select();
+      } else if (workcode == 'commit') {
+        let newtitle = titleCustom.value;
+        if (newtitle.length <= 50) {
+          if (newtitle.trim().length == 0) newtitle = '제목없음';
+          fetch("/planners/schedule/title?sid=" + sid + "&title=" + newtitle, { method: "POST", headers: { [csrfHeader]: csrfToken } })
+            .then(res => {
+              if (res.status === 200) {
+                titleFix.innerText = newtitle;
+                titleFix.style.display = 'inline-block';
+                titleCustom.style.display = 'none';
+                titbtnEdit.style.display = 'inline-block';
+                titbtnComplete.style.display = 'none';
+                titleCustom.disabled = true;
+                sendOnly('/title '+newtitle);
+                return;
+              } else alert("서버 오류로 변경이 불가합니다.\n잠시 후 다시 시도 바랍니다.");
+            });
+        } else { alert('일정의 이름이 너무 깁니다'); titleCustom.select(); }
+      } else if (workcode == 'cancel') {
+        titleFix.style.display = 'inline-block';
+        titleCustom.style.display = 'none';
+        titbtnEdit.style.display = 'inline-block';
+        titbtnComplete.style.display = 'none';
+        titleCustom.disabled = true;
+      }
+    }
   </script>
   <script th:src="@{/js/header.js}"></script>
   <script th:src="@{/js/plannersTap.js}"></script>
-  <div th:replace="~{layout/footer_nonechat}"></div>
-  <!-- <div th:if="${schedule.sid==124}">
-    <div th:replace="~{widjet/chooseOne}"></div>
-  </div>
-  <div th:if="${schedule.sid!=124}">
-    <div th:replace="~{widjet/chooseOneTest}"></div>
-  </div> -->
+  <div th:replace="~{layout/footer}"></div>
 </body>
 
 </html>

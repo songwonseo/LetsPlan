@@ -9,7 +9,7 @@
     <title>Let's Plan</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <div th:replace="~{layout/chat_socket}"></div>
+
     <style>
       body {
         margin: 0;
@@ -685,7 +685,7 @@
 
     <script th:src="@{/js/header.js}"></script>
     <div th:replace="~{layout/footer}"></div>
-    <script>
+    <script th:inline="javascript">
       (function () {
         const form = document.getElementById("plannersCreateForm");
 
@@ -793,6 +793,13 @@
             return;
           }
 
+          if (description.value.trim().length > 255) {
+            e.preventDefault();
+            alert("플래너즈 설명은 255자 이하로 입력해주세요.");
+            description.focus();
+            return;
+          }
+
           if (
             !Number.isInteger(populationValue) ||
             populationValue < 1 ||
@@ -804,125 +811,13 @@
           }
         });
       })();
-    </script>
-    <script>
-      //오창_빠르게 만들기
-      //랜덤함수
-      function rand(max, min = 0, gap = 1, rs = 0) {
-        let tmpmax = [];
-        if (typeof max == "object") {
-          if (max.length == undefined) {
-            for (mkey in max) {
-              tmpmax.push(mkey);
-            }
-          } else tmpmax = max.slice(0, max.length);
-        }
-        typeof max == "object"
-          ? (rs = tmpmax[Math.floor(Math.random() * tmpmax.length)])
-          : (rs =
-              Math.floor(Math.random() * (parseInt(max - min) / gap + 1)) *
-                gap +
-              min);
-        return rs;
-      }
 
-      const adj =
-        "즐거운/기깔나는/간지나는/쌈뽕한/개쩌는/신나는/보람찬/신기한/새로운/혁신적인/혁명적인/청춘들의/오타쿠들의".split(
-          "/",
-        );
-      const grouped =
-        "모임/회의/집회/동아리/동호회/집합소/연구회/공작소/협회/크루".split(
-          "/",
-        );
+      const mylocation = /*[[${myinfo.location}]]*/ "부산";
+      const mycategory = /*[[${myinfo.category}]]*/ "취미";
 
-      const categories = {
-        여행: [
-          "해외여행",
-          "국내여행",
-          "맛집투어",
-          "문화재관람",
-          "캠핑",
-          "호캉스",
-          "자전거여행",
-          "등산",
-          "섬여행",
-          "도시투어",
-        ],
-        스터디: [
-          "영어회화",
-          "토익준비",
-          "자격증공부",
-          "코딩스터디",
-          "독서모임",
-          "논문세미나",
-          "수학문제풀이",
-          "역사토론",
-          "과학실험",
-          "작문연습",
-        ],
-        취미: [
-          "사진찍기",
-          "그림그리기",
-          "악기연주",
-          "글쓰기",
-          "DIY공예",
-          "가드닝",
-          "퍼즐맞추기",
-          "드론날리기",
-          "모형조립",
-          "보드게임",
-        ],
-        스포츠: [
-          "축구",
-          "농구",
-          "야구",
-          "배드민턴",
-          "테니스",
-          "수영",
-          "마라톤",
-          "요가",
-          "클라이밍",
-          "스케이트보드",
-        ],
-        음식: [
-          "한식",
-          "중식",
-          "일식",
-          "양식",
-          "인도요리",
-          "태국요리",
-          "멕시코요리",
-          "프랑스요리",
-          "이탈리아요리",
-          "베트남요리",
-        ],
-      };
-
-      const location1 = document.querySelector("[name=location]");
-
-      document.ondblclick = () => {
-        maxPopulation.value = rand(100, 5);
-        location1.value = rand(location1.innerText.split("\n").slice(1, 10));
-        category.value = rand(category.innerText.split("\n").slice(1, 10));
-        description.value = [
-          rand(adj),
-          location1.value,
-          rand(categories[category.value]),
-          rand(grouped),
-        ].join(" ");
-        document.querySelector("[name=name]").value =
-          "[" +
-          location1.value +
-          "] " +
-          category.value +
-          description.value.split(" ")[3] +
-          "_" +
-          new Date()
-            .toJSON()
-            .replaceAll("-", "")
-            .replaceAll(":", "")
-            .substring(2, 13);
-      };
+      //최초 로딩시 자기 정보에서 지역 및 관심사 기본 세팅
+      document.querySelector("#location").value = mylocation;
+      document.querySelector("#category").value = mycategory;
     </script>
   </body>
 </html>

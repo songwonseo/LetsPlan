@@ -31,7 +31,6 @@ public class GuestbookRestController {
 
   private final GuestbookService guestbookService;
 
-  //창엽시 잘 쓰겠습니다, 저도 잘 쓰겠습니다(괴도 관언)
   @GetMapping("/{tid}")
   public ResponseEntity<PageResultDTO<GuestbookDTO, Guestbook>> getList(@PathVariable("tid") Long tid,
                                                                         @ModelAttribute PageRequestDTO pageRequestDTO) {

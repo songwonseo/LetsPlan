@@ -67,8 +67,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     Planners planners = plannersRepository.findById(tid).orElseThrow();
 
-    if (planners.getPopulation() == planners.getMaxPopulation()) {
-      return -1L;
+    if (planners.getPopulation() >= planners.getMaxPopulation()) {
+      return -1L;   // 정원 초과
     }
 
     User user = userRepository.findById(uid).orElseThrow();
@@ -111,14 +111,17 @@ public class ApplicationServiceImpl implements ApplicationService {
   }
 
   @Override
-  public void approveApplication(Long applicationId) {
+  public Long approveApplication(Long applicationId) {
     PlannersApplication application = applicationRepository.findById(applicationId).orElseThrow();
+    Planners planners = application.getPlanners();
+    if (planners.getPopulation() >= planners.getMaxPopulation()) {
+      return -1L;   // 정원 초과
+    }
     application.setStatus(ApplicationStatus.APPROVED);
     applicationRepository.save(application);
-    Planners planners = application.getPlanners();
     User user = application.getUser();
     boolean exists = plannersUserRepository.existsByPlanners_TidAndUser_Uid(planners.getTid(), user.getUid());
-    if (!exists) {
+    if (!exists) {    // 가입되어 있지 않을 경우
       PlannersUser plannersUser = PlannersUser.builder()
           .planners(planners)
           .user(user)
@@ -127,17 +130,19 @@ public class ApplicationServiceImpl implements ApplicationService {
       plannersUserRepository.save(plannersUser);
       planners.increasePopulation();
       plannersRepository.save(planners);
+      
+      // 승인 알림
+      User targetUser = application.getUser();
+      Notification notification = Notification.builder()
+          .user(targetUser)
+          .type(NotificationType.GROUP)
+          .title(planners.getName() + "에 어서와")
+          .url("/planners?tid=" + planners.getTid())
+          .build();
+      notificationRepository.save(notification);
+      return 1L;
     }
-
-    // 승인 알림
-    User targetUser = application.getUser();
-    Notification notification = Notification.builder()
-        .user(targetUser)
-        .type(NotificationType.GROUP)
-        .title(planners.getName() + "에 어서와")
-        .url("/planners?tid=" + planners.getTid())
-        .build();
-    notificationRepository.save(notification);
+    return 0L;
   }
 
   @Override

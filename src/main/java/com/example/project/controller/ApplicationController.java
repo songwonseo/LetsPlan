@@ -65,8 +65,13 @@ public class ApplicationController {
   // 가입 신청 승인
   @PostMapping("/applications/{applicationId}/approve")
   public ResponseEntity<?> approveApplication(@PathVariable("applicationId") Long applicationId) {
-    applicationService.approveApplication(applicationId);
-    return ResponseEntity.ok().build();
+    Long result = applicationService.approveApplication(applicationId);
+    if (result == 1L) {
+      return new ResponseEntity<>(HttpStatus.OK);
+    } else if (result == -1L) {
+      return new ResponseEntity<>(HttpStatus.CONFLICT);
+    }
+    return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
   }
 
   // 가입 신청 거부

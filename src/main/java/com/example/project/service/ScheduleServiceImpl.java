@@ -128,9 +128,9 @@ public class ScheduleServiceImpl implements ScheduleService {
     return scheduleRepository.existsMySchedule(tid, uid);
   }
 
-  //관언시 잘 쓰겠습니다22
   @Override
-  public PageResultDTO<ResponseScheduleDTO, Schedule> getUserScheduleList(Long tid, Long uid, int scPage, String filterStatus) {
+  public PageResultDTO<ResponseScheduleDTO, Schedule> getUserScheduleList(Long tid, Long uid, int scPage,
+      String filterStatus) {
     PageRequest pageable = PageRequest.of(scPage - 1, 10);
     Page<Schedule> result = null;
     if (filterStatus == null || filterStatus.isBlank()) {
@@ -161,13 +161,9 @@ public class ScheduleServiceImpl implements ScheduleService {
     return new PageResultDTO<>(result, fn);
   }
 
-  // 관언시 잘 쓰겠습니다
   @Override
   public Long createSchedule(@RequestParam Long tid, Long uid, RegisterScheduleDTO registerScheduleDTO,
       MultipartFile scheduleThumbnail, String uploadPath) throws IOException {
-    // if (scheduleRepository.existsByTitle(registerScheduleDTO.getTitle())) {
-    // throw new IllegalArgumentException("이미 사용 중인 이름입니다.");
-    // }
 
     validateImage(scheduleThumbnail);
 
@@ -245,8 +241,6 @@ public class ScheduleServiceImpl implements ScheduleService {
 
   @Override
   public boolean isJoiner(Long sid, Long uid) {
-
-    // return existsBySchedule_SidAndUser_Uid(Long sid, Long uid);
     return scheduleParticipantRepository.existsBySchedule_SidAndUser_Uid(sid, uid);
   }
 
@@ -297,9 +291,9 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     if (schedule.isPresent()) {
       if (isCreator(sid, uid)) { // 일정 생성자 혹은 플래너즈 관리자일시
-        if(schedule.get().getScheduleStatus() != ScheduleStatus.PENDING) {
+        if (schedule.get().getScheduleStatus() != ScheduleStatus.PENDING) {
           noteSchedule_canceled(sid);
-        } 
+        }
         scheduleRepository.delete(schedule.get());
         return 1L;
       }
@@ -429,7 +423,11 @@ public class ScheduleServiceImpl implements ScheduleService {
             .user(participant.getUser())
             .title(schedule.getTitle() + " 일정이 하루 남았습니다!")
             .isRead(false)
-            .url("/planners/schedule/detail?tid=" + schedule.getPlanners().getTid() + "&sid=" + schedule.getSid()) // 내 일정 목록은 여기서 추가
+            .url("/planners/schedule/detail?tid=" + schedule.getPlanners().getTid() + "&sid=" + schedule.getSid()) // 내
+                                                                                                                   // 일정
+                                                                                                                   // 목록은
+                                                                                                                   // 여기서
+                                                                                                                   // 추가
             .type(NotificationType.SCHEDULE)
             .build();
         notificationRepository.save(notification);
@@ -456,4 +454,16 @@ public class ScheduleServiceImpl implements ScheduleService {
       }
     }
   }
+
+  public Long modifyScheduleTitle(Long sid, String title) {
+    Optional<Schedule> scheduleTmp = scheduleRepository.findById(sid);
+
+    if (scheduleTmp.isPresent()) {
+        Schedule schedule = scheduleTmp.get();
+        schedule.setTitle(title);
+        scheduleRepository.save(schedule);
+        return 1L;
+      }
+      return 0L;
+    }
 }

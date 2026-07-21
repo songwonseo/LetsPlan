@@ -58,26 +58,6 @@ public class RealtimeController {
     return activeScheduledTasks.computeIfAbsent(sid, key -> new ConcurrentHashMap<>());
   }
 
-  private Map<String, String> pageNamed = new HashMap<>() {
-    {
-      put("/", "메인에서 노는 중");
-      put("/user/login", "로그인 중");
-      put("/user/register", "회원가입 중");
-      put("/planners", "어떤 플래너즈 메인");
-      put("/planners/list", "플래너즈 둘러보는 중");
-      put("/planners/member", "플래너즈 인간 세는 중");
-      put("/planners/create", "플래너즈 만드는 중");
-      put("/planners/admin", "플래너즈 관리 중");
-      put("/planners/schedule", "일정 살피는 중");
-      put("/planners/schedule/invite", "일정 생성 중");
-      put("/planners/schedule/calendar", "지 일정 보는 중");
-      put("/planners/review", "리뷰 확인 중");
-      put("/planners/schedule/editor", "일정시간표 편집 중");
-      put("/planners/schedule/detail", "일정시간표 보는 중");
-      put("/planners/reviewForm", "리뷰 작성 중");
-    }
-  };
-
   // 날짜 함수
   public String parseDate(String input) {
     if (input == null || input.trim().isEmpty()) {
@@ -248,8 +228,8 @@ public class RealtimeController {
     }
   }
 
-//날씨 예보
-private void weatherNews(ChatDTO message){
+  //날씨 예보
+  private void weatherNews(ChatDTO message){
 
     RestTemplate restTemplate = new RestTemplate();
 
@@ -280,10 +260,8 @@ private void weatherNews(ChatDTO message){
           + "&disp=0"
           + "&help=1"
           + "&authKey=-EjxV7U9QHKI8Ve1PSByiw";
-//      System.out.println(">> " + urlStr);
       try {
         String targetDate = forWth;
-        // System.out.println(forWth);
 
         String response = restTemplate.getForObject(urlStr, String.class);
         String dataLine = Arrays.stream(response.split("\n"))
@@ -298,17 +276,12 @@ private void weatherNews(ChatDTO message){
             })
             .findFirst()
             .orElse(null);
-        // System.out.println(">>>");
-        // System.out.println(response);
+
         if (dataLine != null) {
           String[] cols = dataLine.trim().split("\\s+");
           String wf = dataLine.substring(
               dataLine.indexOf("\"") + 1,
               dataLine.lastIndexOf("\""));
-
-//          System.out.println("forWth = " + forWth);
-//          System.out.println("targetDate = " + targetDate);
-//          System.out.println("dataLine = " + dataLine);
 
           String stationKey = "현재 지역";
           for (Map.Entry<String, String> entry : stationMap.entrySet()) {
@@ -347,14 +320,6 @@ private void weatherNews(ChatDTO message){
     String profileImg = ""; /* 기본 */
 
     String userLoc = message.getChatterLoc();
-    if (userLoc.contains("planners?tid=66"))
-      message.setChatterLoc("피카배구 하는 중");
-    else if (userLoc.contains("planners?tid=67"))
-      message.setChatterLoc("게임 둘러보는 중");
-    else if (pageNamed.get(userLoc.split("\\?")[0]) != null) {
-      userLoc = pageNamed.get(userLoc.split("\\?")[0]);
-      message.setChatterLoc(userLoc);
-    }
 
     if (myId != 0L) {
       profileImg = userRepository.findById(myId).get().getProfileImg();

@@ -9,7 +9,7 @@
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <title>플래너즈 :: 관리자 페이지</title>
-<div th:replace="~{layout/chat_socket}"></div>
+
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
@@ -853,6 +853,13 @@
             },
           ];
 
+          if (description.value.trim().length > 255) {
+            e.preventDefault();
+            alert("플래너즈 설명은 255자 이하로 입력해주세요.");
+            description.focus();
+            return;
+          }
+
           for (const field of requiredFields) {
             const input = document.getElementById(field.id);
 
@@ -954,6 +961,7 @@
               throw new Error("예기치 못한 오류 발생");
             }
           });
+          console.log(123);
         }
       }
 
@@ -1063,11 +1071,16 @@
           method: 'POST',
           headers: { [csrfHeader]: csrfToken }
         }).then(res => {
-           if(res.ok) { 
-             alert('승인되었습니다.');
-             ele.remove()
-             loadApplications();
-           }
+          if (res.status === 200) { 
+            alert('승인되었습니다.');
+            ele.remove()
+            loadApplications();
+            return;
+          } else if (res.status === 409) {
+            alert("참가 인원 제한에 도달하였습니다.");
+            return;
+          }
+          alert("예기치 못한 오류 발생");
         });
       }
 

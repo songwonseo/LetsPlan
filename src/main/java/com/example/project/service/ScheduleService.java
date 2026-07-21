@@ -34,6 +34,8 @@ public interface ScheduleService {
 
   Long submitSchedule(Long sid, List<ScheduleBlockDTO> scheduleBlockDTO);
 
+  Long modifyScheduleTitle(Long sid, String title);
+
   Long removeSchedule(Long sid, Long uid);
 
   List<ScheduleBlockDTO> getScheduleBlockList(Long sid);

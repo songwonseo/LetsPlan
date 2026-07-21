@@ -208,10 +208,6 @@ public class PlannersServiceImpl implements PlannersService {
       }
     }
 
-    // 이미지 유효성 검사
-    
-    // 기존 이미지 경로 유지
-    
     // 플래너즈 정보 업데이트
     planners.changeDescription(registerPlannersDTO.getDescription());
     planners.changeStatus(registerPlannersDTO.getStatus());
@@ -367,29 +363,6 @@ public class PlannersServiceImpl implements PlannersService {
     }
     return 0L;
   }
-
-  // public Map<String, List<Object>> getPlannersUserByTid(Long tid) {
-  // List<PlannersUser> result = plannersUserRepository.findByPlanners_Tid(tid);
-  // // result.get(0).getMid();
-  // User o = result.get(0).getPlanners().getOwner();
-  // Map<String, List<Object>> members = new HashMap<>();
-  // //방장 추출
-  // members.put("owner", Arrays.asList(o.getUid(), o.getName(),
-  // o.getProfileImg()));
-  // //멤버 추출
-  // List<Object> notowner = new ArrayList<>();
-  // result.forEach(m -> {
-  // if (m.getRole().equals(PlannersRole.USER)) {
-  // Object[] arr = {m.getUser().getUid(), m.getUser().getName(),
-  // m.getUser().getProfileImg()};
-  // notowner.add(arr);
-  // }
-  // });
-  // members.put("members", notowner);
-
-  // if (!result.isEmpty()) return members;
-  // return null;
-  // }
 
   @Override
   public Long inviteUser(Long uid, Long tid, String email) {

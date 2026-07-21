@@ -9,17 +9,9 @@
     <title>플래너즈 소개</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <div th:replace="~{layout/chat_socket}"></div>
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <style>
-      /* body {
-        font-family: "Noto Sans KR", sans-serif;
-        background-color: #f7f9fc;
-        color: #333;
-        margin: 0;
-        padding: 0;
-      } */
       subheader {
         text-align: center;
         padding: 40px 20px;
@@ -126,8 +118,6 @@
       >
     </main>
     <script th:src="@{/js/header.js}"></script>
-    <script src="/js/popup.js"></script>
     <div th:replace="~{layout/footer}"></div>
-    <div th:replace="~{widjet/starter}"></div>
   </body>
 </html>

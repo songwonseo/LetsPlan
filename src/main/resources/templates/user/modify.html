@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>회원정보 수정</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
     <link rel="stylesheet" th:href="@{/css/mypage.css}" />
     <style>
       .form-row {
@@ -319,13 +320,21 @@
     </main>
 
     <script th:src="@{/js/header.js}"></script>
-    <script>
+    <script th:inline="javascript">
       const profileFile = document.getElementById("profileFile");
       const preview = document.getElementById("profilePreview");
       const removeBtn = document.getElementById("removeProfileBtn");
       const defaultImg = document.getElementById("defaultImg");
       const removeFile = document.getElementById("removeFile");
       const modifyForm = document.getElementById("modifyForm");
+      const modifyError = /*[[${modifyError}]]*/ "modifyError";
+
+      window.addEventListener("load", () => {
+        if (modifyError) {
+          alert(modifyError);
+          return;
+        }
+      });
 
       modifyForm.addEventListener("submit", function (e) {
         const name = document.getElementById("name");
@@ -340,12 +349,22 @@
           return;
         }
 
+        if (password.length > 255) {
+          alert("비밀번호는 255자 이하여야 합니다.");
+          return;
+        }
+
         if (password || passwordConfirm) {
           if (password !== passwordConfirm) {
             e.preventDefault();
             alert("비밀번호를 확인해주세요.");
             document.getElementById("passwordConfirm").focus();
           }
+        }
+
+        if (name.length < 3 || name.length > 30) {
+          alert("이름은 3자 이상 30자 이하여야 합니다.");
+          return;
         }
       });
 
@@ -385,5 +404,6 @@
         removeBtn.style.display = "none";
       });
     </script>
+    <div th:replace="~{layout/footer}"></div>
   </body>
 </html>

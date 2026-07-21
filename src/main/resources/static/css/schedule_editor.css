@@ -14,7 +14,6 @@
   min-height: auto;
   padding: 0;
 }
-
 #srpv2-root .board-area {
   padding: 0;
   border: 0;
@@ -40,6 +39,10 @@
   color: #243447;
   font-size: 24px;
   font-weight: 800;
+  /*제목 너무 길때 말줄임표 처리*/
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 #srpv2-root .submit-btn,

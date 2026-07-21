@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <title>플래너즈 :: 일정 보기</title>
   <!-- <link rel="icon" href="/favicon.ico" />-->
-  <div th:replace="~{layout/chat_socket}"></div>
+
   <link rel="stylesheet" th:href="@{/css/header.css}" />
   <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
   <link rel="stylesheet" th:href="@{/css/footer.css}" />
@@ -43,6 +43,11 @@
     .board-title {
       margin: 0;
       font-size: 20px;
+        /*제목 너무 길때 말줄임표 처리*/
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 80%;
     }
 
     .user-chip {
@@ -366,7 +371,7 @@
           <div class="page">
             <div class="board-area">
               <div class="section-header">
-                <h2 class="board-title" th:text="|${schedule.title}의 일정|"></h2>
+                <h2 class="board-title" th:title="${schedule.title}" th:text="|${schedule.title}의 일정|"></h2>
               </div>
 
               <div class="board-columns">
@@ -387,10 +392,11 @@
                         <div class="participant-name">[[${participant.nickname}]]</div>
                       </div>
                     </div>
-                    <button th:if="${!isParticipant && !isClosed}" class="join-btn" th:text="참가하기" onclick="joinSchedule()"></button>
-                    <button th:if="${isParticipant && !isCreator && !isClosed}" class="join-cancel-btn" th:text="참가취소" onclick="cancelSchedule()"></button>
-                    <button th:if="${isCreator && !isClosed}" class="close-btn" th:text="마감하기" onclick="closeSchedule()"></button>
-                    <p th:if="${isClosed}" class="closedText">이미 마감된 일정입니다</p>
+                    <button th:if="${!isParticipant && schedule.status != T(com.example.project.entity.ScheduleStatus).CLOSED && schedule.status != T(com.example.project.entity.ScheduleStatus).ENDED}" class="join-btn" th:text="참가하기" onclick="joinSchedule()"></button>
+                    <button th:if="${isParticipant && !isCreator && schedule.status != T(com.example.project.entity.ScheduleStatus).CLOSED && schedule.status != T(com.example.project.entity.ScheduleStatus).ENDED}" class="join-cancel-btn" th:text="참가취소" onclick="cancelSchedule()"></button>
+                    <button th:if="${isCreator && schedule.status != T(com.example.project.entity.ScheduleStatus).CLOSED && schedule.status != T(com.example.project.entity.ScheduleStatus).ENDED}" class="close-btn" th:text="마감하기" onclick="closeSchedule()"></button>
+                    <p th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).CLOSED}" class="closedText">이미 마감된 일정입니다</p>
+                    <p th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).ENDED}" class="closedText">이미 종료된 일정입니다</p>
                   </div>
 
                 </div>

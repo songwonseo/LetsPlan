@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <title>플래너즈 :: 일정 보기</title>
   <!-- <link rel="icon" href="/favicon.ico" />-->
-  <div th:replace="~{layout/chat_socket}"></div>
+
   <link rel="stylesheet" th:href="@{/css/header.css}" />
   <link rel="stylesheet" th:href="@{/css/plannersTap.css}" />
   <link rel="stylesheet" th:href="@{/css/footer.css}" />
@@ -286,14 +286,14 @@
             min-height: 38px;
             padding: 0 16px;
             border: 1px solid #2563eb;
-            border-radius: 7px;
-            background: #2563eb;
-            color: #ffffff;
+            border-radius: 10px;
+            background: #fff;
+            color: #2563eb;
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.05);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.03);
             transition:
                 background-color 0.15s ease,
                 border-color 0.15s ease,
@@ -302,10 +302,11 @@
         }
 
         .create-schedule-btn:hover {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
-        transform: translateY(-1px);
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.1);
+            transform: translateY(-1px);
         }
 
         .create-schedule-btn:active {
@@ -857,6 +858,8 @@
                 for="status_filter_pending">조정 중</label></li>
             <li><input type="radio" id="status_filter_scheduled" value="SCHEDULED" name="filter"><label
                 for="status_filter_scheduled">조정완료</label></li>
+                <li><input type="radio" id="status_filter_ended" value="ENDED" name="filter"><label
+                for="status_filter_ended">지난 일정</label></li>
           </form>
         </div>
 
@@ -947,7 +950,7 @@
                 th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).ENDED}">일정
                 완료</span>
               <span class="badge-closed"
-                th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).CLOSED}">일정
+                th:if="${schedule.status == T(com.example.project.entity.ScheduleStatus).CLOSED}">모집
                 마감</span>
             </div>
             <div class="schedule-content">
@@ -979,7 +982,7 @@
                   th:data-sid="${schedule.sid}"
                   th:onclick="|event.stopPropagation(); removeSchedule(${schedule.sid})|">삭제하기</button>
                 <button class="detail-btn"
-                  th:if="${isMember && (schedule.status == T(com.example.project.entity.ScheduleStatus).SCHEDULED || schedule.status == T(com.example.project.entity.ScheduleStatus).CLOSED)}"
+                  th:if="${isMember && (schedule.status != T(com.example.project.entity.ScheduleStatus).PENDING)}"
                   th:data-sid="${schedule.sid}"
                   th:onclick="event.stopPropagation(); participate([[${schedule.sid}]],'[[${schedule.status}]]')"
                   th:text="상세보기"></button>
@@ -996,13 +999,13 @@
         <div class="pagination" th:if="${scheduleList.totalPage > 0}">
           <!-- 이전 -->
           <a th:if="${scheduleList.page > 1}"
-            th:href="@{/planners/schedul/calendar(tid=${param.tid}, scpage=${scheduleList.page - 1})}">
+            th:href="@{/planners/schedule/calendar(tid=${param.tid}, scpage=${scheduleList.page - 1}, filter=${param.filter})}">
             이전
           </a>
 
           <!-- 페이지 번호들 -->
           <span th:each="i : ${#numbers.sequence(1, scheduleList.totalPage)}">
-            <a th:href="@{/planners/schedul/calendar(tid=${param.tid}, scpage=${i})}" th:text="${i}"
+            <a th:href="@{/planners/schedule/calendar(tid=${param.tid}, scpage=${i}, filter=${param.filter})}" th:text="${i}"
               th:classappend="${i == scheduleList.page} ? 'active' : ''">
               1
             </a>
@@ -1010,7 +1013,7 @@
 
           <!-- 다음 -->
           <a th:if="${scheduleList.page < scheduleList.totalPage}"
-            th:href="@{/planners/schedul/calendar(tid=${param.tid}, scpage=${scheduleList.page + 1})}">
+            th:href="@{/planners/schedule/calendar(tid=${param.tid}, scpage=${scheduleList.page + 1}, filter=${param.filter})}">
             다음
           </a>
         </div>
@@ -1079,7 +1082,7 @@
                             <div class="detail-period">
                                 ${formatDate(scheduleDTO.startDate, 'yy.MM.dd')} ~ ${formatDate(scheduleDTO.endDate, 'yy.MM.dd')}
                             </div>
-                            <div class="detail-period">${scheduleDTO.status === 'PENDING' ? '일정 조정중' : (scheduleDTO.status === 'SCHEDULED' ? '일정 조정 완료' : '일정 마감')}</div>
+                            <div class="detail-period">${scheduleDTO.status === 'PENDING' ? '일정 조정중' : (scheduleDTO.status === 'SCHEDULED' ? '일정 조정 완료' : (scheduleDTO.status === 'CLOSED' ? '모집 마감' : '일정 완료'))}</div>
                         </div>
                         <div class="detail-body">
                             <div class="detail-owner">

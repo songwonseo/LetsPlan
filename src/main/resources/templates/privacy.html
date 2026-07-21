@@ -9,32 +9,10 @@
     <title>플래너즈 : 개인정보처리방침</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <div th:replace="~{layout/chat_socket}"></div>
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <style>
-      /* body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background-color: #f7f9fc;
-      color: #333;
-      margin: 0;
-      padding: 0;
-    } */
-      .home-main {
-        background: #000;
-      }
-      subheader {
-        color: white;
-        text-align: center;
-        padding: 40px 20px;
-        color: red;
-      }
-      subheader h1 {
-        font-size: 2.2em;
-        margin-bottom: 10px;
-      }
       subheader ~ section {
-        color: #fff;
         max-width: 900px;
         margin: 40px auto;
         background: darkslategrey;
@@ -70,6 +48,55 @@
         font-size: 0.9em;
         width: 100%;
         display: inline-block;
+      }
+      subheader {
+          text-align: center;
+          padding: 40px 20px;
+      }
+      subheader h1 {
+          font-size: 2.5em;
+          margin-bottom: 10px;
+      }
+      subheader p {
+          font-size: 1.2em;
+      }
+      subheader ~ section {
+          max-width: 900px;
+          margin: 40px auto;
+          background: white;
+          padding: 30px;
+          border-radius: 10px;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      subheader ~ section h2 {
+          color: #1e90ff;
+          border-bottom: 2px solid #1e90ff;
+          padding-bottom: 8px;
+          margin-bottom: 20px;
+      }
+      subheader ~ section p {
+          line-height: 1.8;
+          font-size: 1.05em;
+      }
+      subheader ~ section ul {
+          list-style: none;
+          padding: 0;
+      }
+      subheader ~ section ul li {
+          background: #f0f4ff;
+          margin: 10px 0;
+          padding: 12px 15px;
+          border-radius: 6px;
+      }
+      subfooter {
+          text-align: center;
+          padding: 20px;
+          background-color: #f0f4ff;
+          color: #555;
+          font-size: 0.9em;
+          margin-inline: auto;
+          width: 100%;
+          display: inline-block;
       }
     </style>
   </head>
@@ -166,8 +193,6 @@
       </subfooter>
     </main>
     <script th:src="@{/js/header.js}"></script>
-    <script src="/js/popup.js"></script>
     <div th:replace="~{layout/footer}"></div>
-    <div th:replace="~{widjet/starter}"></div>
   </body>
 </html>

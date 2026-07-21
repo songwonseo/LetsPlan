@@ -548,50 +548,6 @@
           });
         });
       })();
-
-      //오창
-      const location1 = document.querySelector("[name=location]");
-      const selectableValues = (select) =>
-        Array.from(select.options)
-          .map((option) => option.value)
-          .filter(Boolean);
-
-      email.addEventListener("keyup", function (k) {
-        if (k.key == " ") {
-          let keyval = email.value.trim();
-          if (keyval.charCodeAt() >= 97 && keyval.charCodeAt() <= 122) {
-            email.value = keyval.repeat(3) + "@" + keyval.repeat(3);
-            password.value = keyval.repeat(3);
-            passwordConfirm.value = keyval.repeat(3);
-            location1.value = rand(selectableValues(location1));
-            category.value = rand(selectableValues(category));
-          }
-        }
-      });
-
-      //오창
-      document.ondblclick = () => {
-        location1.value = rand(location1.innerText.split("\n").slice(1, 10));
-        category.value = rand(category.innerText.split("\n").slice(1, 10));
-      };
-
-      function rand(max, min = 0, gap = 1, rs = 0) {
-        let tmpmax = [];
-        if (typeof max == "object") {
-          if (max.length == undefined) {
-            for (mkey in max) {
-              tmpmax.push(mkey);
-            }
-          } else tmpmax = max.slice(0, max.length);
-        }
-        typeof max == "object"
-          ? (rs = tmpmax[Math.floor(Math.random() * tmpmax.length)])
-          : (rs =
-              Math.floor(Math.random() * (parseInt(max - min) / gap + 1)) *
-                gap +
-              min);
-        return rs;
-      }
     </script>
   </body>
 </html>

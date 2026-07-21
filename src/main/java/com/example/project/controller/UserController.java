@@ -5,6 +5,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -113,6 +114,9 @@ public class UserController {
 
       return "redirect:/user/mypage";
 
+    } catch (DataIntegrityViolationException e) {
+      redirectAttributes.addFlashAttribute("modifyError", "이미 존재하는 이름입니다.");
+      return "redirect:/user/modify";
     } catch (Exception e) {
       redirectAttributes.addFlashAttribute("modifyError", e.getMessage());
       return "redirect:/user/modify";

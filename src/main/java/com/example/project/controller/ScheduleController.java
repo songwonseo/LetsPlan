@@ -293,11 +293,22 @@ public class ScheduleController {
     return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
   }
 
-  // 일정 관리 페이지 : 방장
-  // @GetMapping("admin")
-
-  // 일정 확정 페이지 : 오늘 이후의 !
-  // @GetMapping("print")
+  // 일정 이름 변경
+  @PostMapping("/title")
+  @ResponseBody
+  public ResponseEntity<Void> modifyTitle(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid,
+      @RequestParam("title") String title) {
+    Long uid = (user != null) ? user.getUid() : null;
+    if (scheduleService.isCreator(sid, uid)) {
+      Long result = scheduleService.modifyScheduleTitle(sid, title);
+      if (result == 1L) {
+        return new ResponseEntity<>(HttpStatus.OK);
+      } else if (result == 0L) {
+        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+      }
+    }
+    return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+  }
 
   // 일정 지우기
   @DeleteMapping("")
@@ -313,7 +324,7 @@ public class ScheduleController {
     return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
   }
 
-  // 일정 마감
+  // 모집 마감
   @PostMapping("/close")
   @ResponseBody
   public ResponseEntity<Void> closeSchedule(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("sid") Long sid) {

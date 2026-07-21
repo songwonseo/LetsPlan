@@ -4,11 +4,11 @@
       <h4>플래너즈</h4>
       <ul>
         <li>
-          <a th:href="@{intro}">플래너즈란</a>
+          <a th:href="@{/intro}">플래너즈란</a>
         </li>
         <li>
           <a
-            href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSTCIidz5dV8Bx5oaBsbFeL4t4qpAeshHbOPeveW_pKaNZCYWmnVpUq6bA&s=10"
+            href="#"
             >자주하는 질문</a
           >
         </li>
@@ -18,10 +18,10 @@
       <h4>서비스 정책</h4>
       <ul>
         <li>
-          <a th:href="@{confirm}">이용약관</a>
+          <a th:href="@{/confirm}">이용약관</a>
         </li>
         <li>
-          <a th:href="@{privacy}">개인정보 처리방침</a>
+          <a th:href="@{/privacy}">개인정보 처리방침</a>
         </li>
       </ul>
     </div>
@@ -34,165 +34,8 @@
         >
       </p>
       <p>
-        고객센터: <a href="https://mail.naver.com/v2/new">v_star@naver.com</a>
+        고객센터: v_star@naver.com
       </p>
     </div>
   </div>
 </footer>
-<div th:replace="~{layout/chat_app}"></div>
-<script>
-  window.addEventListener("load", () => {
-    if (document.querySelector(".chat-area") != null) {
-      if (user_id == 0) newChat.clear();
-
-      const lastMsg = sessionStorage.getItem("lastmsg");
-      const chatState = JSON.parse(sessionStorage.getItem("chatWindow"));
-      if (lastMsg != null) {
-        chatMessages.innerHTML = sessionStorage.getItem("lastmsg");
-      }
-      if (chatState != null) {
-        chatArea.className = chatState.chatArea;
-        chatArea.className.includes("close")
-          ? newChat.closexy()
-          : newChat.openxy();
-        if (chatArea.style.inset != null)
-          chatArea.style.inset = chatState.inset;
-      }
-      chatMessages.style.scrollBehavior = "auto";
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-      setTimeout(() => (chatMessages.style.scrollBehavior = "smooth"), 100);
-    }
-    //피카배구
-    if (location.search.includes("tid=66")) {
-      pageToLink("https://gorisanson.github.io/pikachu-volleyball/ko/");
-    }
-  });
-</script>
-<style>
-  @keyframes bakara {
-    0% {
-      filter: brightness(2);
-    }
-    5% {
-      filter: brightness(1);
-    }
-    10% {
-      filter: brightness(2);
-    }
-    15% {
-      filter: brightness(1);
-    }
-    20% {
-      filter: brightness(2);
-    }
-    25% {
-      filter: brightness(1);
-    }
-    30% {
-      filter: brightness(2);
-    }
-    35% {
-      filter: brightness(1);
-    }
-    40% {
-      filter: brightness(2);
-    }
-    45% {
-      filter: brightness(1);
-    }
-    50% {
-      filter: brightness(2);
-    }
-    55% {
-      filter: brightness(1);
-    }
-    60% {
-      filter: brightness(2);
-    }
-    65% {
-      filter: brightness(1);
-    }
-    70% {
-      filter: brightness(2);
-    }
-    75% {
-      filter: brightness(1);
-    }
-    80% {
-      filter: brightness(2);
-    }
-    85% {
-      filter: brightness(1);
-    }
-    90% {
-      filter: brightness(2);
-    }
-    95% {
-      filter: brightness(1);
-    }
-    100% {
-      filter: brightness(2);
-    }
-  }
-</style>
-<!-- <div
-  style="
-    background: center/contain no-repeat
-      url(&quot;https://ojsfile.ohmynews.com/STD_IMG_FILE/2022/0506/IE002985659_STD.jpg&quot;);
-    position: fixed;
-    right: 0vw;
-    top: 25vh;
-    z-index: 3000;
-    width: 20vw;
-    height: 50vh;
-    animation: 0.5s linear 0s infinite bakara;
-    cursor: pointer;
-  "
-  onclick="href()"
-></div> -->
-<!-- <script>
-  function href() {
-    location.href = "http://warning.or.kr/";
-  }
-</script> -->
-<style>
-  .hinttitle {
-    position: fixed;
-    left: 60px;
-    top: -20%; /* 처음엔 화면 밖 */
-    font-size: 8vh; /* 화면 높이의 약 1/4 */
-    font-weight: bold;
-    color: #333;
-    text-shadow: 2px 4px 12px rgba(0, 0, 0, 0.3); /* 그림자 효과 */
-    opacity: 0;
-    pointer-events: none;
-    z-index: 7000;
-    margin: 0;
-    padding: 0;
-  }
-
-  .hinttitle.show {
-    animation: slideUpFade 3s forwards;
-  }
-
-  @keyframes slideUpFade {
-    0% {
-      top: -20%;
-      opacity: 0;
-    }
-    10% {
-      top: 3vh;
-      opacity: 1;
-    }
-    90% {
-      top: 3vh;
-      opacity: 1;
-    }
-    100% {
-      top: -20%;
-      opacity: 0;
-    }
-  }
-</style>
-<h1 id="hintTitle" class="hinttitle"></h1>
-<div th:replace="~{layout/endingcredit}"></div>

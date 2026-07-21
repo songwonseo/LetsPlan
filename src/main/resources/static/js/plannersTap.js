@@ -125,7 +125,7 @@ function leaveByTid(tid) {
 
         if (Number(data) > 0) {
           alert("탈퇴되었습니다.");
-          location.reload();
+          location.href = "/planners?tid=" + tid;
         } else {
           alert("예기치 못한 오류 발생");
         }

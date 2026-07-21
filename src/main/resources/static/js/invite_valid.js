@@ -117,12 +117,11 @@ document.querySelectorAll(".srpv2-remove-image").forEach((btn) => {
 
     e.stopPropagation();
 
-    const box = btn.closest(".srpv2-upload-box");
-
-    const img = box.querySelector("img");
+    const img = document.querySelector("#srpv2ThumbnailPreview");
+    const input = document.querySelector("#srpv2ThumbnailInput");
 
     img.src = "";
-
+    input.value = "";
     img.style.display = "none";
 
     btn.style.display = "none";

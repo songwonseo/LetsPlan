@@ -46,14 +46,15 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long>, Searc
     @Query("select sp.schedule from ScheduleParticipant sp where sp.user.uid = :uid and sp.schedule.planners.tid = :tid and sp.schedule.scheduleStatus <> 'ENDED'")
     List<Schedule> findByPlanners_TidAndUser_UidWithNoFilterNoPage(@Param("tid") Long tid, @Param("uid") Long uid);
 
+//and sp.schedule.scheduleStatus <> 'ENDED'
     // 유저아이디와 플래너즈 아이디로 내가 만든, 참가한 일정 목록 조회 이거 쓰시면 돼요 - 20260626 관언 (하드코딩)
     @EntityGraph(attributePaths = { "planners" })
-    @Query("select sp.schedule from ScheduleParticipant sp where sp.user.uid = :uid and sp.schedule.planners.tid = :tid and sp.schedule.scheduleStatus <> 'ENDED' order by sp.schedule.startDate")
+    @Query("select sp.schedule from ScheduleParticipant sp where sp.user.uid = :uid and sp.schedule.planners.tid = :tid order by sp.schedule.regDate desc")
     Page<Schedule> findByPlanners_TidAndUser_UidWithNoFilter(@Param("tid") Long tid, @Param("uid") Long uid, Pageable pageable);
 
     // 유저아이디와 플래너즈 아이디로 내가 만든, 참가한 일정 목록 조회 (필터 적용)
     @EntityGraph(attributePaths = { "planners" })
-    @Query("select sp.schedule from ScheduleParticipant sp where sp.user.uid = :uid and sp.schedule.planners.tid = :tid and sp.schedule.scheduleStatus = :filter order by sp.schedule.startDate")
+    @Query("select sp.schedule from ScheduleParticipant sp where sp.user.uid = :uid and sp.schedule.planners.tid = :tid and sp.schedule.scheduleStatus = :filter order by sp.schedule.regDate desc")
     Page<Schedule> findByPlanners_TidAndUser_UidWithFilter(@Param("tid") Long tid, @Param("uid") Long uid, @Param("filter") ScheduleStatus filter, Pageable pageable);
 
     // 엔디드로 수정

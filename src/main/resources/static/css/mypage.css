@@ -415,7 +415,7 @@ span {
 .friend-page-title {
   text-align: center;
   font-size: 34px;
-  font-weight: 500;
+  font-weight: 600;
   margin: 55px 0 25px;
 }
 
@@ -443,7 +443,7 @@ span {
 }
 
 .friend-summary-card p {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: #4f83e8;
   font-weight: 700;
 }
@@ -478,10 +478,28 @@ span {
 }
 
 .friend-list {
-  width: 760px;
-  margin: 30px auto 0;
-  max-height: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 560px;
   overflow: auto;
+}
+
+.friend-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.friend-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.friend-list::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+.friend-list::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 
 .friend-item {

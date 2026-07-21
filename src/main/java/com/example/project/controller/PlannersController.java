@@ -140,6 +140,9 @@ public class PlannersController {
   // 플래너즈 생성 페이지
   @GetMapping("/create")
   public String createPlanners(@AuthenticationPrincipal AuthUserDTO user, Model model) {
+    
+    ResponseUserDTO dto = userService.searchUserByUid(user.getUid());
+    model.addAttribute("myinfo",dto);
 
     return "/planners/create";
   }
@@ -425,14 +428,4 @@ public class PlannersController {
     
     return new ResponseEntity<>(result, HttpStatus.OK);
   }
-
-  // @GetMapping("hasSchedule")
-  // @ResponseBody
-  //   public ResponseEntity<Integer> getMethodName(@AuthenticationPrincipal AuthUserDTO user, @RequestParam("tid") Long tid) {
-  //     plannersService.deleteUserFromPlanners(tid, user.getUid());
-  //     Integer result = 0;
-  //       // scheduleRepository // 아 쿼리가 없으면 불가능..
-  //       return new ResponseEntity<>(result, HttpStatus.OK);
-  //   }
-    
 }

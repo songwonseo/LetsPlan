@@ -9,7 +9,6 @@
     <title>Let's Plan</title>
     <link rel="stylesheet" th:href="@{/css/header.css}" />
     <link rel="stylesheet" th:href="@{/css/footer.css}" />
-    <div th:replace="~{layout/chat_socket}"></div>
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <title>서비스 이용 약관</title>
@@ -149,6 +148,5 @@
     </main>
     <script th:src="@{/js/header.js}"></script>
     <div th:replace="~{layout/footer}"></div>
-    <div th:replace="~{widjet/starter}"></div>
   </body>
 </html>

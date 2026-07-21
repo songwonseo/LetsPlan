@@ -20,7 +20,7 @@ public interface ApplicationService {
   List<ApplicationDTO.ApplicationResponse> getApplications (Long tid);
 
   // 5. 가입 신청 승인
-  void approveApplication (Long applicationId);
+  Long approveApplication (Long applicationId);
 
   // 6. 가입 신청 거절
   void rejectApplication (Long applicationId);
